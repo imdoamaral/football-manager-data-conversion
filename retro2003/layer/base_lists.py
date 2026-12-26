@@ -12,7 +12,7 @@ from fmretro.record_ids import new_record_id
 from retro2003.layer.persons import person_facts, save_type
 from retro2003.layer.records import ADDR_ID, CLHS_ID, DELE_ID, MULT, PTYP_ID, UID_RE, clear_record, fourcc, prop_id, to_fm24
 
-FM19_TO_FM24_YEARS = 5
+FM19_TO_FM24_YEARS = 5     # FM19 world 2018/19 = 2003/04 = FM24 world 2023/24
 
 CLEAR_WHEN_EMPTIED = {str(int.from_bytes(x, "big")): x.decode() for x in (b"Cafl", b"Coin", b"CSrs")}
 

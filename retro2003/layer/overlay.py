@@ -16,6 +16,7 @@ from retro2003.layer.records import ADDR_ID, MULT, fourcc, from_template, prop_i
 BIRTH_DATES = {21874309008622156: (1984, 12, 17),       # Andrew Davies, Middlesbrough: the file has 1979 (Wikipedia, 11v11; 2026-12-26)
                2753661804925844969: (1940, 1, 4),        # Aldo Spinelli: the file has 1936 and 1937 (FM13)
                1497174697348594882: (1962, 3, 27)}      # Ricardo Annes Guimarães, president of Atlético Mineiro: the port has 1991; date of
+                                                        # Banco BMG's public reference form of 2019 (user 2026-12-25)
 
 # created players the port gives no birth date: the game leaves them out (Italy's save, 2026-12-26). CM 03/04's, with the file's club and CA;
 # FM13 and FM 2008 have the same dates.

@@ -55,7 +55,7 @@ from extras.player_balancing import balance as B
 from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
-from retro2003 import fm24_layer as L
+from retro2003 import attributes
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
 from retro2003.layer.club_lists import LEGEND_SINCE
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
@@ -318,7 +318,7 @@ def game_drops(b, saved, persons, wanted):
         p = persons[same[0]]
         keeper = int(value(p.get("Pgoa")) or 0) >= 15
         rows = [int(v) - r[at + FM24_SHIFT] / 5 for a, at in R.SHIFTED.items()
-                if (keeper or a not in L.attributes.FM13_GK_BYTES) and (v := value(p.get(a))) and int(v) > 0]
+                if (keeper or a not in attributes.FM13_GK_BYTES) and (v := value(p.get(a))) and int(v) > 0]
         if rows:
             res[same[0]] = (sum(rows) / len(rows), len(rows))
     return res

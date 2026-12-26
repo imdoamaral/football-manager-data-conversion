@@ -45,14 +45,10 @@ Not yet: deletes of FM24-only persons (competition history: comp_history_records
 """
 
 import collections
-import functools
 import json
 import os
-from xml.sax.saxutils import quoteattr
 import re
-import struct
 import sys
-import unicodedata
 
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
@@ -61,16 +57,13 @@ from fmretro.person_builder import Builder
 from fmretro.record_ids import new_record_id
 from retro2003 import attributes
 from retro2003 import cm0304_clubs
-from retro2003.layer.records import (ADDR_ID, CLHS_ID, COPY_ID, DELE_ID, FM24_VERSION, FOOTER, HEADER, MULT, NATI_COL, NTIN_COL, PACL_ID,
-                                     PBNL_ID, PCTI_ID, PLHS_ID, PNRS_ID, PROP_RE, PTYP_ID, PWES_ID, RID_RE, UID_RE, clear_record,
-                                     dele_record, deleted_persons, fourcc, from_template, new_random, null_record, olvl_block,
-                                     port_history_to_fm24, port_pnrs_to_fm24, prop_id, set_uid, shift_new_value_date, to_fm24)
-from retro2003.layer.lists import _list_effect, persons_last, replay_history
-from retro2003.layer.positions import POSITIONS, main_positions, natural_position_first, positions_of_2003
+from retro2003.layer.records import (ADDR_ID, FOOTER, HEADER, MULT, PACL_ID, PLHS_ID, PROP_RE, RID_RE, UID_RE, clear_record, dele_record,
+                                     fourcc, from_template, new_random, olvl_block, prop_id, set_uid, shift_new_value_date, to_fm24)
+from retro2003.layer.lists import persons_last
+from retro2003.layer.positions import natural_position_first
 from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late, history_rows
-from retro2003.layer.port import COPIED_PERSONS, port_file, port_record
-from retro2003.layer.persons import (FM13_SHIFT, ORPHAN_ABSENT, added_players, file_persons, fm_ids, norm, person_by_name, person_facts,
-                                     save_type)
+from retro2003.layer.port import port_file, port_record
+from retro2003.layer.persons import ORPHAN_ABSENT
 from retro2003.layer.identity import (FM23_TO_FM24_YEARS, create_absent_persons, fix_person_refs, fix_surnames, identity_records,
                                       persons_without_creation)
 from retro2003.layer.duplicates import merge_orphan_duplicates, merge_port_duplicates
@@ -99,14 +92,6 @@ PCWG_ID = "1348695911"   # Pcwg, current wage
 
 
 CHST_ID = str(int.from_bytes(b"chst", "big"))
-
-
-FM19_TO_FM24_YEARS = 5     # FM19 world 2018/19 = 2003/04 = FM24 world 2023/24
-
-
-                                                        # Banco BMG's public reference form of 2019 (user 2026-12-25)
-
-
 NRCJ_ID = str(int.from_bytes(b"NRCJ", "big"))
 
 
