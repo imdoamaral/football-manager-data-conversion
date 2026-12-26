@@ -51,422 +51,96 @@ import re
 import sys
 
 from fmretro import db_profile as DB
-from fmretro import fm21_club_history as H
 from fmretro import record_ids
-from fmretro.person_builder import Builder
 from fmretro.record_ids import new_record_id
 from retro2003 import attributes
 from retro2003 import cm0304_clubs
-from retro2003.layer.records import (ADDR_ID, FOOTER, HEADER, MULT, PACL_ID, PLHS_ID, PROP_RE, RID_RE, UID_RE, clear_record, dele_record,
-                                     fourcc, from_template, new_random, olvl_block, prop_id, set_uid, shift_new_value_date, to_fm24)
+from retro2003.layer.port_base import (Port, achievements, careers_the_port_deletes, dates_one_year_later, fm13_history, fm19_careers,
+                                       fm19_wages, lost_fields, persons_of_type_5, read_port)
+from retro2003.layer.records import ADDR_ID, FOOTER, HEADER, MULT, PLHS_ID, UID_RE, from_template, prop_id
 from retro2003.layer.lists import persons_last
 from retro2003.layer.positions import natural_position_first
-from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late, history_rows
+from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late
 from retro2003.layer.port import port_file, port_record
 from retro2003.layer.persons import ORPHAN_ABSENT
-from retro2003.layer.identity import (FM23_TO_FM24_YEARS, create_absent_persons, fix_person_refs, fix_surnames, identity_records,
-                                      persons_without_creation)
+from retro2003.layer.identity import create_absent_persons, fix_person_refs, fix_surnames, identity_records, persons_without_creation
 from retro2003.layer.duplicates import merge_orphan_duplicates, merge_port_duplicates
 from retro2003.layer.overlay import birth_dates, fm13_records, future_coaches, missing_birth_dates
 from retro2003.layer.club_lists import club_relation_records, drop_rewritten, legend_records
 from retro2003.layer.clubs import (clear_finance_lists, club_history_records, club_nulls, club_record_nulls, comp_history_records,
                                    division_records, drop_extinct_roster_clubs, rebuild_kits)
-from retro2003.layer.person_lists import (ACHIEVEMENTS_REBUILT, career_plan_deletes, existing_created_clears, fix_person_lists,
-                                          fixed_achievement_deletes, fm19_history_block, ops_that_cannot_apply, port_person_refs,
-                                          ptyp_first, repeated_history_sets)
-from retro2003.layer.base_lists import (FM19_TO_FM24_YEARS, days_in_nation_clears, deletes_only_lists_to_clear, drop_low_reputations,
-                                        drop_ops_on_empty_lists, favourite_club_duplicates, fm24_list_clears, language_ops_after_clear,
-                                        retired_number_deletes)
+from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
+                                          ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets)
+from retro2003.layer.base_lists import (days_in_nation_clears, deletes_only_lists_to_clear, drop_low_reputations, drop_ops_on_empty_lists,
+                                        favourite_club_duplicates, fm24_list_clears, language_ops_after_clear, retired_number_deletes)
 from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, late_person_refs_last, nation_records,
                                         national_history_deletes, olvl_large_refs, successor_refs)
 from retro2003.layer.fields import (attribute_reset, contract_ends, contract_expiry_odvl, contract_leftovers, drop_impossible_body,
                                     fill_lost_fields, pa_below_ca, positions_complete, save_attributes, unit_weights)
 from retro2003.layer.checks import club_check, free_absent_club_persons, mancini_venezia, manual_edits, person_check, refused_records
 
-RECOVER = {"Pwes", "Pcex", "Psnu", "Ppsq", "Piap", "Pigl", "Puia", "Puig",
-           "PDcy", "PDdt", "PDim", "PDij", "PDvt", "Pcwg"}
-PERSONALITY = {"Pada", "Pamb", "Ploy", "Ppre", "Ppro", "Pspo", "Ptem", "Pcvy"}
-
-
-PCWG_ID = "1348695911"   # Pcwg, current wage
-
-
 CHST_ID = str(int.from_bytes(b"chst", "big"))
 NRCJ_ID = str(int.from_bytes(b"NRCJ", "big"))
 
 
-# (person uid, team, competition) → year of an achievement FM19 holds without one (user 2026-12-22)
-ACHIEVEMENT_YEARS = {
-    (4200618 * MULT, 796, 150783): 1998,    # Salgado: under-21 title with Spain, year of his team-mates' rows
-}                                           # (Casillas's cup final with Porto, after 2003, is dropped)
+def single_file(country: str, country_xml: str, port: Port, out: list, olvl19: dict, layer_cleared: set, ach_cleared: set,
+                stats: collections.Counter) -> list:
+    templates, deleted = port.templates, port.deleted
+    # the single file (user 2026-12-06: XMLs are opened over the default FM24 database, no .fmf first):
+    # the country file's port records, history in the FM24 row form, then the layer (last record wins)
+    base = [port_record(r, olvl19, layer_cleared, stats, ach_cleared, deleted) for r in port_file(country_xml)]
+    base = [r for r in base if r]
+    chst, chst_comps, chst_manual = comp_history_records(country, stats)
+    n = len(base)
+    base = [r for r in base if not (f'<unsigned id="property" value="{CHST_ID}"/>' in r
+                                    and int(UID_RE.search(r).group(1)) in chst_comps)]
+    stats["competition history: port deletes replaced"] = n - len(base)
+    base, clhs = club_history_records(country, base, stats)
+    stats["port records"] = len(base)
+    stats["port history records → FM24 form"] = sum(1 for r in base if PLHS_ID in r[:300])
+    out = ptyp_first(country, fix_person_lists(base + out, stats), templates.get("Ptyp", (0, None))[1], stats)
+    divs, sizes = division_records(country, country_xml, stats)
+    out += divs + chst + clhs
+    for c, r in chst_manual:
+        print(f"competition history, delete by hand: competition {c} {r['chsy']}/{r['chey']} "
+              f"(FM24 row not fully known: places {r['pla']})")
+    print("expected clubs per division (B teams counted where FM24 has them):",
+          ", ".join(f"{k} {n}" for k, n in sizes.items()))
+    return out
 
 
-def main():
-    if len(sys.argv) < 2 or DB.NAME != "2003":
-        sys.exit(__doc__)
-    country = sys.argv[1].lower()
-    record_ids.restart(country)                # the same code and data give the same file
-    country_xml = DB.src(f"{country}.xml")
-    compare = json.load(open(DB.src(f"{country}_fm19_compare.json"), encoding="utf-8"))
-    save19 = json.load(open(DB.src("fm19_save_persons.json"), encoding="utf-8"))
-
-    print("reading the country file...")
-    last = {}                         # (uid, prop name) → last record (person scalars)
-    templates = {}                    # prop name → a record with a non-null new value (highest version)
-    deleted = set()
-    port_pacl = set()                 # persons with achievement records in the port (the MadScientist's edits)
-    port_plhs_del = collections.defaultdict(set)   # person → (year, team id) of the history rows the port deletes
-    dated_olvl = {}                   # db_random_id → (uid, property) of list records with a date in the olvl
+def test_file(country: str, country_xml: str, port: Port, out: list, olvl19: dict, layer_cleared: set, ach_cleared: set,
+              stats: collections.Counter) -> tuple[list, str]:
+    """--club / --uids: the records of a few persons only → the records, the path of the file."""
+    last, templates, deleted = port.last, port.templates, port.deleted
+    club = int(sys.argv[sys.argv.index("--club") + 1]) if "--club" in sys.argv else None
+    squad = set()
+    if "--uids" in sys.argv:          # person ids or uids (id x MULT for base persons)
+        for x in sys.argv[sys.argv.index("--uids") + 1].split(","):
+            squad.add(int(x) * MULT if int(x) < 2 ** 32 else int(x))
+    for (u, prop), r in last.items():
+        if club is not None and prop == "Pcti" and u not in deleted:
+            m = re.search(r'<record id="new_value">.*?<(integer|large) id="Ttea" value="(\d+)"', r, re.S)
+            if m and (int(m.group(2)) if m.group(1) == "integer" else int(m.group(2)) // MULT) == club:
+                squad.add(u)
+    base = []
     for r in port_file(country_xml):
-        if 'id="olvl"' in r and "<date " in r.split('id="olvl"', 1)[1]:
-            m = RID_RE.search(r)
-            if m:
-                dated_olvl[m.group(1)] = (UID_RE.search(r).group(1), PROP_RE.search(r).group(1))
-        if f'value="{PACL_ID}"' in r and '<integer id="database_table_type" value="1"/>' in r[:120]:
-            port_pacl.add(int(UID_RE.search(r).group(1)))
-        if f'value="{PLHS_ID}"' in r and 'lsop" value="2"' in r and '<integer id="database_table_type" value="1"/>' in r[:120]:
-            o = r.split('<record id="olvl">', 1)[1]
-            y, t = re.search(r'id="year" value="(\d+)"', o), re.search(r'id="Ttea" value="(\d+)"', o)
-            port_plhs_del[int(UID_RE.search(r).group(1))].add(
-                (int(y.group(1)) if y else None, int(t.group(1)) & 0xFFFFFFFF if t else None))
-        if '<integer id="database_table_type" value="1"/>' not in r[:120] or 'id="lsop"' in r:
-            continue
-        mu = re.search(r'\t\t\t<large id="db_unique_id" value="(\d+)"', r)
-        mp = re.search(r'<unsigned id="property" value="(\d+)"', r)
-        if not mu or not mp:
-            continue
-        u, prop = int(mu.group(1)), fourcc(mp.group(1))
-        if prop == "DELE":
-            if '<boolean id="new_value" value="true"/>' in r:
-                deleted.add(u)
-            continue
-        last[(u, prop)] = r
-        if '<null id="new_value"/>' not in r:
-            v = int(re.search(r'id="version" value="(\d+)"', r).group(1))
-            if prop not in templates or v >= templates[prop][0]:
-                templates[prop] = (v, r)
+        uids = [int(x) for x in re.findall(r'<large id="db_unique_id" value="(\d+)"', r)]
+        if uids and uids[-1] in squad and ('<integer id="database_table_type" value="1"/>' in r[:120]
+                                            or 'value="1094992978"' in r):
+            r = port_record(r, olvl19, layer_cleared, stats, ach_cleared, deleted)
+            if r:
+                base.append(r)
+    layer = [r for r in out if int(re.search(r'db_unique_id" value="(\d+)"', r).group(1)) in squad]
+    out = ptyp_first(country, fix_person_lists(base + layer, stats), templates.get("Ptyp", (0, None))[1], stats)
+    path = DB.out(f"{country}_{club}_test_fm24.xml" if club is not None else f"{country}_uids_test_fm24.xml")
+    print(f"test file: {len(squad)} persons ({'club ' + str(club) if club is not None else '--uids'}), {len(base):,} port records + "
+          f"{len(layer):,} layer records")
+    return out, path
 
-    out, stats = [], collections.Counter()
-    # person type 5 (FM19 layer, the MadScientist's way of removing persons: they are type-5 stubs without data
-    # in the FM19 save) is refused by FM24 ("Criado" Não - Tomei 7980298, 2026-12-07): written as a delete
-    # instead, so all their other changes are dropped like those of the deleted persons
-    for (u, prop), r in last.items():
-        if prop == "Ptyp" and '<integer id="new_value" value="5"/>' in r and u not in deleted:
-            sp = save19.get(str(u // MULT), {}) if u % MULT == 0 else {}
-            # a real birth date too: 956682 decoded as "Kishan Raj" with DOB 1900 and three persons' names - a
-            # misaligned save record; kept, FM24 refused all 88 changes (user's import 2026-12-14)
-            if sp.get("rtype") in (1, 2, 3) and sp.get("Psna") and not str(sp.get("Pdob", "1900")).startswith("1900"):
-                stats["person type 5 kept (alive in the FM19 save)"] += 1
-                continue
-            deleted.add(u)
-            out.append(dele_record(u))
-            stats["person type 5 → delete"] += 1
-    # 1. dates +1
-    for (u, prop), r in last.items():
-        if u in deleted or '<date id="new_value"' not in r or 'year="1900"' in r.split('id="new_value"')[1][:60]:
-            continue
-        out.append(new_random(shift_new_value_date(r, FM23_TO_FM24_YEARS)))
-        stats[f"date +{FM23_TO_FM24_YEARS} {prop}"] += 1
 
-    # 2. lost fields from FM19
-    wanted19 = collections.defaultdict(set)       # FM19 uid → props to copy from the FM19 XML
-    plan = []
-    for u23, c in compare.items():
-        u23 = int(u23)
-        if u23 in deleted:
-            continue
-        props = RECOVER | (PERSONALITY if c["kind"] == "created" else set())
-        for k, v in c["lost"].items():
-            if k in props:
-                plan.append((u23, int(c["fm19"]), k, v, k in c["from_xml"]))
-                if k in c["from_xml"]:
-                    wanted19[int(c["fm19"])].add(k)
-    print("reading the FM19 XML...")
-    rec19 = {}
-    olvl19 = {}                       # db_random_id → the MadScientist's original olvl (real dates)
-    wage19 = {}                       # FM19 uid → the MadScientist's last current wage (Pcwg)
-    for r in H.records(DB.VALIDATION_XML):
-        if f'property" value="{PCWG_ID}"' in r[:400] and '<integer id="database_table_type" value="1"/>' in r[:120]:
-            mw = re.search(r'<integer id="new_value" value="(\d+)"', r)
-            if mw:
-                wage19[int(UID_RE.search(r).group(1))] = int(mw.group(1))
-        m = RID_RE.search(r)
-        if m and m.group(1) in dated_olvl and 'id="olvl"' in r and \
-                (UID_RE.search(r).group(1), PROP_RE.search(r).group(1)) == dated_olvl[m.group(1)]:
-            olvl19[m.group(1)] = olvl_block(r)
-        mu =re.search(r'\t\t\t<large id="db_unique_id" value="(\d+)"', r)
-        if not mu or int(mu.group(1)) not in wanted19 or 'id="lsop"' in r:
-            continue
-        mp = re.search(r'<unsigned id="property" value="(\d+)"', r)
-        k = fourcc(mp.group(1)) if mp else None
-        if k in wanted19[int(mu.group(1))]:
-            rec19[(int(mu.group(1)), k)] = r
-    for u23, u19, k, v, in_xml in plan:
-        if in_xml and (u19, k) in rec19:
-            r = set_uid(new_random(rec19[(u19, k)]), u23)
-            out.append(shift_new_value_date(r, FM19_TO_FM24_YEARS))
-            stats[f"FM19 xml {k}"] += 1
-        elif k in templates:
-            if isinstance(v, list):
-                v = ["date", v[1] + FM23_TO_FM24_YEARS, v[2], v[3]]   # compare json dates are in FM23 terms
-            out.append(from_template(templates[k][1], u23, v))
-            stats[f"FM19 save {k}"] += 1
-        else:
-            stats[f"skipped (no template) {k}"] += 1
-    # wages: the FM19 original's (user 2026-12-15) - a port layer (version 2961, also 3029 / 3035) raised them x2.5
-    # median (Montella 49,500 → 175,000); the port's value stays only where FM19 has none
-    u19_of = {int(u23): int(c["fm19"]) for u23, c in compare.items()}
-    for (u, prop), r in last.items():
-        if prop != "Pcwg" or u in deleted:
-            continue
-        w19 = wage19.get(u19_of.get(u, u))
-        mw = re.search(r'<integer id="new_value" value="(\d+)"', r)
-        if w19 and mw and int(mw.group(1)) != w19:
-            out.append(re.sub(r'(<integer id="odvl" value=")\d+', rf"\g<1>{mw.group(1)}",
-                              from_template(r, u, w19)))
-            stats["wage: FM19 original value restored"] += 1
-
-    # history
-    plhs = prop_id("Plhs")
-    p13 = DB.src(f"{country}_fm13.json")
-    fm13_hist = {k: v["history"] for k, v in json.load(open(p13, encoding="utf-8")).items()
-                 if v.get("history")} if os.path.exists(p13) else {}
-
-    def fm13_rows(v13):
-        """FM13's rows before the retro season (its 2003 row holds the 2003/04 season's games: Handanovic 7 apps;
-        the FM19 blocks end in 2002)."""
-        return [r for r in v13 if r["year"] < DB.SEASON_END_YEAR - 1]
-
-    def checked_block(u, block, how):
-        """An FM19 / FM23 block (aligned by anchors, no pointer from the person) checked against FM13's player
-        history (pl_hist, the person's own id): when fewer than half of its (season, club) rows before the retro
-        season match FM13's in the seasons both have, it is another person's career - Cannavaro had Crespo's
-        (River, Parma, Lazio, Inter; user 2026-12-21) - and FM13's rows are written instead."""
-        v13 = fm13_hist.get(str(u)) or fm13_hist.get(str(u // MULT))
-        if not v13 or not block:
-            return block, how
-        ref = {(r["year"], r["Ttea"]) for r in v13 if r["year"] < DB.SEASON_END_YEAR - 1}
-        best = 0
-        for shift in (0, 1, -1):          # FM13 often one season later than FM19 (Handanovic's Domzale 2002 / 2003)
-            sref = {(y - shift, t) for y, t in ref}
-            years = {y for y, _ in sref}
-            mine = {(r["year"], r["Ttea"]) for r in block if r["year"] in years}
-            if mine:
-                best = max(best, len(mine & sref) / len(mine))
-            else:
-                best = max(best, 1)
-        if best < 0.5:
-            stats["history: block contradicted by FM13, FM13 rows written"] += 1
-            return fm13_rows(v13), "FM13 (block contradicted)"
-        return block, how
-    layer_cleared = set()             # FM23-base persons whose history the layer clears and rebuilds
-    # FM19 blocks the FM23 save contradicts, the port facts supporting the FM23 block (fm23_history.py; Nesta
-    # had Chamot's career - a shifted FM19 alignment): the FM23 rows replace them
-    pc = DB.src(f"{country}_fm19_check.json")
-    fm19_check = json.load(open(pc, encoding="utf-8")) if os.path.exists(pc) else {}
-    for u23, c in compare.items():
-        n19, n23 = c["lists"].get("Plhs", [0, 0])
-        if not n19 or n23 > 0 or int(u23) in deleted:
-            continue
-        sp = save19.get(str(int(c["fm19"]) // MULT)) if int(c["fm19"]) % MULT == 0 else None
-        hist = (sp or {}).get("history") or []
-        if c.get("xml_history"):
-            # FM19 base stub revived by the MadScientist: the XML's rows are the whole career; the save's block
-            # is another person's (Kaka had Pirlo's career - fm19_lost_fields.stub_history, 2026-12-18)
-            hist = c["xml_history"]
-            stats["history: FM19 XML career (revived stub)"] += 1
-        elif int(u23) % MULT == 0 and str(int(u23) // MULT) in fm19_check:
-            hist = fm19_check[str(int(u23) // MULT)]["rows"]
-            stats["history: FM19 block replaced by the FM23 block (check)"] += 1
-        hist, _ = checked_block(int(u23), hist, "") if not c.get("xml_history") else (hist, "")
-        rows = history_rows(hist, DB.SEASON_END_YEAR)
-        if not rows:
-            continue
-        if c["kind"] == "base":
-            layer_cleared.add(int(u23))
-            out.append(clear_record(u23, plhs))
-            stats["history clear (base person)"] += 1
-        b = Builder(int(u23))
-        for row, yror in rows:
-            b.history_row(row, yror)
-        out.extend(to_fm24(x) for x in b.out)
-        stats["history persons"] += 1
-        stats["history rows"] += len(rows)
-    # FM23-base persons whose history the port edits with row deletes but who get no FM19 rows above (user
-    # 2026-12-07, option A): the deletes are the post-2003 career (Italy 9,876 of 9,881 rows >= 2003), and they
-    # fail where FM24's row has a join date (FM19 rows have no join / leaving: written as 1900 - Musacco 826261,
-    # Roma test: 17 of 20 "Entrada apagada" Não). Cleared instead, all their port history records dropped (the
-    # few sets edit rows the clear removes); then their rows before the retro season are written back from the
-    # FM19 save when a block is found (fm19_history_block): the block minus the rows the port deletes.
-    hb = json.load(open(DB.src("fm19_history_blocks.json"), encoding="utf-8"))
-    no_history = {}                   # person id → why no FM19 block (part 2: the FM23 save's pl_hist)
-    # part 2 (2026-12-10): blocks of the FM23 day-one save for persons without an FM19 block (fm23_history.py,
-    # which reads the no_history list written below - run it after a first fm24_layer run)
-    p23 = DB.src(f"{country}_fm23_history.json")
-    fm23 = json.load(open(p23, encoding="utf-8")) if os.path.exists(p23) else {}
-    for u in sorted(port_plhs_del):
-        if u % MULT or u in deleted or u in layer_cleared:
-            continue
-        layer_cleared.add(u)
-        out.append(clear_record(u, plhs))
-        stats["history clear (base person, port deletes only)"] += 1
-        j, how = fm19_history_block(u // MULT, port_plhs_del[u], hb)
-        if j is None:
-            stats[f"history clear: no FM19 block ({how})"] += 1
-            no_history[u // MULT] = how
-            if str(u // MULT) in fm23:
-                block, how = fm23[str(u // MULT)]["rows"], "FM23 save"
-            else:
-                # neither save holds his career (retired in FM19 / FM23's base: Helveg, Kily Gonzalez, Okan -
-                # user 2026-12-20): FM13's player history (fm13_db_reader.player_history), FM ids, real years
-                v13 = fm13_hist.get(str(u)) or fm13_hist.get(str(u // MULT))
-                if not v13:
-                    stats["history clear: no FM19 / FM23 / FM13 rows"] += 1
-                    continue
-                block, how = fm13_rows(v13), "FM13"
-        elif how == "same id" and str(u // MULT) in fm19_check:
-            block, how = fm19_check[str(u // MULT)]["rows"], "FM23 save, FM19 block contradicted"
-        else:
-            block = hb["blocks"][j]
-        if how != "FM13":
-            block, how = checked_block(u, block, how)
-        kept = [r for r in block if (r["year"], r["Ttea"]) not in port_plhs_del[u]]
-        rows = history_rows(kept, DB.SEASON_END_YEAR)
-        if not rows:
-            stats["history clear: block without rows to keep"] += 1
-            continue
-        b = Builder(u)
-        for row, yror in rows:
-            b.history_row(row, yror)
-        out.extend(to_fm24(x) for x in b.out)
-        stats[f"history clear: rows written back ({how})"] += 1
-        stats["history clear: rows written back"] += len(rows)
-    with open(DB.src(f"{country}_history_missing.json"), "w", encoding="utf-8") as f:
-        json.dump(no_history, f, indent=0)
-
-    # achievements (user 2026-12-06, option 2): rebuilt up to the season before the retro season from the FM19
-    # save (the database WITH the MadScientist's patch: his deletes of later titles already applied)
-    #  - FM23-base persons whose achievements the port edits (deletes / clears): Pacl cleared - FM24-only rows
-    #    (titles after 2018, rows the deletes miss) go - then the FM19 rows; their port Pacl records dropped
-    #  - persons the port created (no FM24 person behind) matched to an FM19 person, without port Pacl: rows
-    #    added (Totti 3965281820113271952 = FM19 12230; the port re-created him without achievements)
-    #  persons without an FM19 achievement block (none, or not decoded) keep the port's records
-    pacl = prop_id("Pacl")
-    ach_cleared = set()
-    f13path = DB.src(f"{country}_fm13.json")
-    fm13 = json.load(open(f13path, encoding="utf-8")) if os.path.exists(f13path) else {}
-    ach_cutoff = f"{DB.SEASON_END_YEAR - 1}-07-01"          # as fm19_save_reader (season before the retro one)
-    for u23, c in compare.items():
-        u23 = int(u23)
-        if u23 in deleted or int(c["fm19"]) % MULT:
-            continue
-        sp = save19.get(str(int(c["fm19"]) // MULT)) or {}
-        if "achievements" not in sp:
-            stats["achievements: no FM19 block (port records kept)"] += u23 in port_pacl
-            continue
-        rows = list(sp["achievements"])
-        # FM13 rows up to the same cutoff ADDED where FM19 lacks the (team, competition, year) (merge_rules:
-        # achievements ADD; FM13 pass, user 2026-12-15)
-        f13 = fm13.get(str(u23 // MULT) if u23 % MULT == 0 else str(u23), {}).get("achievements") or []
-        have = {(r["team"], r["comp"], r["year"]) for r in rows}
-        for r in f13:
-            if r.get("date", f"{r['year']}-01-01") >= ach_cutoff or (r["team"], r["comp"], r["year"]) in have:
-                continue
-            rows.append({"team": r["team"], "comp": r["comp"], "plac": r["plac"], "year": r["year"]})
-            have.add((r["team"], r["comp"], r["year"]))
-            stats["achievements rows added from FM13"] += 1
-        # rows without a year (FM19: 1900): the editor stores no year, then the competition / team sets that name
-        # it fail (user's Spain import 2026-12-22) → the known year, else the row is left out
-        for row in [r for r in rows if r["year"] == 1900]:
-            year = ACHIEVEMENT_YEARS.get((u23, row["team"], row["comp"]))
-            if year:
-                row["year"] = year
-                stats["achievements without a year: year filled in"] += 1
-            else:
-                rows.remove(row)
-                stats["achievements without a year: dropped"] += 1
-        # FM19 and FM13 both credit Real Madrid's Champions League (1301394) to team 1738 = Real Madrid C in FM24
-        # (Panucci 1998, user print 2026-12-16) → Real Madrid 1736 (user 2026-12-16)
-        for row in rows:
-            if row["team"] == 1738 and row["comp"] == 1301394:
-                row["team"] = 1736
-                stats["achievements: Champions League of Real Madrid C → Real Madrid"] += 1
-        if c["kind"] == "base":
-            if u23 not in port_pacl:
-                continue
-            ach_cleared.add(u23)
-            out.append(clear_record(u23, pacl))
-            stats["achievements clear (base person)"] += 1
-        elif u23 in port_pacl or not rows:
-            continue
-        b = Builder(u23)
-        for row in rows:
-            b.list_row("Pacl", row, last=("comp", "team"))
-        # Baiocco 705928 (team 2232, absent in FM24): the team set "passed" with a blank team and every later set
-        # of the row failed (olvl names the team) - references last, the team the very last
-        out.extend(to_fm24(x) for x in b.out)
-        stats[f"achievements persons ({c['kind']})"] += 1
-        stats[f"achievements rows ({c['kind']})"] += len(rows)
-    for pid, extra in ACHIEVEMENTS_REBUILT.items():
-        u = pid * MULT
-        if u not in port_pacl or u in deleted or u in ach_cleared:
-            continue
-        ach_cleared.add(u)
-        out.append(clear_record(u, pacl))
-        b = Builder(u)
-        for row in [*save19[str(pid)]["achievements"], *extra]:
-            b.list_row("Pacl", row, last=("comp", "team"))
-        out.extend(to_fm24(x) for x in b.out)
-        stats["achievements rebuilt by exception"] += 1
-
-    path = DB.out(f"{country}_fm24_final.xml")
-    if "--layer-only" in sys.argv:
-        path = DB.out(f"{country}_layer_fm24.xml")
-    elif "--club" not in sys.argv and "--uids" not in sys.argv:
-        # the single file (user 2026-12-06: XMLs are opened over the default FM24 database, no .fmf first):
-        # the country file's port records, history in the FM24 row form, then the layer (last record wins)
-        base = [port_record(r, olvl19, layer_cleared, stats, ach_cleared, deleted) for r in port_file(country_xml)]
-        base = [r for r in base if r]
-        chst, chst_comps, chst_manual = comp_history_records(country, stats)
-        n = len(base)
-        base = [r for r in base if not (f'<unsigned id="property" value="{CHST_ID}"/>' in r
-                                        and int(UID_RE.search(r).group(1)) in chst_comps)]
-        stats["competition history: port deletes replaced"] = n - len(base)
-        base, clhs = club_history_records(country, base, stats)
-        stats["port records"] = len(base)
-        stats["port history records → FM24 form"] = sum(1 for r in base if PLHS_ID in r[:300])
-        out = ptyp_first(country, fix_person_lists(base + out, stats), templates.get("Ptyp", (0, None))[1], stats)
-        divs, sizes = division_records(country, country_xml, stats)
-        out += divs + chst + clhs
-        for c, r in chst_manual:
-            print(f"competition history, delete by hand: competition {c} {r['chsy']}/{r['chey']} "
-                  f"(FM24 row not fully known: places {r['pla']})")
-        print("expected clubs per division (B teams counted where FM24 has them):",
-              ", ".join(f"{k} {n}" for k, n in sizes.items()))
-    if "--club" in sys.argv or "--uids" in sys.argv:
-        club = int(sys.argv[sys.argv.index("--club") + 1]) if "--club" in sys.argv else None
-        squad = set()
-        if "--uids" in sys.argv:          # person ids or uids (id x MULT for base persons)
-            for x in sys.argv[sys.argv.index("--uids") + 1].split(","):
-                squad.add(int(x) * MULT if int(x) < 2 ** 32 else int(x))
-        for (u, prop), r in last.items():
-            if club is not None and prop == "Pcti" and u not in deleted:
-                m = re.search(r'<record id="new_value">.*?<(integer|large) id="Ttea" value="(\d+)"', r, re.S)
-                if m and (int(m.group(2)) if m.group(1) == "integer" else int(m.group(2)) // MULT) == club:
-                    squad.add(u)
-        base = []
-        for r in port_file(country_xml):
-            uids = [int(x) for x in re.findall(r'<large id="db_unique_id" value="(\d+)"', r)]
-            if uids and uids[-1] in squad and ('<integer id="database_table_type" value="1"/>' in r[:120]
-                                                or 'value="1094992978"' in r):
-                r = port_record(r, olvl19, layer_cleared, stats, ach_cleared, deleted)
-                if r:
-                    base.append(r)
-        layer = [r for r in out if int(re.search(r'db_unique_id" value="(\d+)"', r).group(1)) in squad]
-        out = ptyp_first(country, fix_person_lists(base + layer, stats), templates.get("Ptyp", (0, None))[1], stats)
-        path = DB.out(f"{country}_{club}_test_fm24.xml" if club is not None else f"{country}_uids_test_fm24.xml")
-        print(f"test file: {len(squad)} persons ({'club ' + str(club) if club is not None else '--uids'}), {len(base):,} port records + "
-              f"{len(layer):,} layer records")
+def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> list:
+    """Every rule of the layer over the records, in the order that decides which one wins."""
     # base persons absent from the FM23 base that the port re-created (fm23_history.py → <country>_orphans.json):
     # their records revived FM24's base person next to the port's re-creation (duplicates: Roque Junior,
     # Pelizzoli - user 2026-12-10) → every record of theirs dropped
@@ -563,6 +237,38 @@ def main():
     out += fm13_careers_of_late(country, out, stats)
     out = persons_last(out, stats)
     out = retired_number_deletes(country, stats) + out                   # first: before any person record
+    return out
+
+
+def main():
+    if len(sys.argv) < 2 or DB.NAME != "2003":
+        sys.exit(__doc__)
+    country = sys.argv[1].lower()
+    record_ids.restart(country)                # the same code and data give the same file
+    country_xml = DB.src(f"{country}.xml")
+    compare = json.load(open(DB.src(f"{country}_fm19_compare.json"), encoding="utf-8"))
+    save19 = json.load(open(DB.src("fm19_save_persons.json"), encoding="utf-8"))
+
+    port = read_port(country_xml)
+    last, deleted = port.last, port.deleted
+    out, stats = [], collections.Counter()
+    persons_of_type_5(last, save19, deleted, out, stats)
+    dates_one_year_later(last, deleted, out, stats)
+    olvl19, wage19 = lost_fields(compare, port, out, stats)
+    fm19_wages(compare, last, deleted, wage19, out, stats)
+    fm13_hist = fm13_history(country)
+    layer_cleared = fm19_careers(country, compare, save19, deleted, fm13_hist, out, stats)
+    careers_the_port_deletes(country, port, layer_cleared, fm13_hist, out, stats)
+    ach_cleared = achievements(country, compare, save19, port, out, stats)
+
+    path = DB.out(f"{country}_fm24_final.xml")
+    if "--layer-only" in sys.argv:
+        path = DB.out(f"{country}_layer_fm24.xml")
+    elif "--club" not in sys.argv and "--uids" not in sys.argv:
+        out = single_file(country, country_xml, port, out, olvl19, layer_cleared, ach_cleared, stats)
+    if "--club" in sys.argv or "--uids" in sys.argv:
+        out, path = test_file(country, country_xml, port, out, olvl19, layer_cleared, ach_cleared, stats)
+    out = rules(country, out, wage19, stats)
     person_check(country, out)
     club_check(country, out)
     with open(path, "w", encoding="utf-8") as f:
