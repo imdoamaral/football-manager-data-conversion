@@ -1304,3 +1304,11 @@ FM 2008 row of the open items, as it was:
   silent checks, comparison of builds, reference data (a club in one division only), and `fmretro.readers.check` on the games extracted.
 - Proved by breaking 22 rules one at a time in copies: each one made a test fail. In a clean clone, without the games' files, 58 pass and 1 is skipped.
 - No code of the conversion changed.
+
+## 2026-12-26 - fm24_layer.py split by subject, first four parts (`retro2003/layer/`)
+- `records`, `lists`, `positions`, `careers`, one commit each. The definitions were moved, not rewritten: the 232 of the old file
+  exist once each, with the same syntax tree and the same comments.
+- Each part built in memory for the four countries, without writing an XML: the bytes of the file are those of the code before (16 of 16), and so are the
+  other files and messages of the build. The scripts that import the moved functions (silent_check, readers) give the same results.
+- Seen on the way, there before: `fm19_lost_fields` writes its json in another order at each run (a Python set), so the records of a build after a new
+  run of it can come in another order. Not changed.

@@ -64,6 +64,7 @@ docs/case-studies/   the examples
 fmretro/             shared code: profile, split by country, save readers, record building
 fmretro/readers/     open a game's database and extract everything (FM13, FM 2008, CM 03/04)
 retro2003/           code of the 2003/04 case
+retro2003/layer/     its rules by subject: form of the records, lists, positions, careers
 reference/2003/      its data: club lists, nation tables, manual edits
 extras/              optional extras
 tests/               tests of the rules, on records copied from the source
