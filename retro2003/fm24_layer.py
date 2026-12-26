@@ -555,7 +555,7 @@ def fix_person_lists(records, stats):
     return out
 
 
-def ptyp_first(records, ptyp_template, stats):
+def ptyp_first(country, records, ptyp_template, stats):
     """Person type before every other change of the person (Comotto 829632 / Burzigotti 1408522, uids test
     2026-12-07: NON-players in the FM24 base, so every player field of the file failed - Burzigotti's Ptyp 2 was
     his last change, Comotto had none). Per person the last Ptyp record moves right before his first record
@@ -593,7 +593,7 @@ def ptyp_first(records, ptyp_template, stats):
     gone = {int(x) * MULT for x in json.load(open(DB.src("empty_db_deleted.json")))}
     for u in first:
         if u in gone and u not in player and u not in last_ptyp:
-            t = save_type(u // MULT)
+            t = save_type(country, u // MULT)
             if t == 1:
                 nonplayer.add(u)
             elif t == 2:
@@ -1696,7 +1696,7 @@ def mancini_venezia(out, stats):
     return res
 
 
-def merge_orphan_duplicates(out, stats):
+def merge_orphan_duplicates(country, out, stats):
     """Base persons absent from FM23 / FM24 (ORPHAN_ABSENT: FM19-era ids, no FM19 save name - Aldair
     2000066648, Cafu 2000066637) whose port re-creation (FM22 layer) has the same name and birth date: the
     base records apply to nobody in game, the re-creation is the player (editor: Aldair 2002043867, no history,
@@ -1743,7 +1743,7 @@ def merge_orphan_duplicates(out, stats):
             lambda u: (info[u].get("1348693601") or f'{info[u].get("1348890209", "")} {info[u].get("1349742177", "")}'.strip(),
                        info[u]["dob"]) if (info[u].get("1348693601") or info[u].get("1349742177")) else None)
     # players added from CM 03/04 or FM13: already checked one by one (Andrea Natali is not Cesare Natali)
-    cm_players = added_players(COUNTRY)
+    cm_players = added_players(country)
     move = {}
     for sig in sigs:
         created = collections.defaultdict(list)
@@ -2860,19 +2860,20 @@ def comp_history_records(country, stats):
     return out, comps, manual
 
 
-COUNTRY = None
-_TYPES = {}
+@functools.lru_cache(maxsize=None)
+def _save_types(country: str) -> dict[int, int | None]:
+    types = {}
+    for path in (DB.src("fm19_save_persons.json"), DB.src(f"{country}_fm23_persons.json")):
+        if os.path.exists(path):
+            types.update({int(k): v.get("rtype") for k, v in json.load(open(path, encoding="utf-8")).items()})
+    types.update({p: 2 for p in COPIED_PERSONS if p in types})
+    return types
 
 
-def save_type(pid):
+def save_type(country: str, pid: int) -> int | None:
     """A person's record type in the port's game (FM23 save), else in the FM19 save: 1 non-player, 2 player,
     5 stub, 16 deleted; None when in neither."""
-    if not _TYPES:
-        for path in (DB.src("fm19_save_persons.json"), DB.src(f"{COUNTRY}_fm23_persons.json")):
-            if os.path.exists(path):
-                _TYPES.update({int(k): v.get("rtype") for k, v in json.load(open(path, encoding="utf-8")).items()})
-        _TYPES.update({p: 2 for p in COPIED_PERSONS if p in _TYPES})
-    return _TYPES.get(pid)
+    return _save_types(country).get(pid)
 
 
 FM13_SHIFT = 20                                   # file birth dates = real + 20 years
@@ -2881,7 +2882,7 @@ FM13_SHIFT = 20                                   # file birth dates = real + 20
 PDCN_ID = 1348756334      # 'Pdcn' days in club / nation (list)
 
 
-def days_in_nation_clears(out, stats):
+def days_in_nation_clears(country, out, stats):
     """'Dias no Clube/País' emptied for every 2003/04 person of the file (game type 1 / 2) the FM19 original
     does not already clear (user 2026-12-15: FM24 keeps the real career up to 2023 - Pirlo: United States 1,091,
     Juventus Next Gen 335, Fatih Karagümrük 353). Persons with any Pdcn record of their own are left as they are."""
@@ -2897,7 +2898,7 @@ def days_in_nation_clears(out, stats):
     res = []
     for u in sorted(persons - has):
         k = u // MULT if u % MULT == 0 else u
-        if save_type(k) in (1, 2):
+        if save_type(country, k) in (1, 2):
             res.append(clear_record(u, PDCN_ID))
     stats["days in club / nation emptied (FM24's post-2003 values)"] = len(res)
     return res
@@ -3055,7 +3056,7 @@ def save_attributes(country, out, stats):
     return res
 
 
-def positions_complete(out, stats):
+def positions_complete(country, out, stats):
     """Every player the file gives positions gets all 14 (user 2026-12-18): a position no source names is
     written 0 - otherwise it keeps FM24's value (Rui Costa, FM24 base: centre back from his 2023 record) or the
     editor's default for a created person (Emerson, Nakamura: a centre-back value). The last record of each
@@ -3082,7 +3083,7 @@ def positions_complete(out, stats):
     for u, got in has.items():
         t = ptyp.get(u)
         if t is None:
-            t = save_type(u // MULT if u % MULT == 0 else u)
+            t = save_type(country, u // MULT if u % MULT == 0 else u)
         if t == 1:
             continue
         miss = [f for f in POSITIONS if f not in got and f in tpl]
@@ -3278,7 +3279,7 @@ def fill_lost_fields(country, out, stats):
             val[prop] = agreed(prop, low=low, high=high) or e.get(prop) or g.get(prop) or d.get(prop)
         for prop in ("PWRP", "PHRP", "PCRP"):
             val[prop] = agreed(prop)
-        is_player = kind.get(u, save_type(int(k))) in (2, 3)
+        is_player = kind.get(u, save_type(country, int(k))) in (2, 3)
         if is_player:
             for prop in ("PDlf", "PDri"):
                 x = agreed(prop, "attributes_non_ca_1_100", high=100)
@@ -3396,7 +3397,7 @@ def fm13_records(country, out, stats):
             vals.update({f: max(1, x) for f, x in v["feet"].items()})
         if v.get("hidden") and any(v["hidden"].values()):
             vals.update({f: max(1, x) for f, x in v["hidden"].items()})
-        if v.get("staff") and save_type(int(k)) == 1:      # staff attributes: non-players in 2003/04 only
+        if v.get("staff") and save_type(country, int(k)) == 1:      # staff attributes: non-players in 2003/04 only
             if ptyp_last.get(u) == 2:
                 # the file makes him a player (its last Ptyp wins in the editor): staff values fail on a pure
                 # player (user's import 2026-12-16: Aladino Valoti, staff attributes / CA / PA "Não")
@@ -3483,7 +3484,7 @@ def future_coaches(country, out, stats):
     res = []
     for k, v in data.items():
         u = int(k) * MULT if int(k) < 2 ** 32 else int(k)
-        t = save_type(int(k))
+        t = save_type(country, int(k))
         j13 = v.get("job") if v.get("job") not in (None, 1) else None
         b = PB.Builder(u)
         if t == 1:
@@ -4035,7 +4036,7 @@ def person_check(country, out):
     no_addr = [u for u in first if u not in dele and not first[u][1] and
                (u % MULT or (ident24 is not None and str(u // MULT) not in ident24))]
     no_type = [u for u in first if u not in dele and u % MULT == 0 and u // MULT in gone and first[u][0] != PTYP_ID
-               and save_type(u // MULT) in (1, 2)]
+               and save_type(country, u // MULT) in (1, 2)]
     for title, us in (("not in FM24 and no creation record (ADDR)", no_addr),
                       ("deleted by the Empty Database, first change is not the person type", no_type)):
         print(f"PERSON CHECK - {title}: {len(us)}")
@@ -4046,8 +4047,7 @@ def person_check(country, out):
 def main():
     if len(sys.argv) < 2 or DB.NAME != "2003":
         sys.exit(__doc__)
-    global COUNTRY
-    country = COUNTRY = sys.argv[1].lower()
+    country = sys.argv[1].lower()
     record_ids.restart(country)                # the same code and data give the same file
     country_xml = DB.src(f"{country}.xml")
     compare = json.load(open(DB.src(f"{country}_fm19_compare.json"), encoding="utf-8"))
@@ -4378,7 +4378,7 @@ def main():
         base, clhs = club_history_records(country, base, stats)
         stats["port records"] = len(base)
         stats["port history records → FM24 form"] = sum(1 for r in base if PLHS_ID in r[:300])
-        out = ptyp_first(fix_person_lists(base + out, stats), templates.get("Ptyp", (0, None))[1], stats)
+        out = ptyp_first(country, fix_person_lists(base + out, stats), templates.get("Ptyp", (0, None))[1], stats)
         divs, sizes = division_records(country, country_xml, stats)
         out += divs + chst + clhs
         for c, r in chst_manual:
@@ -4406,7 +4406,7 @@ def main():
                 if r:
                     base.append(r)
         layer = [r for r in out if int(re.search(r'db_unique_id" value="(\d+)"', r).group(1)) in squad]
-        out = ptyp_first(fix_person_lists(base + layer, stats), templates.get("Ptyp", (0, None))[1], stats)
+        out = ptyp_first(country, fix_person_lists(base + layer, stats), templates.get("Ptyp", (0, None))[1], stats)
         path = DB.out(f"{country}_{club}_test_fm24.xml" if club is not None else f"{country}_uids_test_fm24.xml")
         print(f"test file: {len(squad)} persons ({'club ' + str(club) if club is not None else '--uids'}), {len(base):,} port records + "
               f"{len(layer):,} layer records")
@@ -4434,7 +4434,7 @@ def main():
     stats["recommended-CA job of created persons dropped"] = n - len(out)
     out += identity_records(country, out, stats)
     out = fix_surnames(out, stats)
-    out = merge_orphan_duplicates(out, stats)          # after the names: base targets get theirs there
+    out = merge_orphan_duplicates(country, out, stats)          # after the names: base targets get theirs there
     out = merge_port_duplicates(out, stats)
     out = create_absent_persons(country, out, stats)
     out = persons_without_creation(country, out, stats)
@@ -4470,9 +4470,9 @@ def main():
     out = drop_extinct_roster_clubs(country, out, stats)
     out = fm13_records(country, out, stats)
     out += future_coaches(country, out, stats)
-    out = positions_complete(out, stats)
+    out = positions_complete(country, out, stats)
     out = favourite_club_duplicates(country, out, stats)
-    out += days_in_nation_clears(out, stats)
+    out += days_in_nation_clears(country, out, stats)
     out = existing_created_clears(out, stats)
     out = fm24_list_clears(country, out, stats)
     out = language_ops_after_clear(out, stats)
