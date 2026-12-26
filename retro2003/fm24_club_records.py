@@ -16,7 +16,7 @@ season, 21 CGL / 23 CGM goals in a game, 22 CMO goals in a season, 24 CFG fastes
 A record is wrong for the retro season when its start or end date is from the season start on (1 July of
 DB.SEASON_END_YEAR - 1) → listed for fm24_layer.club_record_nulls.
 
-Legend / icon rows (same table, legend_rows) → <country>_fm24_legends.json for fm24_layer.legend_records.
+Legend / icon rows (same table, legend_rows) → <country>_fm24_legends.json for layer.club_lists.legend_records.
 
 Usage: python -m retro2003.fm24_club_records <country>  → output/2003/src/<country>_fm24_club_records.json
 """

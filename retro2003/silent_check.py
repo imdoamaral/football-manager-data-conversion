@@ -56,6 +56,7 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import fm24_layer as L
+from retro2003.layer.club_lists import LEGEND_SINCE
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
 from retro2003.layer.positions import POSITIONS, editor_positions
@@ -388,7 +389,7 @@ def main():
             if u in seen:
                 found["same person twice in a list"].append(f"{c} {LISTS[prop]}: {who(u, name)}")
             seen.add(u)
-            if prop in ("Clgl", "CIcl") and first.get((u, c), 0) >= L.LEGEND_SINCE:
+            if prop in ("Clgl", "CIcl") and first.get((u, c), 0) >= LEGEND_SINCE:
                 found["legend / icon who came later"].append(f"club {c}: {who(u, name)}, from {first[u, c]}")
     born, squad, keepers = collections.defaultdict(list), collections.Counter(), collections.Counter()
     same_day, squad_day = collections.defaultdict(list), collections.defaultdict(list)
