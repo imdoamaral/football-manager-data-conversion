@@ -99,7 +99,7 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
 
 2026-12-20 (user): height / weight - for persons the file creates and writes no value for (FM19 / FM23 empty), FM 2008's value, else FM13's (2012); FM19 / FM23 / FM24 values never replaced. Exception to the order above: FM 2008 first here (2007/08 is closer to 2003/04 - more realism).
 
-2026-12-18 (user): injury proneness from FM 2008 over FM13 (the other hidden attributes stay FM13's), only for persons born up to 1983 since 2026-12-23 (user: born 1984 or later → FM13; Messi 14 in FM 2008, 5 in FM13 and the retro DB); persons in `POSITIONS_FROM_PORT` keep the port's positions (Mancini, Roma); a favourite / disliked club FM24 already holds for the person is not added again by the file.
+2026-12-18 (user): injury proneness from FM 2008 over FM13 (the other hidden attributes stay FM13's), only for persons born up to 1983 since 2026-12-23 (user: born 1984 or later → FM13; Messi 14 in FM 2008, 5 in FM13 and the retro DB), by the corrected birth date (`fm24_layer.BIRTH_DATES`, or the one FM 2008 and CM 03/04 agree on), not the file's; persons in `POSITIONS_FROM_PORT` keep the port's positions (Mancini, Roma); a favourite / disliked club FM24 already holds for the person is not added again by the file.
 
 2026-12-24 (user), three additions:
 - Favourite / disliked clubs of FM 2008 for a person FM13 gives none; a club FM24 lacks is left out.

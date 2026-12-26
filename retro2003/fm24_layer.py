@@ -48,7 +48,6 @@ import collections
 import functools
 import json
 import os
-import random
 from xml.sax.saxutils import quoteattr
 import re
 import struct
@@ -57,7 +56,9 @@ import unicodedata
 
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
+from fmretro import record_ids
 from fmretro.person_builder import Builder
+from fmretro.record_ids import new_record_id
 from retro2003 import attributes
 from retro2003 import cm0304_clubs
 
@@ -88,7 +89,7 @@ def prop_id(name):
 
 
 def new_random(rec):
-    return re.sub(r'(db_random_id" value=")\d+', lambda m: m.group(1) + str(random.randint(1, 999_999_999)), rec)
+    return re.sub(r'(db_random_id" value=")\d+', lambda m: m.group(1) + str(new_record_id()), rec)
 
 
 def set_uid(rec, uid):
@@ -295,7 +296,7 @@ def dele_record(uid):
     return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>',
                       f'\t\t\t<large id="db_unique_id" value="{uid}"/>', f'\t\t\t<unsigned id="property" value="{DELE_ID}"/>',
                       '\t\t\t<boolean id="new_value" value="true"/>', f'\t\t\t<integer id="version" value="{FM24_VERSION}"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                       '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"])
 
 
@@ -573,7 +574,7 @@ def rebuild_kits(country, out, stats):
                               f'\t\t\t<large id="db_unique_id" value="{u}"/>',
                               f'\t\t\t<unsigned id="property" value="{prop}"/>', *value,
                               f'\t\t\t<integer id="version" value="{FM24_VERSION}"/>',
-                              f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                              f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                               '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"])
         put[idx[0]] = [rec(['\t\t\t<record id="new_value">', '\t\t\t\t<unsigned id="id" value="1853322860"/>',
                             '\t\t\t\t<integer id="lsop" value="3"/>', "\t\t\t</record>"]),
@@ -895,7 +896,7 @@ def clear_record(uid, prop):
                       f'\t\t\t<large id="db_unique_id" value="{uid}"/>', f'\t\t\t<unsigned id="property" value="{prop}"/>',
                       '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="3"/>', "\t\t\t</record>",
                       f'\t\t\t<integer id="version" value="{FM24_VERSION}"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"])
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
 
 
 def history_rows(rows, season_end_year):
@@ -1007,7 +1008,7 @@ def division_records(country, country_xml, stats):
             f'\t\t\t<unsigned id="property" value="{prop}"/>',
             *comp_xml("new_value", new),
             f'\t\t\t<integer id="version" value="{FM24_VERSION}"/>',
-            f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+            f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
             *comp_xml("odvl", old),
             "\t\t</record>"])
 
@@ -1194,7 +1195,7 @@ def deletes_only_lists_to_clear(out, stats):
                                        f'\t\t\t<unsigned id="property" value="{m.group(2)}"/>',
                                        '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="3"/>',
                                        "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
-                                       f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                                       f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                                        "\t\t</record>"]))
                 stats[f"club {name}: deletes-only list → one clear (FM19 intent)"] += 1
             stats[f"club {name}: row deletes replaced by the clear"] += 1
@@ -1212,7 +1213,7 @@ def mixed_lists(out, mixed, key, stats):
                           f'\t\t\t<large id="db_unique_id" value="{u}"/>', f'\t\t\t<unsigned id="property" value="{prop}"/>',
                           '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="3"/>', "\t\t\t</record>",
                           '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"])
+                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
     started, added, res = set(), set(), []
     pending = {}            # (club, prop) → [(olvl text, row dict)] edited base rows, emitted as adds at the end
     for r in out:
@@ -1274,7 +1275,7 @@ def coin_add(u, prop, row):
                           f'\t\t\t<large id="db_unique_id" value="{u}"/>', f'\t\t\t<unsigned id="property" value="{prop}"/>',
                           '\t\t\t<record id="new_value">', *["\t\t\t\t" + x for x in body], "\t\t\t</record>",
                           '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"])
+                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
     out = [rec(['<unsigned id="id" value="1853322860"/>', '<integer id="lsop" value="0"/>'])]
     for c, (tag, v) in want.items():
         if state[c][1] == v:
@@ -1319,7 +1320,7 @@ def clear_emptied_lists(out, stats):
                                        f'\t\t\t<unsigned id="property" value="{m.group(2)}"/>',
                                        '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="3"/>',
                                        "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
-                                       f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                                       f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                                        "\t\t</record>"]))
                 stats[f"club {name}: deletes → one clear (lists)"] += 1
             stats[f"club {name}: deletes / old-row sets replaced"] += 1
@@ -1351,7 +1352,7 @@ def null_record(uid, prop):
     return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
                       f'\t\t\t<large id="db_unique_id" value="{uid}"/>', f'\t\t\t<unsigned id="property" value="{prop}"/>',
                       '\t\t\t<null id="new_value"/>', '\t\t\t<integer id="version" value="3569"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"])
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
 
 
 def club_nulls(country, out, stats):
@@ -1396,7 +1397,7 @@ def club_nulls(country, out, stats):
                     '\t\t\t<record id="new_value">', f'\t\t\t\t<large id="Pers" value="{u}"/>',
                     f'\t\t\t\t<integer id="DBID" value="{u & 0xFFFFFFFF}"/>', "\t\t\t</record>",
                     '\t\t\t<integer id="version" value="3569"/>',
-                    f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"]))
+                    f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"]))
                 stats[f"club {name} set (2003/04, researched)"] += 1
             elif (c * MULT, name) not in seen:
                 new.append(null_record(c * MULT, int.from_bytes(name.encode(), "big")))
@@ -1593,7 +1594,7 @@ def nation_records(country, stats):
                           f'\t\t\t<large id="db_unique_id" value="{nation_uid}"/>',
                           f'\t\t\t<unsigned id="property" value="{int.from_bytes(prop.encode(), "big")}"/>', *new,
                           '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"])
+                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
     out, state = [], fm24_nation_values(d["nation"]) if rows else {}
     if rows and not state:
         stats["nation tables: not found in FM24's database - skipped"] += 1
@@ -1704,7 +1705,7 @@ def create_absent_persons(country, out, stats):
                 f'\t\t\t\t<unsigned id="dcty" value="{2 if u in player else 1}"/>',
                 f'\t\t\t\t<large id="db_unique_id" value="{u}"/>', "\t\t\t</record>",
                 '\t\t\t<integer id="version" value="3569"/>',
-                f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                 '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"]))
             stats["base persons absent from FM24: creation record (ADDR) added"] += 1
             ABSENT_CREATED.add(u)
@@ -1837,7 +1838,7 @@ def addr_record(u, dcty):
         '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="database_table_type" value="1"/>',
         f'\t\t\t\t<unsigned id="dcty" value="{dcty}"/>', f'\t\t\t\t<large id="db_unique_id" value="{u}"/>',
         "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
-        f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+        f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
         '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"])
 
 
@@ -1876,7 +1877,7 @@ def persons_without_creation(country, out, stats):
                     '\t\t\t\t<unsigned id="id" value="1853322860"/>',
                     f'\t\t\t\t<integer id="Nnat" value="{sp["Pnti"]}"/>', "\t\t\t</record>",
                     '\t\t\t<integer id="version" value="3569"/>',
-                    f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"])))
+                    f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])))
         res.append(r)
     stats["persons no layer creates: created"] = len(make)
     stats["persons no layer creates: persons dropped"] = len(lost) - len(make)
@@ -1955,7 +1956,7 @@ def national_history_deletes(country, stats):
              '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="2"/>', '\t\t\t\t<record id="olvl">',
              *("\t\t\t\t\t" + x for x in old), "\t\t\t\t</record>", "\t\t\t</record>",
              '\t\t\t<integer id="version" value="2640"/>',
-             f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"])))
+             f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])))
     return out
 
 
@@ -2468,7 +2469,7 @@ def history_set(uid, row, col, value):
                       f'\t\t\t<unsigned id="property" value="{prop_id("Plhs")}"/>', '\t\t\t<record id="new_value">',
                       f'\t\t\t\t<unsigned id="id" value="{int.from_bytes(col.encode(), "big")}"/>', f'\t\t\t\t<integer id="value" value="{value}"/>',
                       '\t\t\t\t<integer id="lsop" value="1"/>', '\t\t\t\t<record id="olvl">', *cells, "\t\t\t\t</record>", "\t\t\t</record>",
-                      '\t\t\t<integer id="version" value="3569"/>', f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                      '\t\t\t<integer id="version" value="3569"/>', f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                       "\t\t</record>"])
 
 
@@ -2610,7 +2611,7 @@ def legend_records(country, out, stats):
                           f'\t\t\t<unsigned id="property" value="{LEGEND_PROP[prop]}"/>',
                           '\t\t\t<record id="new_value">', *body, "\t\t\t</record>",
                           '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                           '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"])
 
     def added(row, person):
@@ -2815,7 +2816,7 @@ def club_relation_records(country, out, stats):
                           f'\t\t\t<large id="db_unique_id" value="{club * MULT}"/>',
                           f'\t\t\t<unsigned id="property" value="{prop_id(prop)}"/>', '\t\t\t<record id="new_value">', *body,
                           *lines, "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                           *(['\t\t\t<boolean id="is_client_field" value="true"/>'] if RELATION_LISTS[prop] else []), "\t\t</record>"])
 
     def added(row, u):
@@ -2903,7 +2904,7 @@ def contract_leftovers(out, wage19, stats):
                                    f'\t\t\t<large id="db_unique_id" value="{u}"/>',
                                    f'\t\t\t<unsigned id="property" value="{prop_id(k)}"/>', f"\t\t\t{new}",
                                    '\t\t\t<integer id="version" value="3569"/>',
-                                   f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', f"\t\t\t{old}",
+                                   f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', f"\t\t\t{old}",
                                    "\t\t</record>"]))
             stats[f"contract: FM24's own {k} emptied"] += 1
     return kept
@@ -2930,7 +2931,7 @@ def retired_number_deletes(country, stats):
                 '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="2"/>', '\t\t\t\t<record id="olvl">', rsnp,
                 f'\t\t\t\t\t<integer id="rsnn" value="{row["rsnn"]}"/>', f'\t\t\t\t\t<integer id="rsnr" value="{row["rsnr"]}"/>',
                 "\t\t\t\t</record>", "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
-                f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"]))
+                f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"]))
             stats["club retired numbers deleted"] += 1
     return new
 
@@ -2954,7 +2955,7 @@ def clear_finance_lists(country, out, stats):
                                    f'\t\t\t<unsigned id="property" value="{prop}"/>', '\t\t\t<record id="new_value">',
                                    '\t\t\t\t<integer id="lsop" value="3"/>', "\t\t\t</record>",
                                    '\t\t\t<integer id="version" value="3569"/>',
-                                   f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                                   f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                                    "\t\t</record>"]))
             stats[f"club finance list {name} cleared (FM24 2023 rows)"] += 1
     return new
@@ -3151,7 +3152,7 @@ def identity_records(country, out, stats):
                               f'\t\t\t<large id="db_unique_id" value="{u}"/>',
                               f'\t\t\t<unsigned id="property" value="{prop}"/>', val,
                               '\t\t\t<integer id="version" value="3569"/>',
-                              f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                              f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                               odvl, "\t\t</record>"])
             new.append(to_fm24(rec))
             stats[f"identity (FM24 save): {k} written"] += 1
@@ -3207,7 +3208,7 @@ def identity_fm19(ident24, have, uids, deleted, stats):
             new.append(to_fm24("\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>',
                 f'\t\t\t<large id="db_unique_id" value="{u}"/>', f'\t\t\t<unsigned id="property" value="{prop}"/>', val,
                 '\t\t\t<integer id="version" value="3569"/>',
-                f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', odvl, "\t\t</record>"])))
+                f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', odvl, "\t\t</record>"])))
             stats[f"identity (FM19 save, not in the FM24 save): {k} written"] += 1
     stats["identity: FM19 nation / city index maps"] = len(maps["Pnti"]) * 10000 + len(maps["Pcbi"])
     IDENT_MAPS.update(maps)
@@ -3221,7 +3222,7 @@ def pnrs_row(u, nation, ntin):
                           f'\t\t\t<unsigned id="property" value="{PNRS_ID}"/>', '\t\t\t<record id="new_value">',
                           *["\t\t\t\t" + x for x in body], "\t\t\t</record>",
                           '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                           "\t\t</record>"])
 
     def olvl(n):
@@ -3358,7 +3359,7 @@ def comp_history_records(country, stats):
                                       and '<integer id="year" value="2023"/>' in r)]
         for rec in H.records(ed):
             out.append(re.sub(r'(<integer id="db_random_id" value=")\d+', lambda m: m.group(1) + str(
-                random.randint(1, 999_999_999)), rec.rstrip("\n")))
+                new_record_id()), rec.rstrip("\n")))
             stats["competition history: FM24 rows deleted (editor export, 2022/23)"] += 1
         manual = [(c, r) for c, r in manual if not (c in done and r["year"] == 2023)]
     return out, comps, manual
@@ -3705,6 +3706,14 @@ def positions_of_2003(own, fm13, fm08):
     return res
 
 
+def born_from_1984(k, dob):
+    """Whether FM13's injury proneness stays over FM 2008's (user 2026-12-23: Messi 14 in FM 2008, 5 in FM13 and the retro DB).
+    k: the person's key in the readers' files; dob: the date of the sources (iso) - a date of BIRTH_DATES, written only at
+    the end of the build, goes first (Andrew Davies, 1979 in the file: 14 -> 10; 2026-12-26)."""
+    by_hand = BIRTH_DATES.get(int(k) * MULT if int(k) < 2 ** 32 else int(k))
+    return (by_hand[0] if by_hand else int((dob or "0")[:4])) >= 1984
+
+
 def fm08_fill(country, data, stats, out):
     """FM 2008 overlay (merge_rules.md; the game's own database, user 2026-12-24 - before that a 2007/08 retro XML built on
     it, since 2026-12-16): for each 2003/04 person, the field groups FM13 gives no value for (positions / feet / hidden all
@@ -3762,13 +3771,16 @@ def fm08_fill(country, data, stats, out):
             g = {x: y for x, y in g.items() if x != "positions"}
         v = merged.setdefault(k, {})
         used = False
+        # CM 03/04 has the same date for the same id (user 2026-12-24); also over the file's date of a pair confirmed one by one
+        # (Paul Gallagher, Nathan Clarke, England 2026-12-26). First: the injury proneness below depends on it
+        if g.get("dob_confirmed") and (not v.get("dob") or v.get("match") == "confirmed"):
+            v["dob"] = g["dob"]
         a, b = main_positions(now.get(k, {})), main_positions(g.get("positions") or {})
         if a and b and not a & b and not any((v.get("positions") or {}).values()):
             g = {x: y for x, y in g.items() if x != "positions"}
             stats["FM 2008: positions left at 2003's, no main one in common"] += 1
         pdij = (g.get("hidden") or {}).get("PDij")
-        if pdij and (v.get("hidden") or {}).get("PDij") and (v.get("dob") or "") >= "1984":
-            # born 1984 or later: FM13's (user 2026-12-23: Messi 14 in FM 2008, 5 in FM13 and the retro DB)
+        if pdij and (v.get("hidden") or {}).get("PDij") and born_from_1984(k, v.get("dob")):
             stats["FM 2008: injury proneness left at FM13's (born 1984+)"] += v["hidden"]["PDij"] != pdij
             pdij = None
         if pdij and any(x for x in (v.get("hidden") or {}).values() if x) and v["hidden"].get("PDij") != pdij:
@@ -3791,10 +3803,6 @@ def fm08_fill(country, data, stats, out):
             v["relations"] = [*(v.get("relations") or []), *g["relations"]]
             stats["FM 2008: favourite / disliked clubs (persons)"] += 1
             used = True
-        # CM 03/04 has the same date for the same id (user 2026-12-24); also over the file's date of a pair confirmed one by one
-        # (Paul Gallagher, Nathan Clarke, England 2026-12-26)
-        if g.get("dob_confirmed") and (not v.get("dob") or v.get("match") == "confirmed"):
-            v["dob"] = g["dob"]
         for f, x in (g.get("body") or {}).items():       # height / weight: FM 2008 over FM13 (user 2026-12-20:
             if x and v.get(f) != x:                       # 2007/08 is closer to 2003/04 than FM13's 2012)
                 stats[f"FM 2008: {f} ({'over FM13' if v.get(f) else 'FM13 has none'})"] += 1
@@ -4450,7 +4458,7 @@ def language_ops_after_clear(out, stats):
         for pat, val in subs:
             r, n = re.subn(pat, rf'\g<1>{val}', r, count=1)
             assert n == 1
-        return re.sub(r'(<integer id="db_random_id" value=")\d+', rf'\g<1>{random.randint(1, 999_999_999)}', r)
+        return re.sub(r'(<integer id="db_random_id" value=")\d+', rf'\g<1>{new_record_id()}', r)
 
     clear, rows, res = set(), collections.defaultdict(set), []
     for r in out:
@@ -4700,7 +4708,7 @@ def persons_last(out, stats):
                 records.append(r + now)
                 now = re.sub(rf'(id="{c}" value=")[^"]*', lambda m, v=todo[c]: m.group(1) + v, now, count=1)
             records.append(person[:person.index('<record id="olvl">')] + now)
-            new[row["i"]] = [re.sub(r'(id="db_random_id" value=")\d+', lambda m: f"{m.group(1)}{random.randint(1, 999_999_999)}", r) for r in records]
+            new[row["i"]] = [re.sub(r'(id="db_random_id" value=")\d+', lambda m: f"{m.group(1)}{new_record_id()}", r) for r in records]
             drop.update(i for i, _, _ in row["sets"])
             stats[f"person lists: FM24 person written last ({key[1]})"] += 1
     res = []
@@ -4758,6 +4766,7 @@ def main():
         sys.exit(__doc__)
     global COUNTRY
     country = COUNTRY = sys.argv[1].lower()
+    record_ids.restart(country)                # the same code and data give the same file
     country_xml = DB.src(f"{country}.xml")
     compare = json.load(open(DB.src(f"{country}_fm19_compare.json"), encoding="utf-8"))
     save19 = json.load(open(DB.src("fm19_save_persons.json"), encoding="utf-8"))
@@ -5158,7 +5167,7 @@ def main():
                               f'\t\t\t<large id="db_unique_id" value="{c * MULT}"/>',
                               f'\t\t\t<unsigned id="property" value="{int.from_bytes(b"Cext", "big")}"/>',
                               '\t\t\t<boolean id="new_value" value="true"/>', '\t\t\t<integer id="version" value="3569"/>',
-                              f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                              f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                               '\t\t\t<boolean id="odvl" value="false"/>', '\t\t\t<boolean id="is_client_field" value="true"/>',
                               "\t\t</record>"]))
         stats["clubs made extinct (rosters json)"] += 1

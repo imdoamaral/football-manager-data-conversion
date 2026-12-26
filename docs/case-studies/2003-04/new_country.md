@@ -92,6 +92,8 @@ Ask for all failed changes at once (Persons / Clubs list filtered by number of c
 ## Check before the import
 
 - PERSON CHECK (two lists) and CLUB CHECK: 0.
+- A country built before: `python -m fmretro.compare_builds <previous build> output/2003/fm24/<country>_fm24_final.xml` lists only the
+  properties of what was changed on purpose. Copy the previous build first: the build writes over it.
 - "expected clubs per division": the sizes FM24's rules ask for.
 - No person shared with another country's file; review lists in `output/2003/fm24/<country>_*.md`.
 

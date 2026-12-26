@@ -38,6 +38,7 @@ import sys
 from collections import Counter
 
 from fmretro import fm21_save_reader as R
+from fmretro.record_ids import new_record_id
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MULT = 2 ** 32 + 1
 CLHS_PROP = "1131178099"
@@ -176,7 +177,6 @@ def build_records(club_id, rows, version=2961):
     every row: add (lsop 0) → year first (keeps the row unique) → the numbers → division last; each set names the
     full current row in its olvl (blank row: year 0, divi null, numbers 0, 24 teams, orde null)."""
     uid = club_id * MULT
-    rnd = __import__("random")
 
     def rec(new_value_lines):
         return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
@@ -184,7 +184,7 @@ def build_records(club_id, rows, version=2961):
                           f'\t\t\t<unsigned id="property" value="{CLHS_PROP}"/>',
                           '\t\t\t<record id="new_value">', *["\t\t\t\t" + x for x in new_value_lines],
                           "\t\t\t</record>", f'\t\t\t<integer id="version" value="{version}"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{rnd.randint(1, 999_999_999)}"/>',
+                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                           "\t\t</record>"])
 
     def olvl(st):
@@ -235,7 +235,7 @@ def delete_record(club_id, r, version=2961):
                       f'\t\t\t<unsigned id="property" value="{CLHS_PROP}"/>',
                       '\t\t\t<record id="new_value">', *["\t\t\t\t" + x for x in lines], "\t\t\t</record>",
                       f'\t\t\t<integer id="version" value="{version}"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{__import__("random").randint(1, 999_999_999)}"/>',
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                       "\t\t</record>"])
 
 
@@ -548,7 +548,7 @@ def chst_delete_record(comp_id, r, version=2959):
                       f'\t\t\t<unsigned id="property" value="{CHST_PROP}"/>',
                       '\t\t\t<record id="new_value">', *["\t\t\t\t" + x for x in lines], "\t\t\t</record>",
                       f'\t\t\t<integer id="version" value="{version}"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{__import__("random").randint(1, 999_999_999)}"/>',
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                       "\t\t</record>"])
 
 
