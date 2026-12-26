@@ -3,7 +3,7 @@ silent_check.py
 Errors the editor does not report as failed changes, looked for in a built file before the user imports it. Each check comes from
 a case found in the game or in the editor in an earlier import; a new case of this kind adds a check here.
 
-  lists that name persons (legends, icons, favourites, disliked), as the merge leaves them (fm24_layer.merged_lists)
+  lists that name persons (legends, icons, favourites, disliked), as the merge leaves them (layer.lists.merged_lists)
     - a row lost: a set of the row finds no row in the merge (Henry, favourite of Arsenal in the editor and not in the game; the
       legend / icon rows of Zola and John Askey)
     - a row with no name and no person, or a person the file deletes: blank in the game
@@ -56,6 +56,8 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import fm24_layer as L
+from retro2003.layer.lists import merged_lists
+from retro2003.layer.records import deleted_persons
 from retro2003.fm24_club_relations import ROW
 
 MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
@@ -359,10 +361,10 @@ def main():
     with open(path, encoding="utf-8") as f:
         records = f.read().split("\n\t\t</record>")
     captains, persons = read(records)
-    lists, lost = L.merged_lists(records)
-    intended, _ = L.merged_lists(records, merge=False)      # the lists as the editor shows them, before the merge
+    lists, lost = merged_lists(records)
+    intended, _ = merged_lists(records, merge=False)      # the lists as the editor shows them, before the merge
     names, first = L.file_persons(records)
-    deleted = L.deleted_persons(records)
+    deleted = deleted_persons(records)
     found = collections.defaultdict(list)
 
     def who(uid, row_name=""):

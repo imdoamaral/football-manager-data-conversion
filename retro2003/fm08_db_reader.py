@@ -148,8 +148,8 @@ def main():
     db = sys.argv[sys.argv.index("--db") + 1] if "--db" in sys.argv else DEFAULT_DB
     p08 = both(db)
     f13 = json.load(open(DB.src(f"{country}_fm13.json"), encoding="utf-8"))
-    from retro2003 import fm24_layer as L
-    who = A.players(H.records(DB.out(f"{country}_fm24_final.xml")), L.prop_id, L.ADDR_ID)[0]
+    from retro2003.layer.records import ADDR_ID, prop_id
+    who = A.players(H.records(DB.out(f"{country}_fm24_final.xml")), prop_id, ADDR_ID)[0]
     source = A.anchors(country, only13=True)[2]
     path, rejected = DB.out(f"{country}_fm08_matches.md"), {}
     if os.path.exists(path):
