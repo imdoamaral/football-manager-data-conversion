@@ -1264,3 +1264,12 @@ FM 2008 row of the open items, as it was:
     he is no longer created). Brazil: no record changed.
   - New checks in silent_check: created player without a birth date; career rows at a club the file has under another id. Left there: AS Cosenza (1404802), 1 row,
     another club than Cosenza (1124) as far as known.
+
+## 2026-12-26 - readers reviewed (`fmretro/readers/`), every error now in `fmretro/readers/check.py`
+- FM13: 17 clubs had the wrong id in the club table, a legend of the club read as the end of its record (Alavés 1688, Torquay 727,
+  Independiente Medellín 425, Alcoyano, Primeiro de Agosto...). Their favourite / disliked rows were lost: 32 persons in Spain
+  (Alavés), 18 in England (Torquay); Italy and Brazil have none. Spain and England get them with their next build.
+- FM13: the cache of the decompressed files did not tell one database folder from another (`--db`).
+- CM 03/04: Algeria (id 5, not 1) and the nations with long ids (Mongolia, Dominican Republic...) read; record type 4 = referee.
+- FM13's personality and player tables hold 132,946 more ids than the reader returns: rows left without a person record (checked: about ten
+  real persons are missed, Benjani Mwaruwari and Nadjim Abdou among them).

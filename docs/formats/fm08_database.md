@@ -27,7 +27,8 @@ Relations, 80 to 200 bytes after the birth date: `[00 19][squad number][00 x5][0
 byte. The position is the club's: in `server_db.dat` every club record ends with `[u32 position][u32 club id]`, followed by the next
 one's `[00][u32 nation, FFFFFFFF = none]`; the reader walks both ways from a known club (Roma 780 = 1100; 23,393 clubs).
 
-A player the patch retired has no attributes in 802; the release database (800) still has them.
+A player the patch retired has no attributes in 802; the release database (800) still has them. The reader always takes that one from
+the default installation, also with `--db` (`RELEASE_DB` in the script), and reads favourite clubs only without `--db`.
 
 Three tables follow the persons, each `[u32 count]` + records + `[u32 position][u32 person id]` after each record:
 

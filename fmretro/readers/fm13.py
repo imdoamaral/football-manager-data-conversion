@@ -20,6 +20,7 @@ Layout (found 2026-12-15 on Totti / Pirlo / Del Piero, field order by correlatio
 """
 import collections
 import datetime
+import hashlib
 import os
 import re
 import struct
@@ -72,9 +73,10 @@ FM13_GK_BYTES = {"PDhn": 27, "PDae": 28, "PDca": 29, "PDcm": 30, "PDkc": 31, "PD
 
 
 def load(db, name):
-    """A database file, decompressed (cached)."""
-    os.makedirs(CACHE, exist_ok=True)
-    cache = os.path.join(CACHE, name)
+    """A database file, decompressed (cached, one folder per database)."""
+    folder = os.path.join(CACHE, hashlib.md5(os.path.normcase(os.path.abspath(db)).encode("utf-8")).hexdigest()[:8])
+    os.makedirs(folder, exist_ok=True)
+    cache = os.path.join(folder, name)
     src = os.path.join(db, name)
     if os.path.exists(cache) and os.path.getmtime(cache) >= os.path.getmtime(src):
         return open(cache, "rb").read()
@@ -364,14 +366,20 @@ def club_ids(db):
     """{FM13 club index: club id} - the club table in server_db.dat (records followed by [index][id][id]),
     found from Roma (id 1100 = the FM24 id; SI club ids are stable)."""
     sv = load(db, "server_db.dat")
-    best = {}
+    return {i: struct.unpack_from("<I", sv, pos + 4)[0] for i, pos in club_table(sv).items()}
+
+
+def club_table(sv):
+    """{club index: trailer position}. A club record lists its legends as [u32 index][u32 id][u32 id][2 bytes][names]: one
+    whose index is the next club's looks like a trailer (17 clubs until 2026-12-26, Alaves and Torquay among them), so a
+    trailer followed by a name is not one."""
     k = sv.find(struct.pack("<II", 1100, 1100))
     while k >= 0:              # the club record holds its name: "AS Roma" shortly before the trailer
         if sv.rfind("AS Roma".encode("utf-16-le"), max(0, k - 6000), k) >= 0:
-            best = walk_trailers(sv, struct.unpack_from("<I", sv, k - 4)[0], k - 4)
-            break
+            return entity_table(sv, struct.unpack_from("<I", sv, k - 4)[0], k - 4,
+                                reject=lambda o: text(sv, o + 14, len(sv)) is not None)
         k = sv.find(struct.pack("<II", 1100, 1100), k + 1)
-    return {i: struct.unpack_from("<I", sv, pos + 4)[0] for i, pos in best.items()}
+    sys.exit("club table not found")
 
 
 def player_records(pb):
@@ -425,19 +433,25 @@ def text(b, k, end):
 
 
 def name_pair(b, a, end, before=b""):
-    """(long name, short name): the first two strings that follow each other in b[a:end], after `before`."""
+    """(long name, short name): the first two strings that follow each other in b[a:end], after `before`. The names of a
+    person of the record, which follow [u32 id][u32 id][2 bytes], are skipped."""
     k = b.find(before, a, end) if before else a
     while 0 <= k < end:
         x = text(b, k + len(before), end)
         y = x and text(b, x[1], end)
+        if y and not before and b[k - 10:k - 6] == b[k - 6:k - 2] != bytes(4):
+            while y:
+                k, y = y[1], text(b, y[1], end)
+            continue
         if y:
             return x[0], y[0]
         k = b.find(before, k + 1, end) if before else k + 1
     return None
 
 
-def entity_table(b, idx, pos, span=60000):
-    """{index: trailer position} as walk_trailers, for tables of variable records: a trailer's id is never 0 or -1."""
+def entity_table(b, idx, pos, span=60000, reject=None):
+    """{index: trailer position} as walk_trailers, for tables of variable records: a trailer's id is never 0 or -1, and
+    reject(offset) says which look-alikes are not trailers."""
     tr = {idx: pos}
     for d in (1, -1):
         i, p = idx, pos
@@ -448,7 +462,7 @@ def entity_table(b, idx, pos, span=60000):
                 if k < 0:
                     break
                 lo, hi = struct.unpack_from("<II", b, k + 4)
-                if lo == hi and 0 < lo < NONE:
+                if lo == hi and 0 < lo < NONE and not (reject and reject(k)):
                     found = k
                     break
             if found is None:
@@ -491,12 +505,7 @@ def nations(db):
 def clubs(db):
     """{club id: (name, short name)}; the table of club_ids."""
     sv = load(db, "server_db.dat")
-    k = sv.find(struct.pack("<II", 1100, 1100))
-    while k >= 0:
-        if sv.rfind("AS Roma".encode("utf-16-le"), max(0, k - 6000), k) >= 0:
-            return table_names(sv, walk_trailers(sv, struct.unpack_from("<I", sv, k - 4)[0], k - 4))
-        k = sv.find(struct.pack("<II", 1100, 1100), k + 1)
-    sys.exit("club table not found")
+    return table_names(sv, club_table(sv))
 
 
 def teams(db, index):

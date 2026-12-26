@@ -62,8 +62,7 @@ others go to "rest of the world" (user, 2026-12-25).
 
 **Readers (`fmretro/readers/`), left for later** (user, 2026-12-25):
 - Competition names: not decoded in any of the three (FM13's `lang_db.dat` is not read).
-- Not read: Algeria in CM 03/04 (the case would give such a player nation id 1; none of the chosen players has it); Algeria,
-  Angola, Guinea, Guinea-Bissau, Côte d'Ivoire and Kenya in FM 2008; the club of a reserve team.
+- Not read: Algeria, Angola, Guinea, Guinea-Bissau, Côte d'Ivoire and Kenya in FM 2008; the club of a reserve team.
 
 ## Project goals beyond this case (user, 2026-12-25)
 

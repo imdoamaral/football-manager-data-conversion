@@ -38,7 +38,8 @@ Trap: byte 2 (sweeper) was first read as goalkeeper. Bonucci with 19 and Nesta w
 
 A look-alike of other bytes (Asian characters) can sit right before a name and claim its position: the real name wins.
 Strings are `[u32 n][n UTF-16 characters][00 00]`; a name is followed by the short name. Clubs and nations are tables with the
-usual trailer `[u32 position][u32 id][u32 id]`; a person's nation is the position in the nation table, and a nation's name comes
+usual trailer `[u32 position][u32 id][u32 id]`; a club's legends are listed as `[u32 position][u32 id][u32 id][2 bytes][names]`, so a
+trailer followed by a name is a person, not the end of a club; a person's nation is the position in the nation table, and a nation's name comes
 after `00 00 00 00 01 00 00 00` (people of the nation come first). The contract's team position
 (`[u32 person position][u32 team position][u8 job]`) points at a team table; a first team has its club's id. Competition names are
 not in the `tad.` + zlib files; `lang_db.dat` is not decoded.

@@ -32,7 +32,7 @@ PERSONALITY = ["Pada", "Pamb", "Ploy", "Ppre", "Ppro", "Pspo", "Ptem", "Pcvy"]  
 ATTRIBUTES = {**{13 + i: a for i, a in enumerate("cr dr fn hd ls mr mv ps pn tk vs hn ae ca cm kc th an dc oo pt rf".split())},
               **{36 + i: a for i, a in enumerate("ft tc lf ri fl cs tm wr lt ec ro tp ac fk st sm pc jm ld dt bl br cy ag al "
                                                  "im ij vt nf de".split())}}
-# identity block: distance from the record's start, by record type (1 staff, 2 player, 3 both, 4 other)
+# identity block: distance from the record's start, by record type (1 staff, 2 player, 3 both, 4 referee)
 IDENT_AT = {1: (20,), 2: (97, 113), 3: (112, 128), 4: (29,)}
 u32 = lambda b, o: struct.unpack_from("<I", b, o)[0]
 
@@ -79,10 +79,23 @@ def nation_ids(s):
             before = max((i for i in at.get(pos - 1, []) if 60 < m.start() - found[i][4] < 6000 and found[i][1] < uid), key=lambda i: found[i][2], default=None)
             at.setdefault(pos, []).append(len(found))
             found.append((pos, uid, 1 + (found[before][2] if before is not None else 0), before, m.start()))
-    out, i = {}, max(range(len(found)), key=lambda i: found[i][2])
+    out, at_last, i = {}, 0, max(range(len(found)), key=lambda i: found[i][2])
     while i is not None:
-        out[found[i][0]], i = found[i][1], found[i][3]
-    return out
+        out[found[i][0]], at_last, i = found[i][1], max(at_last, 3_700_000 + found[i][4]), found[i][3]
+    # the first nation: several numbers fit before the second one's; ids grow, so the largest below it (Algeria 5)
+    first = s.find(struct.pack("<II", 1, out[1]) + b"\0", 3_700_000)
+    out[0] = max(u for o in range(first - 600, first) for u in [u32(s, o + 4)]
+                 if u32(s, o) == 0 and 0 < u < out[1] and s[o + 8] == 0)
+    # after the unbroken series the ids are longer (American Samoa 129504): one record after the other, ids still growing
+    pos, o = max(out), at_last
+    while True:
+        k = s.find(struct.pack("<I", pos + 1), o + 60, o + 6000)
+        while k >= 0 and not (out[pos] < u32(s, k + 4) < 100_000_000 and s[k + 8] == 0):
+            k = s.find(struct.pack("<I", pos + 1), k + 1, o + 6000)
+        if k < 0:
+            return out
+        pos, o = pos + 1, k
+        out[pos] = u32(s, k + 4)
 
 
 def day(d, y):

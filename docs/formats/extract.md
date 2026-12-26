@@ -29,8 +29,11 @@ Keys are the property names of the editor XML where there is one. `Pfna`, `Psna`
 | `history` | rows of `year`, `Ttea` (club id), `apps`, `goals`, `flag`, `competition` | yes | no competition | no competition |
 | `relations` | favourite / disliked: `list`, `club` or `pers`, `leve` | yes | clubs only | - |
 | `achievements` | `team`, `comp`, `plac`, `year`, `date` | yes | - | - |
-| `type` | record type: 1 staff, 2 player, 3 both, 4 other | - | - | yes |
+| `type` | record type: 1 staff, 2 player, 3 both, 4 referee (his `Pcab` / `Ppab` are not a player's) | - | - | yes |
 | `release` | taken from the release database (the patch retired the player) | - | yes | - |
 
 `-` = not decoded or not in that game's records. Competitions are ids only. Values are as each game stores them: they are not
 adjusted to one another.
+
+`python -m fmretro.readers.check` tests the extracted files (known errors, ranges, one game against another): run it after a change
+in a reader.
