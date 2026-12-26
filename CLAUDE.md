@@ -16,9 +16,13 @@ The approach comes first; the converted databases are its examples. Write public
   `fmretro/readers/` = readers of a game's own files, no country and no case (FM13, FM 2008, CM 03/04; output `output/extract/`).
   The main goal is to extract and to convert; correcting or balancing from another FM is optional (user, 2026-12-25). Usage in each script's
   docstring. Outputs in `output/2003/{src,fm24}`, code paths only through `db_profile`.
-- `retro2003/layer/` — the layer's rules by subject, taken out of `retro2003/fm24_layer.py` part by part: `records` (form of a record), `lists`
-  (list operations and their replay), `positions`, `careers`. `fm24_layer.py` keeps the rest and the order of the build. These modules never
-  import `fm24_layer`; who needs one of their functions imports it from them
+- `retro2003/fm24_layer.py` — the build: its steps and the order of the rules (`rules`). The rules themselves are in `retro2003/layer/`, by subject:
+  - the form: `records` (a record), `lists` (list operations and their replay), `port` (the port's records), `references` (and nations)
+  - the persons: `persons` (who one is), `identity` (names, creation), `duplicates`, `fields`, `positions`, `careers`, `person_lists`
+  - the sources: `port_base` (the port and FM19: first half of the build), `overlay` (FM13 / FM 2008)
+  - the clubs: `clubs`, `club_lists` (legends, favourites); `base_lists` (lists FM24 already fills); `checks` (edits by hand, end of the build)
+
+  They never import `fm24_layer`; who needs one of their functions imports it from its module
 - `docs/approach/` — the method, step by step; `adapting.md` for a new version, database or task
 - `docs/formats/` — one page per file format; `README.md` is the index
 - `docs/case-studies/2003-04/`:
