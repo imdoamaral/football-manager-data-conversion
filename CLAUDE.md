@@ -25,6 +25,8 @@ The approach comes first; the converted databases are its examples. Write public
   - `merge_rules.md` — overlay sources: which fields REPLACE, which ADD, conflicts, order; attribute repairs
   - `ids_confirmed.md` — ids confirmed in the editor + minimum id standard — READ before generating a country
   - `ingame_checklist.md` — in-game minimum check after an import
+- `tests/` — one command, before every commit: `python -m unittest` (20 s with the games extracted, most of it `fmretro.readers.check`; one
+  module alone, e.g. `python -m unittest tests.test_layer`: under 1 s). Records copied from the port (`tests/records.py`), no invented forms
 - `reference/2003/` — data the code reads: `rosters/<country>.json` (club lists per division), `nations/`, `clubs/`, `cm0304_players/`, `young_players/`, competition history
   exports, manual edits, captains
 - `extras/player_balancing/` — OPTIONAL, off by default (`--balance-players`): rule of thirds, CA / PA of young players. Not part of the

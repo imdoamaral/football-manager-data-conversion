@@ -77,7 +77,8 @@ without a source stays empty (the game picks one). Done: Italy, England, Spain, 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 
 1. Every error found, by whom and in whatever way, becomes a check of `retro2003/silent_check.py` (or of the build, when the build
-   can correct it), and the check runs on EVERY country's file, not only on the one where the error was seen.
+   can correct it), and the check runs on EVERY country's file, not only on the one where the error was seen. A rule of the code that was
+   wrong also gets a small test in `tests/`, with the person of the case; `python -m unittest` runs them all.
 2. No country is done before a save of the first day has been compared with the file:
    `python -m retro2003.silent_check <country> <imported file> --save "<save>"` and `python -m retro2003.merged_check "<save>" <country>`.
    A file without failed changes in the editor is not proof: the merge and the game change values without a message.

@@ -1,0 +1,47 @@
+"""The checks of a built file (retro2003/silent_check.py): a wrong file must be reported and a right one not."""
+import unittest
+from unittest import mock
+
+from retro2003 import fm24_layer as L
+from retro2003 import silent_check as Q
+from tests import records as S
+
+PERSON = 101 * S.MULT
+
+
+class Checks(unittest.TestCase):
+    def injury(self, born, in_file, edits=()):
+        records = [S.number(PERSON, "PDij", in_file), S.date(PERSON, "Pdob", born + L.FM13_SHIFT, 12, 17)]
+        sources = {f"italy_{game}.json": {"101": {"hidden": {"PDij": x}}} for game, x in (("fm13", 14), ("fm08", 10))}
+        with S.SourceFolder(sources), mock.patch.object(Q.editor_edits, "load", return_value=list(edits)):
+            return Q.injury_of_birth("italy", Q.read(records)[1])
+
+    def test_injury_proneness_of_the_other_source(self):
+        self.assertEqual(self.injury(1984, 10), [(PERSON, 1984, 10, 14)])
+        self.assertEqual(self.injury(1983, 14), [(PERSON, 1983, 14, 10)])
+
+    def test_injury_proneness_right(self):
+        self.assertEqual(self.injury(1984, 14) + self.injury(1983, 10), [])
+
+    def test_injury_proneness_edited_by_the_user(self):
+        self.assertEqual(self.injury(1984, 3, [{"uid": str(PERSON), "property": "PDij", "value": "3"}]), [])
+
+    def test_history_after_2003(self):
+        def season(year):
+            record = S.changed(S.HISTORY_CLUB, PERSON, old='value="1668049252"', new=f'value="{S.fourcc("year")}"')
+            start, end = record.index('<record id="value">'), record.index("</record>") + len("</record>")
+            return record[:start] + f'<integer id="value" value="{year}"/>' + record[end:]
+        self.assertEqual(Q.after_last_season([season(2004)]), {PERSON: 2004})
+        self.assertEqual(Q.after_last_season([season(2003)]), {})
+
+    def test_deleted_contract_is_no_club(self):
+        persons = Q.read([S.CONTRACT_DELETED])[1]
+        self.assertIsNone(Q.value(persons[3011124262515354]["Pcti"], r'id="Ttea" value="(\d+)"'))
+
+    def test_names_alike(self):
+        self.assertTrue(Q.alike("Dmitriy Torbinskiy", "Dmitriy Torbinsky"))
+        self.assertFalse(Q.alike("Paul Gallagher", "Paul Robinson"))
+
+
+if __name__ == "__main__":
+    unittest.main()

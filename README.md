@@ -66,19 +66,22 @@ fmretro/readers/     open a game's database and extract everything (FM13, FM 200
 retro2003/           code of the 2003/04 case
 reference/2003/      its data: club lists, nation tables, manual edits
 extras/              optional extras
+tests/               tests of the rules, on records copied from the source
 ```
 
 `retro2003/fm24_layer.py` is specific to its database: read it as an example of solved problems. What is reusable and what is not is
 listed in [adapting.md](docs/approach/adapting.md).
 
-Every script explains its use at the top of the file. They run from the repository root with Python 3 and `zstandard`
-(`pip install zstandard`):
+Every script explains its use at the top of the file. They run from the repository root with Python 3.12
+(`pip install -r requirements.txt`):
 
 ```
 $env:PYTHONIOENCODING = "utf-8"
 python -m fmretro.split_fm_xml italy
 python -m retro2003.fm24_layer italy
 ```
+
+The tests need none of the games' files (`python -m unittest`); the ones that read extracted games are skipped without them.
 
 The source databases, saves and generated files are not included. Scripts expect the sources in `anexos-claude/` and write to
 `output/`, both ignored by Git.
