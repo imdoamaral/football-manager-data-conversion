@@ -5,6 +5,7 @@ import unittest
 
 from fmretro import db_profile as DB
 from retro2003 import fm24_layer as L
+from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
 from retro2003.layer.positions import editor_positions, positions_of_2003
 from retro2003.layer.lists import replay_history
@@ -65,7 +66,7 @@ class Dates(unittest.TestCase):
 class PortRecords(unittest.TestCase):
     def port(self, record, **more):
         self.stats = collections.Counter()
-        return L.port_record(record, {}, set(), self.stats, **more)
+        return port_record(record, {}, set(), self.stats, **more)
 
     def test_dropped(self):
         """A weight of 0 (Kallon, Martins) and the clear of an empty suspension list (Comotto)."""
