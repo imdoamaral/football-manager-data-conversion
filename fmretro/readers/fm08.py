@@ -6,7 +6,8 @@ Reader of FM 2008's installed database: everything it can decode, with no countr
     -> output/extract/fm08/persons.json             {person id: values}
        output/extract/fm08/clubs.json, nations.json  {id: name, short name}
 
-Patch 8.0.2, completed by the release database for players the patch retired. Keys are the property names of the editor
+Patch 8.0.2, completed by the release database for players the patch retired: always the one of the default installation
+(RELEASE_DB), also with --db, and favourite clubs are read only without --db. Keys are the property names of the editor
 XML. "nation", "club" and "team" are ids; competitions are not decoded. Format notes: docs/formats/fm08_database.md.
 """
 import collections

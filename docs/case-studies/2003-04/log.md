@@ -1273,3 +1273,12 @@ FM 2008 row of the open items, as it was:
   - silent_check: a career FM13 starts earlier. Records: Italy 447,233, Spain 386,668, Brazil 226,609, England 659,178; checks 0. Not imported.
 - The 16 seasons FM13 gives 0 games and the file 5 or more keep the file's numbers (user, 2026-12-26; `fm24_layer.PLAYED`). 993 seasons with FM13's numbers. Built
   and compared: only those 16 changed. Records: Italy 447,229, Spain 386,664, Brazil 226,607, England 659,164; checks 0. Not imported.
+
+## 2026-12-26 - readers reviewed (`fmretro/readers/`), every error now in `fmretro/readers/check.py`
+- FM13: 17 clubs had the wrong id in the club table, a legend of the club read as the end of its record (Alavés 1688, Torquay 727,
+  Independiente Medellín 425, Alcoyano, Primeiro de Agosto...). Their favourite / disliked rows were lost: 32 persons in Spain
+  (Alavés), 18 in England (Torquay); Italy and Brazil have none. Spain and England get them with their next build.
+- FM13: the cache of the decompressed files did not tell one database folder from another (`--db`).
+- CM 03/04: Algeria (id 5, not 1) and the nations with long ids (Mongolia, Dominican Republic...) read; record type 4 = referee.
+- FM13's personality and player tables hold 132,946 more ids than the reader returns: rows left without a person record (checked: about ten
+  real persons are missed, Benjani Mwaruwari and Nadjim Abdou among them).

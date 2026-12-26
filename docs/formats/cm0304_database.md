@@ -10,7 +10,8 @@ Reader: `fmretro/readers/cm0304.py` (`python -m fmretro.readers.cm0304` writes e
 ## Persons (`people_db.dat`)
 
 Five u32 counts at byte 12, persons from byte 28 (237,204 of 237,213 read). A record starts with `[u32 position][type]` and ends with
-`[u32 position][u32 person id]`, sometimes followed by 2 bytes. Type: 1 staff, 2 player, 3 both, 4 other.
+`[u32 position][u32 person id]`, sometimes followed by 2 bytes. Type: 1 staff, 2 player, 3 both, 4 referee
+(Collina, Merk, Frisk: no club, no attributes; their CA and PA are not a player's).
 
 | From the start | Content |
 |---|---|
@@ -52,7 +53,9 @@ Position and side are apart; FM's 14 positions are the lower of the two. Height 
 
 A record names people before its own names, so the names are found by the bytes in front of them (the LAST match counts):
 a club's two names follow `d` (0x64) + 4 bytes + `00` + 2 bytes; a nation's follow `00 00 00 00 01 00` + 1 byte. Clubs named:
-16,063 of 16,066. Algeria is not read (the first position of the nation table gets a wrong id).
+16,063 of 16,066. The nation table has 229 positions, Algeria (0, id 5) to Tibet (227); from position 198 the ids are longer (American
+Samoa 129504). Eleven have no name read, five of them former countries (Soviet Union, East Germany...). The 218 others have
+the id of FM13's nation of the same name.
 
 ## How far it agrees with the retro databases
 
