@@ -1,7 +1,7 @@
 """
 fm23_save_reader.py
 Person data from the port's own FM23 save (the 2003/04 world as the port's game has it), for:
-  - the base persons absent from FM24 that the file creates (fm24_layer.absent_person_fill): identity,
+  - the base persons absent from FM24 that the file creates (layer.identity.absent_person_fill): identity,
     height / weight, reputations, CA / PA, positions, attributes, personality, caps;
   - the squad check: persons under contract at a club of the country in the port's game that the file never
     names (the Empty Database deletes everyone the file does not name, so they would be missing).
