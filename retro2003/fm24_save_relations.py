@@ -2,7 +2,7 @@
 fm24_save_relations.py
 Favourite / disliked clubs (Pfvc / Pdsc) that the default FM24 database gives the persons of
 output/2003/src/<country>_fm13.json and <country>_fm24_identity.json, read from an FM24 save on the default database. The FM13 pass
-(fm24_layer.fm13_records) needs them: a club FM13 names that FM24 already holds gets a set on FM24's row,
+(layer.overlay.fm13_records) needs them: a club FM13 names that FM24 already holds gets a set on FM24's row,
 not a second row (merge_rules.md: the source row wins).
 
 Usage:

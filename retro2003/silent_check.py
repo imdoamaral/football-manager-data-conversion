@@ -171,7 +171,7 @@ def position_order(records):
 
 def injury_of_birth(country, persons):
     """[(uid, birth year in the file, value in the file, value of the rule)] of the persons FM13 and FM 2008 both give an injury
-    proneness (fm24_layer.fm08_fill). A manual edit of the user counts as right."""
+    proneness (layer.overlay.fm08_fill). A manual edit of the user counts as right."""
     sources = []
     for game in ("fm13", "fm08"):
         with open(DB.src(f"{country}_{game}.json"), encoding="utf-8") as f:

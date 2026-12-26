@@ -9,7 +9,7 @@ The game's own databases, read from the install (container as FM13's: "\\x02\\x0
       output/2003/fm24/<country>_fm08_matches.md   pairs to check and the players whose attributes come from here
 
 Reads the BUILT file output/2003/fm24/<country>_fm24_final.xml (its players) and <country>_fm13.json (pairs already known, who
-has an anchor). fm24_layer.fm08_fill takes the field groups FM13 lacks (positions, feet, hidden attributes, preferred
+has an anchor). layer.overlay.fm08_fill takes the field groups FM13 lacks (positions, feet, hidden attributes, preferred
 moves, personality, staff attributes / CA / PA, height / weight), retro2003/attributes.py the attributes.
 
 Players' CA / PA are of 2007/08 (many in decline): for information only, never copied.
@@ -41,7 +41,7 @@ FULL = 30                                         # of the 36 outfield attribute
 
 
 def overlay(v):
-    """The field groups of a person as fm24_layer.fm08_fill takes them: only what FM 2008 names (0 = no value; position 1 =
+    """The field groups of a person as layer.overlay.fm08_fill takes them: only what FM 2008 names (0 = no value; position 1 =
     none, written 0)."""
     g = {k: x for k, x in v.items() if k not in ("personality", "positions", "feet", "hidden", "staff", "moves", "Phes", "Pwes",
                                                   "nation_at", "team_at")}
@@ -163,7 +163,7 @@ def main():
     cm = cm0304_find.cm_players()
     hit, several = match(fps, p08, f13, rejected, X.file_clubs(country), careers(db), cm)
     # the birth date of FM 2008 is written only where CM 03/04 has the same for that id and the full names agree
-    # (fm24_layer.fm08_fill)
+    # (layer.overlay.fm08_fill)
     sure = {u for u, (i, _) in hit.items() if p08[i]["dob"] and (cm.get(i) or {}).get("birth") == p08[i]["dob"]
             and X.same_name(fps[u][:3], (p08[i]["Pfna"], p08[i]["Psna"], p08[i]["Pcna"]))}
     json.dump({A.file_key(u): dict(overlay(p08[i]), fm08_id=i, match=how, dob_confirmed=u in sure) for u, (i, how) in hit.items()},

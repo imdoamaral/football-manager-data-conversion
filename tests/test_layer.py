@@ -5,6 +5,7 @@ import unittest
 
 from fmretro import db_profile as DB
 from retro2003 import fm24_layer as L
+from retro2003.layer.overlay import birth_dates, fm08_fill
 from retro2003.layer.persons import FM13_SHIFT
 from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
@@ -114,7 +115,7 @@ class Values(unittest.TestCase):
 
     def test_birth_date_by_hand(self):
         davies = 21874309008622156
-        out = L.birth_dates([S.date(davies, "Pdob", 1999, 12, 17), S.date(PERSON, "Pdob", 1999, 12, 17)], collections.Counter())
+        out = birth_dates([S.date(davies, "Pdob", 1999, 12, 17), S.date(PERSON, "Pdob", 1999, 12, 17)], collections.Counter())
         self.assertIn(f'day="17" month="12" year="{1984 + FM13_SHIFT}"', out[0])
         self.assertIn('year="1999"', out[1])
 
@@ -126,7 +127,7 @@ class InjuryProneness(unittest.TestCase):
         data = {key: {"dob": born, "match": match, "hidden": {"PDij": fm13, "PDcy": 10}}}
         other = {key: {"dob": confirmed, "dob_confirmed": bool(confirmed), "hidden": {"PDij": fm08}}}
         with S.SourceFolder({"italy_fm08.json": other, "italy.xml": ""}):
-            return L.fm08_fill("italy", data, collections.Counter(), [])[key]["hidden"]["PDij"]
+            return fm08_fill("italy", data, collections.Counter(), [])[key]["hidden"]["PDij"]
 
     def test_veteran(self):
         self.assertEqual(self.value("1", "1978-01-28", 17, 10), 10)                      # Buffon
