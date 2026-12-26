@@ -2,7 +2,7 @@
 import unittest
 from unittest import mock
 
-from retro2003 import fm24_layer as L
+from retro2003.layer.persons import FM13_SHIFT
 from retro2003 import silent_check as Q
 from tests import records as S
 
@@ -11,7 +11,7 @@ PERSON = 101 * S.MULT
 
 class Checks(unittest.TestCase):
     def injury(self, born, in_file, edits=()):
-        records = [S.number(PERSON, "PDij", in_file), S.date(PERSON, "Pdob", born + L.FM13_SHIFT, 12, 17)]
+        records = [S.number(PERSON, "PDij", in_file), S.date(PERSON, "Pdob", born + FM13_SHIFT, 12, 17)]
         sources = {f"italy_{game}.json": {"101": {"hidden": {"PDij": x}}} for game, x in (("fm13", 14), ("fm08", 10))}
         with S.SourceFolder(sources), mock.patch.object(Q.editor_edits, "load", return_value=list(edits)):
             return Q.injury_of_birth("italy", Q.read(records)[1])

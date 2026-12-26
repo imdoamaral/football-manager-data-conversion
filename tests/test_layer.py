@@ -5,6 +5,7 @@ import unittest
 
 from fmretro import db_profile as DB
 from retro2003 import fm24_layer as L
+from retro2003.layer.persons import FM13_SHIFT
 from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
 from retro2003.layer.positions import editor_positions, positions_of_2003
@@ -114,7 +115,7 @@ class Values(unittest.TestCase):
     def test_birth_date_by_hand(self):
         davies = 21874309008622156
         out = L.birth_dates([S.date(davies, "Pdob", 1999, 12, 17), S.date(PERSON, "Pdob", 1999, 12, 17)], collections.Counter())
-        self.assertIn(f'day="17" month="12" year="{1984 + L.FM13_SHIFT}"', out[0])
+        self.assertIn(f'day="17" month="12" year="{1984 + FM13_SHIFT}"', out[0])
         self.assertIn('year="1999"', out[1])
 
 

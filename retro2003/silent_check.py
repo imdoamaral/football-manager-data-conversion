@@ -56,6 +56,7 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import fm24_layer as L
+from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
 from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
@@ -110,7 +111,7 @@ def value(record, pattern=r'id="new_value" value="([^"]*)"'):
 
 def alike(a, b):
     """Two full names with two words in common, or that differ by one letter (Torbinskiy / Torbinsky)."""
-    a, b = (L.norm(x) for x in (a, b))
+    a, b = (norm(x) for x in (a, b))
     if len({w for w in a.split() if len(w) > 3} & {w for w in b.split() if len(w) > 3}) >= 2:
         return True
     n = 0
@@ -183,7 +184,7 @@ def injury_of_birth(country, persons):
         year, in_file = value(persons.get(u, {}).get("Pdob"), r'id="new_value"[^>]*year="(\d+)"'), value(persons.get(u, {}).get("PDij"))
         if not (fm13 and fm08 and year and in_file) or (u, in_file) in edited:
             continue
-        born = int(year) - L.FM13_SHIFT
+        born = int(year) - FM13_SHIFT
         rule = fm13 if born >= 1984 else fm08
         if int(in_file) != rule:
             res.append((u, born, int(in_file), rule))
@@ -365,7 +366,7 @@ def main():
     captains, persons = read(records)
     lists, lost = merged_lists(records)
     intended, _ = merged_lists(records, merge=False)      # the lists as the editor shows them, before the merge
-    names, first = L.file_persons(records)
+    names, first = file_persons(records)
     deleted = deleted_persons(records)
     found = collections.defaultdict(list)
 
