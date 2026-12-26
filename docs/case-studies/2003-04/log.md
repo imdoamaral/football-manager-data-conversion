@@ -1282,3 +1282,10 @@ FM 2008 row of the open items, as it was:
 - CM 03/04: Algeria (id 5, not 1) and the nations with long ids (Mongolia, Dominican Republic...) read; record type 4 = referee.
 - FM13's personality and player tables hold 132,946 more ids than the reader returns: rows left without a person record (checked: about ten
   real persons are missed, Benjani Mwaruwari and Nadjim Abdou among them).
+
+## 2026-12-26 - builds that repeat, and their comparison (`fmretro/record_ids.py`, `fmretro/compare_builds.py`)
+- `db_random_id` now comes from a generator seeded with the country; before, two equal builds gave different files.
+- Tested in copies of the project, the four countries: old code against new code = same records, same order (Italy 447,335, Spain 387,165,
+  Brazil 226,632, England 659,570 as the comparison counts them: a little above the build's own count, which takes some groups of
+  records as one); two builds with the new code = identical files. No XML of `output/` was written again.
+- Against the files of the same day, before FM13 was read again: Spain 55 favourite / disliked records more, England 33, as expected.

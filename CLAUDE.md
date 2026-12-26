@@ -39,7 +39,8 @@ The approach comes first; the converted databases are its examples. Write public
   captured via `rtype=25`, nations via `rtype=9` — never add a shared ID to both sets. Persons, clubs and competitions share the uid
   formula too: always select by `database_table_type` as well.
 - Never put the user's name, e-mail or save names that contain them in committed files.
-- After a refactoring, build every country and compare with the previous build, counted by property: no record may change.
+- After a refactoring, build every country and compare with the previous build: `python -m fmretro.compare_builds <old.xml> <new.xml>`
+  must end in "same records, same order". `db_random_id` comes only from `fmretro/record_ids.py`, never from `random`.
 
 ## Splitting (split_fm_xml.py)
 `python -m fmretro.split_fm_xml <country>` → `output/2003/src/<country>.xml`. Two streaming passes (never loads everything into RAM).

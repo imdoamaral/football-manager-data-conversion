@@ -20,6 +20,7 @@ Usage (test file with a few persons):
 import json
 import os
 from fmretro import db_profile as DB
+from fmretro.record_ids import new_record_id
 import random
 import sys
 
@@ -55,7 +56,7 @@ class Builder:
              f'\t\t\t<unsigned id="property" value="{fourcc(prop)}"/>']
             + ["\t\t\t" + x for x in lines]
             + [f'\t\t\t<integer id="version" value="{VERSION}"/>',
-               f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>', "\t\t</record>"]))
+               f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"]))
 
     # scalar properties, odvl as in the mod's created persons
     def string(self, prop, v):
@@ -473,7 +474,7 @@ def build_person(uid, p):
         f'\t\t\t\t<unsigned id="dcty" value="{2 if is_player else 1}"/>',
         f'\t\t\t\t<large id="db_unique_id" value="{uid}"/>', "\t\t\t</record>",
         f'\t\t\t<integer id="version" value="{VERSION}"/>',
-        f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+        f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
         '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"]))
     for prop, key in (("Pfna", "Pfna"), ("Psna", "Psna"), ("Pcna", "Pcna"), ("Pfln", "Pfln")):
         if p.get(key):

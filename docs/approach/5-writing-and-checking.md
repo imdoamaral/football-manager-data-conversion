@@ -25,7 +25,8 @@
 | **Difference from the previous build**, counted by property | side effects of a change |
 
 The last one is the cheapest and the most useful: after a fix for three persons, only their records may change. It is also how a
-refactoring proves that it changed nothing.
+refactoring proves that it changed nothing: `python -m fmretro.compare_builds <old.xml> <new.xml>`. It needs builds that repeat: draw random
+ids from a seeded generator (`fmretro/record_ids.py`), so that the same code and data give the same file.
 
 ## Checking in the game
 

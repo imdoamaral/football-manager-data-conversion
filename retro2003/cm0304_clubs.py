@@ -21,13 +21,13 @@ Usage:
 import collections
 import json
 import os
-import random
 import re
 import struct
 import sys
 
 from fmretro import db_profile as DB
 from fmretro.readers.cm0304 import club_chain
+from fmretro.record_ids import new_record_id
 
 SOURCE = os.path.join(DB.BASE_DIR, "anexos-claude", "CM 03-04 - Original database (2003-11-21)")
 MULT, VERSION = 2 ** 32 + 1, 3569
@@ -140,7 +140,7 @@ def record(club, prop, value, old=None):
                       f'\t\t\t<large id="db_unique_id" value="{club * MULT}"/>',
                       f'\t\t\t<unsigned id="property" value="{prop_id(prop)}"/>', *cell("new_value", value),
                       f'\t\t\t<integer id="version" value="{VERSION}"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
                       *(cell("odvl", old) if old is not None else []), "\t\t</record>"])
 
 
