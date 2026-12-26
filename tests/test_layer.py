@@ -5,6 +5,7 @@ import unittest
 
 from fmretro import db_profile as DB
 from retro2003 import fm24_layer as L
+from retro2003.layer.positions import editor_positions, positions_of_2003
 from retro2003.layer.lists import replay_history
 from retro2003.layer.records import port_history_to_fm24, shift_new_value_date, to_fm24
 from tests import records as S
@@ -139,7 +140,7 @@ class InjuryProneness(unittest.TestCase):
 
 class Positions(unittest.TestCase):
     def positions(self, *rows):
-        return {f: v for f, v in L.editor_positions(rows).items() if v > 1}
+        return {f: v for f, v in editor_positions(rows).items() if v > 1}
 
     def test_created_player_is_a_centre_back(self):
         self.assertEqual(self.positions(), {"Pdce": 20})
@@ -156,12 +157,12 @@ class Positions(unittest.TestCase):
 
     def test_2003_when_fm2008_supports_it(self):
         own, fm13 = {"Pmce": 20, "Pamc": 16, "Pdce": 15}, {"Pace": 20, "Pamc": 15}
-        got = L.positions_of_2003(own, fm13, {"Pmce": 18, "Pamc": 15})
+        got = positions_of_2003(own, fm13, {"Pmce": 18, "Pamc": 15})
         self.assertEqual({f: v for f, v in got.items() if v}, {"Pmce": 20, "Pamc": 16, "Pdce": 14})
 
     def test_fm13_stays_without_support(self):
-        self.assertIsNone(L.positions_of_2003({"Pmce": 20}, {"Pace": 20}, {"Pace": 20}))
-        self.assertIsNone(L.positions_of_2003({"Pmce": 20}, {"Pmce": 20}, {"Pmce": 20}))
+        self.assertIsNone(positions_of_2003({"Pmce": 20}, {"Pace": 20}, {"Pace": 20}))
+        self.assertIsNone(positions_of_2003({"Pmce": 20}, {"Pmce": 20}, {"Pmce": 20}))
 
 
 class History(unittest.TestCase):

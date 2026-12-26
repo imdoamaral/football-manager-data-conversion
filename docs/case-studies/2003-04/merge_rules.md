@@ -71,7 +71,7 @@ records aimed at FM19-base rows (deletes-only list → clear; edited base row ke
 **Positions (user, 2026-12-24):** FM 2008's are not taken when none of its main positions (18 or more) is a main one of 2003: 189 players keep
 2003's, the 34 the 2007/08 XML had changed before (Helguera, Kily González, Gilberto...) included.
 
-**2003 over FM13 (user, 2026-12-26; `fm24_layer.positions_of_2003`):** when no main position of FM13 is a main one of 2003 and at least one of
+**2003 over FM13 (user, 2026-12-26; `layer.positions.positions_of_2003`):** when no main position of FM13 is a main one of 2003 and at least one of
 FM 2008 is, the player takes 2003's positions alone, never a union (414 players: England 194, Italy 100, Spain 86, Brazil 34). 2003's = the
 country file in `output/2003/src`, not values the build takes from saves. Without FM 2008's support FM13's stay. Limit: with more positions at
 15 or more than FM13 gives, the secondary ones (15-17) go to 14, the lowest first, until the count is the same; main ones are never lowered. Of equal

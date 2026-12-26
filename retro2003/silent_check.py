@@ -31,7 +31,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
     - a favourite / disliked person under his FM24 id who is missing from the club's list
     - a player's CA, PA, reputations, height, weight, feet, hidden attributes, skin and hair other than the file's (a PA of 12)
-    - a player who keeps 2003's positions (fm24_layer.positions_of_2003) and whose CA-weighted attributes the game lowered by more
+    - a player who keeps 2003's positions (layer.positions.positions_of_2003) and whose CA-weighted attributes the game lowered by more
       than MAX_DROP on average: more positions cost more CA
     - players of one nation who have another one in the game than the others of that nation
     - a player of a division the game loaded who is not there (Bury, whose players were at a club FM24 lacks)
@@ -56,6 +56,7 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import fm24_layer as L
+from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.records import deleted_persons
 from retro2003.fm24_club_relations import ROW
@@ -156,12 +157,12 @@ def position_order(records):
     seq = collections.defaultdict(list)
     for r in records:
         m = re.search(r'database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
-        if m and code(m[2]) in L.POSITIONS and value(r):
+        if m and code(m[2]) in POSITIONS and value(r):
             seq[int(m[1])].append((code(m[2]), int(value(r))))
     res = []
     for u, rows in seq.items():
         if max(v for _, v in rows) > 1:                         # a non-player otherwise
-            file, editor = dict(rows), L.editor_positions(rows)
+            file, editor = dict(rows), editor_positions(rows)
             res += [(u, f, v, editor[f]) for f, v in file.items() if max(v, 1) != max(editor[f], 1)]
     return res
 
