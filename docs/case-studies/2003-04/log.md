@@ -1298,3 +1298,9 @@ FM 2008 row of the open items, as it was:
 - New check in silent_check: an injury proneness other than the source of the birth date gives. On the current files: Italy, Spain, Brazil 0,
   England 1 (Gallagher; Davies was right in it, and wrong only from FM13's new reading on).
 - The four builds simulated without writing an XML, old rule against new: only these 2 records of England change; the check is 0 in all four.
+
+## 2026-12-26 - tests with one command (`tests/`, `python -m unittest`) and `requirements.txt`
+- 59 tests: split (the null-Pcti pattern, ownership), FM24 form of the records, dates, port records dropped, PA, injury proneness, positions, history,
+  silent checks, comparison of builds, reference data (a club in one division only), and `fmretro.readers.check` on the games extracted.
+- Proved by breaking 22 rules one at a time in copies: each one made a test fail. In a clean clone, without the games' files, 58 pass and 1 is skipped.
+- No code of the conversion changed.

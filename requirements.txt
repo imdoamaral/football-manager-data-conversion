@@ -1,0 +1,3 @@
+# Python 3.12 (split_fm_xml.py uses its f-string syntax). Install: pip install -r requirements.txt
+numpy>=1.26
+zstandard>=0.26
