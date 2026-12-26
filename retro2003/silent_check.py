@@ -1,0 +1,496 @@
+"""
+silent_check.py
+Errors the editor does not report as failed changes, looked for in a built file before the user imports it. Each check comes from
+a case found in the game or in the editor in an earlier import; a new case of this kind adds a check here.
+
+  lists that name persons (legends, icons, favourites, disliked), as the merge leaves them (fm24_layer.merged_lists)
+    - a row lost: a set of the row finds no row in the merge (Henry, favourite of Arsenal in the editor and not in the game; the
+      legend / icon rows of Zola and John Askey)
+    - a row with no name and no person, or a person the file deletes: blank in the game
+    - the same person twice in one list
+    - a legend / icon who joined the club from LEGEND_SINCE on (De Rossi)
+  persons
+    - two persons with the same name and birth date (Fernando Couto, Nedved)
+    - two persons at one club with the same name, day and month, up to three years apart (Souness, twice at Blackburn), or with the
+      same birth date and two names in common or one letter of difference (Jardel, twice at Bolton with his names split differently)
+    - fewer than MIN_ATTRIBUTES attributes and a high PA (Levi: an empty profile blown up)
+    - a PA below the CA: the game draws another (John Filan, Tom Williamson)
+    - CA HIGH_CA or more and no club history at all (Pirès: no career, and so kept as an icon)
+    - a player at a club without a career row, a lone clear included, whom FM13 can fill (Fàbregas; fm24_layer.empty_careers)
+    - a player at a club with no name, or whose contract ends before the game starts
+    - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
+    - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
+    - a club history row of a season after 2003 (Napoli's and Sora's later rows)
+    - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
+    - career rows at a club FM24 lacks whose name is that of a club of the rosters json: a row without a club in the game (Fermana)
+    - the port's "duplicate person" operation, which the editor runs (the second Luis Enrique)
+  in the game (only with a save of a game started with the file)
+    - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
+    - a favourite / disliked person under his FM24 id who is missing from the club's list
+    - a player's CA, PA, reputations, height, weight, feet, hidden attributes, skin and hair other than the file's (a PA of 12)
+    - a player who keeps 2003's positions (fm24_layer.positions_of_2003) and whose CA-weighted attributes the game lowered by more
+      than MAX_DROP on average: more positions cost more CA
+    - players of one nation who have another one in the game than the others of that nation
+    - a player of a division the game loaded who is not there (Bury, whose players were at a club FM24 lacks)
+    (without a save: such a player whose positions in the file are not those the rule gave him, FM13's left over)
+  clubs
+    - a captain or vice-captain who is not at the club, or not in the file
+    - a club of the rosters json with fewer than MIN_SQUAD players (Bury: the roster named a club none of them is at)
+    - a club of the rosters json without a goalkeeper, or a player at the extinct club of the same name (Rushden)
+
+Usage:
+    python -m retro2003.silent_check <country> [file.xml] [--save game.fm]   (default: the country's final file)
+        writes output/2003/fm24/<country>_silent_check.md
+"""
+import collections
+import json
+import re
+import struct
+import sys
+
+from extras.player_balancing import balance as B
+from fmretro import db_profile as DB
+from fmretro import fm21_save_reader as R
+from retro2003 import fm24_layer as L
+from retro2003.fm24_club_relations import ROW
+
+MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
+MIN_SQUAD = 18
+GAME_START = (2023, 7, 1)
+LAST_SEASON = 2003
+MAX_DROP = 0.5
+EXTRACT_CLUBS = "output/extract/fm13/clubs.json"          # names of clubs FM24 no longer has (fmretro/readers/fm13.py)
+COMMON_WORDS = {"calcio", "club", "nuova", "aquila", "sporting", "football", "united", "city", "town", "clube", "esporte", "deportivo", "real", "atletico"}
+FM24_SHIFT = 4          # a player record of an FM24 save: the FM19 / FM21 offsets + 4
+NONE32 = 0xFFFFFFFF
+# fields of a player record of an FM24 save whose place was proved with England's save (3,678 players, 2026-12-26):
+RECORD_FIELDS = {"PHRP": (1, 50), "PCRP": (3, 50), "PWRP": (5, 50), "PCAB": (7, 1), "PPAB": (9, 1),
+                 "Pwes": (127, 1), "Phes": (129, 1)}                               # u16 from the start, file value x n
+SMALL_FIELDS = ("PDlf", "PDri", "PDdt", "PDcy", "PDim", "PDij", "PDvt", "PDde")    # u8, 5 x value, 20 at most
+BIRTH_FIELDS = {"Peth": 5, "Phcl": 6, "Phln": 7, "Pskt": 8}                        # u8 from the birth date
+BIRTH_NATION = 9                                                                  # u32: the nation's place in the game's table
+LISTS = {"Clgl": "legends", "CIcl": "icons", "Cfvp": "favourites", "Cdsp": "disliked", "Pfvp": "favourite persons"}
+LIST_KIND = {"Cfvp": 1, "Cdsp": 2}          # the list a row of a club's record in the save belongs to
+
+
+def code(n):
+    return int(n).to_bytes(4, "big").decode("latin1")
+
+
+def read(records):
+    """(captains {(club, field): person}, person values {uid: {property: record}})"""
+    captains, persons = {}, collections.defaultdict(dict)
+    for r in records:
+        m = re.search(r'database_table_type" value="(\d+)"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
+        if not m:
+            continue
+        table, uid, prop = int(m[1]), int(m[2]), code(m[3])
+        body = re.split('id="o[ld]vl"', r)[0]                  # what it was before is no value: a deleted contract or captain
+        if table == 1:
+            persons[uid][prop] = body
+        elif table == 3 and prop in ("Tcap", "Tvcp"):
+            v = re.search(r'id="Pers" value="(\d+)"', body)
+            person = int(v[1]) if v else None
+            captains[uid, prop] = person * MULT if person and person <= NONE32 else person         # the port writes FM ids
+    return captains, persons
+
+
+def value(record, pattern=r'id="new_value" value="([^"]*)"'):
+    m = re.search(pattern, record or "")
+    return m[1] if m else None
+
+
+def alike(a, b):
+    """Two full names with two words in common, or that differ by one letter (Torbinskiy / Torbinsky)."""
+    a, b = (L.norm(x) for x in (a, b))
+    if len({w for w in a.split() if len(w) > 3} & {w for w in b.split() if len(w) > 3}) >= 2:
+        return True
+    n = 0
+    while n < min(len(a), len(b)) and a[n] == b[n]:
+        n += 1
+    return a[n + 1:] == b[n + 1:] or a[n + 1:] == b[n:] or a[n:] == b[n + 1:]
+
+
+def renamed_clubs(records, roster):
+    """{(old id, its name, id in the rosters json, its name): career rows} of the clubs FM24 lacks and the file has under another id."""
+    with open(EXTRACT_CLUBS, encoding="utf-8") as f:
+        names = {int(k): v.get("name") or "" for k, v in json.load(f).items()}
+
+    def words(name):
+        return {w for w in re.findall(r"\w{4,}", name.lower())} - COMMON_WORDS
+
+    clubs, prop, rows = L.fm24_club_ids(), int.from_bytes(b"Plhs", "big"), collections.Counter()
+    for r in records:
+        if f'"property" value="{prop}"' in r[:400]:
+            rows.update({int(c) & NONE32 for c in re.findall(r'id="Ttea" value="(\d+)"', r.partition('id="olvl"')[0])} - clubs)
+    res = {}
+    for old, n in rows.items():
+        name = words(names.get(old, ""))
+        for c in {int(c) for division in roster["target"].values() for c in division}:
+            now = words(roster["names"].get(str(c)) or "")
+            if name and now and (name <= now or now <= name):
+                res[old, names[old], c, roster["names"][str(c)]] = n
+    return res
+
+
+def after_last_season(records):
+    """{uid: year} of the persons and clubs with a club history row dated after LAST_SEASON."""
+    res, history = {}, {f'property" value="{int.from_bytes(p, "big")}"' for p in (b"Plhs", b"Clhs")}
+    column = f'<unsigned id="id" value="{int.from_bytes(b"year", "big")}"/>'
+    for r in records:
+        if column in r and any(h in r[:500] for h in history):
+            year = re.search(r'<integer id="value" value="(\d+)"', r)
+            if year and LAST_SEASON < int(year[1]) < 2100:          # 2100: a row parked while the rows are renamed
+                res[int(re.search(r'db_unique_id" value="(\d+)"', r)[1])] = int(year[1])
+    return res
+
+
+def position_order(records):
+    """[(uid, position, value in the file, value the editor gives)] of the players the editor would change."""
+    seq = collections.defaultdict(list)
+    for r in records:
+        m = re.search(r'database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
+        if m and code(m[2]) in L.POSITIONS and value(r):
+            seq[int(m[1])].append((code(m[2]), int(value(r))))
+    res = []
+    for u, rows in seq.items():
+        if max(v for _, v in rows) > 1:                         # a non-player otherwise
+            file, editor = dict(rows), L.editor_positions(rows)
+            res += [(u, f, v, editor[f]) for f, v in file.items() if max(v, 1) != max(editor[f], 1)]
+    return res
+
+
+def identity(r, F, SU, C):
+    """(first name, surname, birth date) of a person record of a save. fm24_identity.identity takes the first place from the end that
+    fits, and other bytes after the birth date can fit too, with name ids 0 (Rooney) or the year 1864 (Ledley King): left out here."""
+    for p in range(len(r) - 40, 18, -1):
+        day, year = struct.unpack_from("<HH", r, p)
+        if not (1 <= day <= 366 and 1920 <= year <= 2015):
+            continue
+        for n in range(0, min(160, p - 18)):
+            q = p - n
+            if struct.unpack_from("<I", r, q - 4)[0] != n:
+                continue
+            f, s, c = (struct.unpack_from("<I", r, q - o)[0] for o in (19, 14, 9))
+            if f and s and (f in F or f == NONE32) and s in SU and (c in C or c == NONE32):
+                return F.get(f), SU[s], str(R.to_date(day, year))
+    return None
+
+
+def load_save(path, persons):
+    """(data, {uid: (start, end)} of the persons of the save). The walk starts at a person of the file kept under his FM24 id."""
+    b = R.load_game_db(path)
+    base = {u for u, p in persons.items() if u % MULT == 0 and "PCAB" in p}
+    for u in sorted(base):
+        if b.find(struct.pack("<Q", u)) < 0:
+            continue
+        try:
+            saved = R.walk_person_records(b, u)
+        except SystemExit:                       # his id is there, his record is not
+            continue
+        if len(base & saved.keys()) > len(base) / 2:          # an id can also be found in another table, and the walk goes on there
+            return b, saved
+    sys.exit("no person of the file found in the save: is it a game of this file?")
+
+
+def game_positions(b, saved, persons):
+    """[(uid, position, file value, game value)] where the game differs from the file in a way a player sees.
+    The person is found by uid, or by first name + surname + birth date (created persons are re-keyed)."""
+    names = R.find_name_tables(b)
+    found, by_name = {}, collections.defaultdict(list)
+    for u, (s, e) in saved.items():
+        r = b[s:e]
+        x = r[0] in (2, 3) and len(r) > 140 and identity(r, *names)
+        if x:
+            found[u] = {k: r[o + FM24_SHIFT] for k, o in R.POSITIONS.items()}
+            by_name[x].append(u)
+    res, missing, players = [], [], 0
+    for u, p in persons.items():
+        file = {k: int(value(p[k])) for k in R.POSITIONS if value(p.get(k)) is not None}
+        if not file or max(file.values()) < 15:
+            continue
+        players += 1
+        game = found.get(u)
+        day = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pdob") or "")
+        if not game and day:
+            born = f"{int(day[3]):04d}-{int(day[2]):02d}-{int(day[1]):02d}"
+            same = by_name.get((value(p.get("Pfna")), value(p.get("Psna")), born), [])
+            game = found[same[0]] if len(same) == 1 else None
+        if not game or max(game.values()) > 20:
+            missing.append(u)
+            continue
+        res += [(u, k, file.get(k, 0), game[k]) for k in R.POSITIONS
+                if (game[k] >= 15 and file.get(k, 0) < 10) or (file.get(k, 0) >= 18 and game[k] < 15)]
+    print(f"  positions: {players} players, {len(missing)} not found in the save")
+    return res, missing
+
+
+def game_fields(b, saved, persons):
+    """[(uid, field, file value, game value)] of the fields of RECORD_FIELDS, SMALL_FIELDS and BIRTH_FIELDS that differ, and of the
+    nation: its place in the game's table is the one most players of the nation have. The players found by name and birth date."""
+    names, by_name = R.find_name_tables(b), collections.defaultdict(list)
+    for u, p in persons.items():
+        day = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pdob") or "")
+        if day and "PCAB" in p:
+            by_name[value(p.get("Pfna")), value(p.get("Psna")), f"{int(day[3]):04d}-{int(day[2]):02d}-{int(day[1]):02d}"].append(u)
+    res, nations, compared = [], collections.defaultdict(list), 0
+    for s, e in saved.values():
+        r = b[s:e]
+        x = r[0] in (2, 3) and len(r) > 140 and identity(r, *names)
+        same = by_name.get(x, []) if x else []
+        if len(same) != 1:
+            continue
+        u, p, year = same[0], persons[same[0]], int(x[2][:4])
+        born = max(r.rfind(struct.pack("<HH", d, year)) for d in {n for n in range(1, 367) if str(R.to_date(n, year)) == x[2]})
+        compared += 1
+        for field, (at, times) in RECORD_FIELDS.items():
+            v = value(p.get(field))
+            if v and int(v) > 0 and (g := struct.unpack_from("<H", r, at)[0]) != int(v) * times:
+                res.append((u, field, v, g / times))
+        for field in SMALL_FIELDS:
+            v, offset = value(p.get(field)), R.NON_CA[field] + FM24_SHIFT
+            if field in ("PDlf", "PDri") and r[offset] == 100 and int(v or 0) == max(int(value(p.get(f)) or 0) for f in ("PDlf", "PDri")):
+                continue                                        # the game takes the stronger foot to 20
+            if v and int(v) > 0 and abs(r[offset] / 5 - min(int(v), 20)) >= 2:          # the game moves a 19 to 20
+                res.append((u, field, v, r[offset] / 5))
+        for field, at in BIRTH_FIELDS.items():
+            v = value(p.get(field))
+            if v and int(v) > 0 and r[born + at] != int(v):               # 0: not known, the game picks one
+                res.append((u, field, v, r[born + at]))
+        nation = value((p.get("Pnti") or "").partition("new_value")[2], r'id="Nnat" value="(\d+)"')
+        if nation:
+            nations[int(nation) & NONE32].append((u, struct.unpack_from("<I", r, born + BIRTH_NATION)[0]))
+    for nation, people in nations.items():
+        usual = collections.Counter(g for _, g in people).most_common(1)[0][0]
+        res += [(u, "Pnti", nation, f"entry {g}, the others of the nation {usual}") for u, g in people if g != usual]
+    print(f"  fields: {compared} players compared")
+    return res
+
+
+def game_drops(b, saved, persons, wanted):
+    """{uid: (mean drop, attributes compared)} from the file to the game, of the CA-weighted attributes the file gives."""
+    names, by_name = R.find_name_tables(b), collections.defaultdict(list)
+    for u in wanted:
+        p = persons.get(u, {})
+        day = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pdob") or "")
+        if day:
+            by_name[value(p.get("Pfna")), value(p.get("Psna")), f"{int(day[3]):04d}-{int(day[2]):02d}-{int(day[1]):02d}"].append(u)
+    res = {}
+    for s, e in saved.values():
+        r = b[s:e]
+        x = r[0] in (2, 3) and len(r) > 140 and identity(r, *names)
+        same = by_name.get(x, []) if x else []
+        if len(same) != 1:
+            continue
+        p = persons[same[0]]
+        keeper = int(value(p.get("Pgoa")) or 0) >= 15
+        rows = [int(v) - r[at + FM24_SHIFT] / 5 for a, at in R.SHIFTED.items()
+                if (keeper or a not in L.attributes.FM13_GK_BYTES) and (v := value(p.get(a))) and int(v) > 0]
+        if rows:
+            res[same[0]] = (sum(rows) / len(rows), len(rows))
+    return res
+
+
+def game_lists(b, saved, lists):
+    """[(club, list, person)] of the persons under an FM24 id whom the file puts in a club's list and the save does not have there."""
+    index = {struct.unpack_from("<I", b, e)[0]: u for u, (_, e) in saved.items()}
+    wanted = [(int(club) & NONE32, prop, [r["person"] for r in rows if r["person"] and r["person"] % MULT == 0 and r["person"] in saved])
+              for (club, prop), rows in lists.items() if prop in LIST_KIND]
+    wanted = [w for w in wanted if w[2]]
+    clubs, table, end = {c for c, _, _ in wanted}, {}, min(s for s, _ in saved.values())
+    near = [(m.start(), *struct.unpack("<II", m[1] + m[2])) for m in re.finditer(rb"(?s)(?=(.{4})(.{4})\2)", b[:min(end, 8_000_000)])]
+    near = [x for x in near if x[2] and x[1] < 100_000]
+    # the clubs, [index][id][id] after each record: the chain through a wanted club that has most of them (cities have such ids too)
+    for at in [n for n, x in enumerate(near) if x[2] in set(sorted(clubs)[:8])]:
+        chain = [near[at]]
+        for rows, step in ((near[at + 1:], 1), (reversed(near[:at]), -1)):
+            last = near[at]
+            for x in rows:
+                if 0 < (x[1] - last[1]) * step < 4 and abs(x[0] - last[0]) < 100_000:
+                    chain.append(x)
+                    last = x
+        chain.sort()
+        this = {u: (o0, o) for (o0, _, _), (o, _, u) in zip(chain, chain[1:])}
+        table = max(table, this, key=lambda t: len(clubs & t.keys()))
+    known = [w for w in wanted if w[0] in table]
+    print(f"  favourites / disliked: {len(known)} of {len(wanted)} lists compared")
+    res = []
+    for club, prop, people in known:
+        s, e = table[club]
+        there = {index.get(struct.unpack("<I", m[1])[0]) for m in ROW.finditer(b, s, e) if m[3][0] == LIST_KIND[prop]}
+        res += [(club, prop, u) for u in people if u not in there]
+    return res
+
+
+def main():
+    args = sys.argv[1:]
+    save = args.pop(args.index("--save") + 1) if "--save" in args else None
+    args = [a for a in args if a != "--save"]
+    if not args:
+        sys.exit(__doc__)
+    country = args[0].lower()
+    path = args[1] if len(args) > 1 else DB.out(f"{country}_fm24_final.xml")
+    with open(path, encoding="utf-8") as f:
+        records = f.read().split("\n\t\t</record>")
+    captains, persons = read(records)
+    lists, lost = L.merged_lists(records)
+    intended, _ = L.merged_lists(records, merge=False)      # the lists as the editor shows them, before the merge
+    names, first = L.file_persons(records)
+    deleted = L.deleted_persons(records)
+    found = collections.defaultdict(list)
+
+    def who(uid, row_name=""):
+        return row_name or next(iter(sorted(names.get(uid, []), key=len, reverse=True)), f"person {uid}")
+
+    for (owner, prop), n in collections.Counter(key for key, _, _ in lost).items():
+        kept = {row["person"] for row in lists[owner, prop]}
+        gone = [who(row["person"], row["stage_name"]) for row in intended[owner, prop] if row["person"] and row["person"] not in kept]
+        found["list with rows lost in the merge"].append(f"{int(owner) & NONE32} {LISTS[prop]}: {', '.join(gone) or 'nobody'} ({n} sets fail)")
+    for (owner, prop), rows in intended.items():
+        c, seen = int(owner) & NONE32, set()
+        for row in rows:
+            u, name = row["person"], row["stage_name"]
+            if not name and (u is None or u in deleted):
+                found["list row that can be blank (no name, and no person or a deleted one)"].append(f"{c} {LISTS[prop]}: {who(u)}")
+            if u is None:
+                continue
+            if u in seen:
+                found["same person twice in a list"].append(f"{c} {LISTS[prop]}: {who(u, name)}")
+            seen.add(u)
+            if prop in ("Clgl", "CIcl") and first.get((u, c), 0) >= L.LEGEND_SINCE:
+                found["legend / icon who came later"].append(f"club {c}: {who(u, name)}, from {first[u, c]}")
+    born, squad, keepers = collections.defaultdict(list), collections.Counter(), collections.Counter()
+    same_day, squad_day = collections.defaultdict(list), collections.defaultdict(list)
+    with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
+        roster = json.load(f)
+    playing = {int(c) for clubs in roster["target"].values() for c in clubs}
+    try:
+        with open(DB.ref("clubs", f"{country}.json"), encoding="utf-8") as f:
+            extinct = {int(old): int(c) for c, old in (json.load(f).get("cm_id") or {}).items() if str(old).isdigit() and int(old) not in playing}
+    except FileNotFoundError:
+        extinct = {}
+    for u, p in persons.items():
+        club = value(p.get("Pcti"), r'id="Ttea" value="(\d+)"')
+        if club and p.get("PCAB"):
+            squad[int(club) & NONE32] += 1
+            keepers[int(club) & NONE32] += int(value(p.get("Pgoa")) or 0) >= 15
+            if int(club) & NONE32 in extinct:
+                found["player at an extinct club"].append(f"{who(u)}: {int(club) & NONE32}, the season is played by {extinct[int(club) & NONE32]}")
+            if u not in names and not any(value(p.get(k)) for k in ("Pfna", "Psna", "Pcna")):
+                found["player at a club without a name"].append(str(u))
+            end = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pcex") or "")
+            if end and (int(end[3]), int(end[2]), int(end[1])) < GAME_START:
+                found["contract ends before the game starts"].append(f"{who(u)}: {end[1]}/{end[2]}/{end[3]}")
+        for prop, (low, high), unit in (("Phes", L.HEIGHTS, "cm"), ("Pwes", L.WEIGHTS, "kg")):
+            x = value(p.get(prop))
+            if x is not None and not low <= int(x) <= high:
+                found["height or weight out of range"].append(f"{who(u)}: {x} {unit}")
+        day = value(p.get("Pdob"), r'id="new_value" (day="\d+" month="\d+" year="\d+")')
+        full = (value(p.get("Pfna")), value(p.get("Psna")))
+        if day and any(full):
+            born[full, day].append(u)
+            d, m, y = map(int, re.findall(r"\d+", day))
+            if club and all(full):
+                same_day[full, d, m].append((int(club) & NONE32, y, u))
+            if club:
+                squad_day[int(club) & NONE32, day].append((" ".join(value(p.get(k)) or "" for k in ("Pfna", "Psna")), full, u))
+        pa = int(value(p.get("PPAB")) or 0)
+        ca = int(value(p.get("PCAB")) or 0)
+        if 0 < pa < ca:
+            found["PA below the CA"].append(f"{who(u)}: CA {ca}, PA {pa}")
+        attributes = sum(int(value(p.get(k)) or 0) > 0 for k in B.PROFILE)
+        if pa >= HIGH_PA and p.get("PCAB") and attributes < B.MIN_ATTRIBUTES:
+            found[f"PA {HIGH_PA}+ with fewer than {B.MIN_ATTRIBUTES} attributes"].append(f"{who(u)}: PA {pa}, {attributes} attributes")
+        if int(value(p.get("PCAB")) or 0) >= HIGH_CA and "Plhs" not in p:
+            found[f"CA {HIGH_CA}+ without club history"].append(who(u))
+    for full, people in same_day.items():
+        for i, (club, year, u) in enumerate(people):
+            for c, y, v in people[i + 1:]:
+                if c == club and 0 < abs(y - year) <= 3:
+                    found["probable duplicate at one club"].append(f"{' '.join(full[0])}, club {club}: {u}, {v}")
+    for (club, _), people in squad_day.items():
+        for i, (name, full, u) in enumerate(people):
+            for other, full2, v in people[i + 1:]:
+                if full != full2 and alike(name, other):
+                    found["probable duplicate at one club"].append(f"{name} / {other}, club {club}: {u}, {v}")
+    for (full, _), uids in born.items():
+        if len(uids) > 1:
+            found["same name and birth date"].append(f"{' '.join(n for n in full if n)}: {', '.join(map(str, uids))}")
+
+    for u, p in persons.items():
+        if "COPY" in p:
+            found["duplicate person operation"].append(who(u))
+    changed = collections.defaultdict(list)
+    for u, position, in_file, in_editor in position_order(records):
+        changed[u].append(f"{position} {in_file} → {in_editor}")
+    for u, rows in changed.items():
+        found["position the editor would change"].append(f"{who(u)}: {', '.join(rows)}")
+    try:
+        with open(DB.src(f"{country}_positions_2003.json"), encoding="utf-8") as f:
+            own = {int(k) * MULT if int(k) < 2 ** 32 else int(k): v for k, v in json.load(f).items()}
+    except FileNotFoundError:
+        own = {}
+    for u, positions in own.items():
+        other = [f"{k} {value(persons.get(u, {}).get(k))}, rule {x}" for k, x in positions.items()
+                 if max(int(value(persons.get(u, {}).get(k)) or 0), 1) != max(x, 1)]
+        if other and u in persons:
+            found["positions other than the 2003 rule's"].append(f"{who(u)}: {'; '.join(other)}")
+    for u, career in L.empty_careers(country, records):
+        found["empty club history FM13 can fill"].append(f"{who(u)}: {len(career)} rows from {career[0]['year']}")
+    for u, p in persons.items():
+        if u % MULT and "PCAB" in p and "Pdob" not in p:
+            found["created player without a birth date (the game leaves him out)"].append(who(u))
+    for (old, name, new, now), n in renamed_clubs(records, roster).items():
+        found["career rows at a club FM24 has under another id"].append(f"{name} ({old}) = {now} ({new})? {n} rows")
+    for u, year in after_last_season(records).items():
+        found[f"club history row after {LAST_SEASON}"].append(f"{who(u)}: {year}")
+    if save:
+        b, saved = load_save(save, persons)
+        differ, missing = game_positions(b, saved, persons)
+        for u, position, in_file, in_game in differ:
+            found["position differs in the game"].append(f"{who(u)}: {position} file {in_file}, game {in_game}")
+        for u, field, in_file, in_game in game_fields(b, saved, persons):
+            found["value differs in the game"].append(f"{who(u)}: {field} file {in_file}, game {in_game}")
+        drops = game_drops(b, saved, persons, [u for u, p in persons.items() if "PCAB" in p])
+        for title, group in (("2003 positions", [d for u, (d, _) in drops.items() if u in own]),
+                             ("the other players", [d for u, (d, _) in drops.items() if u not in own])):     # many drop without the rule too
+            print(f"  attributes lowered by the game, {title}: {len(group)} players compared, mean {sum(group) / max(1, len(group)):.2f}, "
+                  f"more than {MAX_DROP}: {sum(d > MAX_DROP for d in group)}")
+        for u, (drop, n) in drops.items():
+            if u in own and drop > MAX_DROP:
+                found[f"2003 positions: attributes lowered by more than {MAX_DROP} in the game"].append(f"{who(u)}: {drop:.2f} on average ({n} attributes)")
+        division = {int(c): d for d, clubs in roster["target"].items() for c in clubs}
+        at = {u: division.get(int(value(p.get("Pcti"), r'id="Ttea" value="(\d+)"') or 0) & NONE32) for u, p in persons.items() if "PCAB" in p}
+        absent, size = collections.Counter(at.get(u) for u in missing), collections.Counter(at.values())
+        for u in missing:
+            if at.get(u) and absent[at[u]] < size[at[u]] / 10:
+                found["player of a loaded division not found in the save"].append(f"{who(u)} ({u}), {at[u]}")
+        for u in missing:                        # the others: mostly clubs of leagues the game did not load
+            if int(value(persons[u].get("PCAB")) or 0) >= 100:
+                found["player of CA 100+ not found in the save"].append(f"{who(u)} ({u})")
+        for club, prop, u in game_lists(b, saved, intended):
+            found["person missing from a club list in the game"].append(f"club {club} {LISTS[prop]}: {who(u)}")
+
+    for division, clubs in roster["target"].items():
+        for c in map(int, clubs):
+            if squad[c] and not keepers[c]:
+                found["club without a goalkeeper"].append(f"{roster['names'].get(str(c), c)} ({division})")
+            if squad[c] < MIN_SQUAD:
+                found[f"club with fewer than {MIN_SQUAD} players"].append(f"{roster['names'].get(str(c), c)} ({division}): {squad[c]}")
+
+    for (club, prop), u in captains.items():
+        at = value(persons.get(u, {}).get("Pcti"), r'id="Ttea" value="(\d+)"')
+        if u and (not at or int(at) & NONE32 != club & NONE32):
+            found["captain who is not at the club"].append(f"club {club & NONE32} {prop}: {who(u)}{'' if at else ' (no club in the file)'}")
+
+    with open(DB.out(f"{country}_silent_check.md"), "w", encoding="utf-8") as f:
+        f.write(f"# Silent errors: {country}\n")
+        for title, rows in sorted(found.items()):
+            f.write(f"\n## {title} ({len(rows)})\n\n" + "".join(f"- {r}\n" for r in sorted(rows)))
+    for title, rows in sorted(found.items()):
+        print(f"  {title}: {len(rows)}")
+    print("  no silent errors found" if not found else f"  → {DB.out(f'{country}_silent_check.md')}")
+
+
+if __name__ == "__main__":
+    main()

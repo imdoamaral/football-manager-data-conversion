@@ -41,6 +41,11 @@ date one day back):
 
 ## FM24 editor sample: transfer fee and estimated value (Dybala, 2026-12-04)
 `anexos-claude/dybala_valor_estimado_valor_transf.xml`:
+- **Unknown games / goals**: a set of `apps` / `gols` with `<null id="value"/>`; from then on the `olvl` has `<null id="apps"/>`. The port's
+  form (four sets, about 1,900 row deletes), confirmed in Italy's day-one save (2026-12-26: 255 in the game, 7 of 7 players). A value of 255 fails. In the databases and saves it is 255: 29% of the
+  4.5 million career rows of FM24's own database. Written after the club set, so that a refusal costs only the empty cell.
+- **Career rows of an FM24 save**: `pl_hist_dt.cmt`, 40 bytes a row as in FM23; a person with rows has bit 3 of the byte 6 before the trailer
+  (England's save: 3,211 persons flagged, 3,211 blocks, in person order).
 - **Transfer fee**: Plhs column `cash` (1667330920), `<integer id="value">` = stored value (857,465 shown as
   €1,000,000, same rate as wages). person_builder.py writes the save's fee (+7) → 246 rows in Italy.
 - **Valor estimado** = scalar `PbvE` (1348630085): cleared = new_value 0, odvl = the old value (Dybala 504).
@@ -48,3 +53,16 @@ date one day back):
   itself). Test file `italy_rebuilt_test_fm24_final.xml` (Totti, Montella, Batistuta):
   Batistuta PbvE 0 with odvl 0, Totti PbvE 0 without odvl, Montella control → user: all "Sucesso", Batistuta/Totti empty, Montella 610. the 2001/02 converter now writes PbvE 0 (odvl 0) for every created player (ADDR dcty 2, re-created + mod-created; not promoted persons): 1,588 in Italy.
 - **Order of the records**: a row of another entity that names a person (club favourites `Cfvp` / `Cdsp`) loses him when the file deletes the person or changes his type from non-player to player. Delete such a row before those records and add it again after them; a set (lsop 1) with the old person in its `olvl` fails. That holds inside one file; after a merge with a database that deletes the persons, such deletes had no effect in the game (2026-12-24). Safer: clear the list (lsop 3) and write every row that stays, at the end of the file.
+- **Positions of a created player**: the editor changes some of them silently, in the order of the records (`fm24_layer.editor_positions`):
+  he starts as a natural centre back (20), which goes when another natural position other than a wing back is set; a lower centre
+  back value is not taken while no other position is natural; goalkeeper 2 or more makes him a goalkeeper (20, the others 1 at
+  most); an outfield value of 2 or more after that makes him an outfield player again, and a centre back at 20 if the value is not
+  20 itself. So: one position at 20 and written first, an empty centre back last, goalkeeper 0 for an outfield player and the
+  reverse. Evidence: 1,790 of 1,791 players of one save and the 14 values of three players in the editor (2003/04 log, 2026-12-26).
+- **Legend / icon rows** (`Clgl`, `CIcl`): after the set of the person, `stid` in the `olvl` of the next sets must be the id that was just written (the
+  full uid after `<large id="Pers">`); with the short id those sets fail.
+- **A person under an FM24 id in a list** (favourites, disliked, legends, icons): the import accepts the row and the editor shows it, but in the
+  merge with a database that deleted the base persons he counts as nobody when the next set looks for its row. Every set after him fails, and the next row
+  of the list, looked up as the empty row, is written over his; the last one stays, with the default level. Created persons are not affected.
+  Write the person as the LAST set of his row, after a value no other such row of the list has (level, name). Verified: the simulation of this rule
+  equals the game's save in all 161 lists of favourite / disliked persons it applies to; the way around it was confirmed in the game (England, 2026-12-26: nobody missing in 219 lists).

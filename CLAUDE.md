@@ -6,7 +6,7 @@ The approach comes first; the converted databases are its examples. Write public
 `docs/formats/`) so that they hold for other versions, databases and tasks; details of one database go to its case study.
 
 - **2003/04 (current work):** FM23 port + FM19 original + FM13 / FM 2008 overlays → FM24, one XML per country (`retro2003/`; Italy,
-  Spain, Brazil built). Profile `FM_DB=2003` (default).
+  Spain, Brazil, England built). Profile `FM_DB=2003` (default).
 - **2001/02 (finished / paused):** lessons in `docs/approach/6-learning-from-failures.md`. Its code, reference data, rules (old
   CLAUDE.md) and logs are in the Git tag `retro2001-final`; its local outputs stay in `output/2001/`.
 
@@ -69,6 +69,8 @@ deleted persons without a new club → their old club, only clubs of the configu
 `docs/case-studies/2003-04/new_country.md`. The user imports the XML over the default FM24 database, checks the failed changes in the
 Persons / Clubs tabs (standard step, user 2026-12-12), merges and starts a game. A full import / merge / game cycle is
 expensive for the user: run every check that does not need the game before it.
+**Permanent rule (user, 2026-12-26):** every error found becomes a check (`retro2003/silent_check.py`) run on every country, and no country is
+done before a day-one save has been compared with its file (`silent_check --save`, `merged_check`).
 
 ## Relevant database_table_types
 | Type | Meaning |

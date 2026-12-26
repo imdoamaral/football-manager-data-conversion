@@ -38,7 +38,7 @@ from retro2003.fm24_layer import revived_persons
 
 MULT, NONE = P.MULT, P.NONE
 MIN_CA, LAST_BIRTH_YEAR = 60, 1986
-COUNTRIES = ("italy", "spain", "brazil")
+COUNTRIES = ("italy", "spain", "brazil", "england")
 XMLS = {"fm19": (DB.VALIDATION_XML, 15), "fm23": (DB.MASTER, 19)}            # file, years added to the real birth date
 
 

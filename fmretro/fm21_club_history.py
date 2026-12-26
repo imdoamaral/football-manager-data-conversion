@@ -538,7 +538,7 @@ def chst_delete_record(comp_id, r, version=2959):
               '\t<boolean id="hjtw" value="false"/>',
               '\t<date id="dtdc" day="{}" month="{}" year="{}" time="0"/>'.format(*r["dtdc"]),
               f'\t<integer id="chsy" value="{r["chsy"]}"/>', f'\t<integer id="chey" value="{r["chey"]}"/>',
-              f'\t<integer id="chtf" value="{r["chtf"]}"/>', '\t<boolean id="cnod" value="false"/>',
+              f'\t<integer id="chtf" value="{r["chtf"]}"/>', f'\t<boolean id="cnod" value="{"true" if r.get("cnod") else "false"}"/>',
               '\t<boolean id="cdnt" value="false"/>',
               f'\t<boolean id="sing" value="{"true" if r["chtf"] & 2 else "false"}"/>',
               f'\t<boolean id="acro" value="{"true" if r["chtf"] & 4 else "false"}"/>',

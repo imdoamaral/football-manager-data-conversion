@@ -11,7 +11,7 @@ work the same mechanics apply to every source, the ORDER of sources per field is
 | Field | Props | Notes |
 |---|---|---|
 | Personality | Pada, Pamb, Pcvy, Ploy, Ppre, Ppro, Pspo, Ptem | |
-| Positions | Pdls … Pwbr, Pgoa | stored 1 = empty → editor 0 (2001/02 work); FM13 pass writes 0 as 0 (user 2026-12-15: 1 showed as 1 in FM24) - personality 0 too (the game draws it at start) |
+| Positions | Pdls … Pwbr, Pgoa | stored 1 = empty → editor 0 (2001/02 work); FM13 pass writes 0 as 0 (user 2026-12-15: 1 showed as 1 in FM24) - personality 0 too (the game draws it at start); written in the order natural (20) → others → centre back, at least one is 20, goalkeeper 0 for an outfield player and no outfield position for a goalkeeper (2026-12-26, `natural_position_first`) |
 | Feet | PDlf, PDri | |
 | Preferred number | Ppsq | |
 | Birth date | Pdob | only on a surname + name + birth-year match where the day differs (Pelizzoli, E. Mancini) |
@@ -71,6 +71,17 @@ records aimed at FM19-base rows (deletes-only list → clear; edited base row ke
 **Positions (user, 2026-12-24):** FM 2008's are not taken when none of its main positions (18 or more) is a main one of 2003: 189 players keep
 2003's, the 34 the 2007/08 XML had changed before (Helguera, Kily González, Gilberto...) included.
 
+**2003 over FM13 (user, 2026-12-26; `fm24_layer.positions_of_2003`):** when no main position of FM13 is a main one of 2003 and at least one of
+FM 2008 is, the player takes 2003's positions alone, never a union (414 players: England 194, Italy 100, Spain 86, Brazil 34). 2003's = the
+country file in `output/2003/src`, not values the build takes from saves. Without FM 2008's support FM13's stay. Limit: with more positions at
+15 or more than FM13 gives, the secondary ones (15-17) go to 14, the lowest first, until the count is the same; main ones are never lowered. Of equal
+values, those FM 2008 does not have at 15 or more go first (our choice, the user set no order). One player decided by hand: Robert Pirès
+(`POSITIONS_DECIDED`).
+
+**Empty careers (user, 2026-12-26; `fm24_layer.empty_careers`):** a player at a club without a career row after the CM 03/04 step takes FM13's seasons
+before 2003/04. When FM13 has none, its rows of 2003 (= 2003/04) at other clubs, only if all have 0 games (Cesc Fàbregas, Barcelona). A career the
+file has is never changed. Unknown games and goals (255 in FM13) stay empty, never 255 and never a number. Rows at a club FM24 lacks are left out.
+
 **Order of the steps (user, 2026-12-24):** 1. FM13, then FM 2008; 2. base persons, fields still empty (`fill_lost_fields`: the merge loses them):
 the FM19 and FM23 saves when they agree - one alone may hold a number the game drew -, then FM24's own database; 3. attribute repairs;
 4. balancing (it reads the feet, so step 2 comes first). Reputations, caps and feet: the saves only. Visible and hidden attributes no
@@ -96,6 +107,10 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
 - Club legends / icons: deleted when the person came to the club from 2003 on by FM24's career, else FM13's, whether or not he is in the file.
 - The club lists of persons (legends, icons, favourites, disliked) are written anew when any row changes: one clear, then the rows that stay,
   the persons found by id first, then by name. Coaches follow the same date rule (Cuca, 2011). A legend's namesake stays linked (user).
+- A club list written anew drops the earlier records of the same list, and no row names a person the file deletes (2026-12-26).
+- Favourite / disliked clubs of a person the Empty Database deletes: the port's deletes are applied by club, not by row; favourite
+  persons the port only deletes are one clear (2026-12-26). Exceptions that stay: `fm24_layer.KEEP_CLUBS` (user 2026-12-26:
+  Cristiano Ronaldo, Real Madrid), one by one, never a general rule (it would bring back ties made after 2003).
 - Reputations left out for players of the national divisions with CA 110+, reputation below 80 and no wage.
 
 ## Attribute repairs (always on, `retro2003/attributes.py`)

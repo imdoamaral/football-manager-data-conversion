@@ -36,6 +36,7 @@ Trap: byte 2 (sweeper) was first read as goalkeeper. Bonucci with 19 and Nesta w
 
 ## Names of clubs and nations, teams (`server_db.dat`)
 
+A look-alike of other bytes (Asian characters) can sit right before a name and claim its position: the real name wins.
 Strings are `[u32 n][n UTF-16 characters][00 00]`; a name is followed by the short name. Clubs and nations are tables with the
 usual trailer `[u32 position][u32 id][u32 id]`; a person's nation is the position in the nation table, and a nation's name comes
 after `00 00 00 00 01 00 00 00` (people of the nation come first). The contract's team position

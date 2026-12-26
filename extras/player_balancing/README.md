@@ -61,10 +61,13 @@ higher original is not explained by ageing (Riquelme's strength 14, FM13 10 → 
    2026-12-23: Messi's first touch 19 after the thirds, reference 20 → 20; an original 1 below → the reference).
    Above it, a value within 1 point stays (so 1 point above stays, whatever the CA).
 6. Cap: only if the value is still 4 or more points away → exactly 3 points from the reference.
+7. Largest loss, dribbling, work rate and off the ball only (user 2026-12-26): an original of 18, 19 or 20 loses 3 points at most, with
+   either reference and for every player (20 → 17, 19 → 16, 18 → 15). The cap alone puts a value 3 above the reference however high it
+   was, and FM13 shows veterans already aged (Pires' dribbling 20, FM13 12 → 15). Originals up to 17: steps 1-6.
 
 Steps 4-6 in short. Below the reference: original difference 1-2 → the reference; 3-4 → ends 1 away; 5 → 2 away; 6 or
 more → 3 away. Above: 1-4 → 1 away; 5 → 2 away; 6 or more → 3 away.
-Examples: 6 with reference 15 → 9 → 10 → 12; 20 with reference 12 → 17 → 16 → 15.
+Examples: 6 with reference 15 → 9 → 10 → 12; 20 with reference 12 → 17 → 16 → 15 (dribbling, work rate, off the ball: 17).
 
 **3. CA:** no manual compensation; the game shifts the CA-weighted attributes to fit the CA when a save starts. Ages 14-21:
 see the downward exception in the next section.

@@ -1123,3 +1123,144 @@ FM 2008 row of the open items, as it was:
   - The new persons brought back rows of FM24's present club lists: Zapater (18) favourite and icon of Zaragoza, Cala and Jonathan Viera (13) disliked by Valencia, Tenerife... A young player added from FM13 is now left out of the four lists (10 rows, Spain only).
   - With the careers of CM 03/04 in the file, a common name + a club in common paired Roberto Gomez Lopez (815002) with Roberto Gonzalez Fernandez (6703243): kept apart (`fm13_db_reader.NOT_SAME`). The same rule now pairs Chupi (Alberto Moreno, 811150, the same id in FM 2008 and CM 03/04): attributes and birth date (14 October, was 24 March as in CM 03/04) of FM13.
 - Italy 436,913, Spain 377,639, Brazil 213,796 records; checks 0; besides the 52 persons only Chupi and Zaragoza's two lists differ. Not imported yet.
+- 2026-12-25 (user): countries are built by persons at a club, descending; England first (4,876 in the source, then France
+  3,098, Germany 2,272). A size cutoff for an own file was questioned (a small country with active leagues); proposed instead:
+  every country with an active league, pending.
+- England, first build (2026-12-25): 630,413 records, checks 0. Seven tracked divisions (to National League North / South,
+  ids 5123054 / 5123055 taken from the saves' club lists and the port's Cdvi, editor confirmation pending); target = FM23
+  day-one save's lists. South Shields and King's Lynn, moved there by the port, are dropped. A source value `08q` broke the
+  FM 2008 reader: attribute values that are not numbers are now dropped before the repairs. Spain not rebuilt with the new
+  ids: one person (Barandiaran) is in both files.
+- 2026-12-25 (user): no size cutoff, every country with an active league gets its own file. National League North / South ids
+  confirmed in the editor (5123054 / 5123055). England imported: failed changes in persons and clubs, under investigation.
+- England import (user's prints, 2026-12-25): about 33 failed changes in persons (Cristiano Ronaldo 9) and 10 in clubs
+  (Chelsea 4), none in competitions or the nation. Found so far: Ronaldo's port delete of Juventus (level 50) misses FM24's
+  row (level 70), so Juventus stays; the port's delete of Real Madrid (FM24 90, FM13 70) works. Henry's finishing 19 is the
+  rule of thirds as defined (FM13 18, one point above stays). Open: whether Ronaldo keeps Real Madrid.
+- 2026-12-26 (user's prints, then 'ok' to the exception): failures of Ronaldo = the port's deletes naming FM23's rows
+  (favourite persons 8, Juventus 1); of Chelsea = the port's sets in a list the build writes anew. The blank favourite of
+  Chelsea was Gudjohnsen's deleted record. Fixed; Ronaldo keeps Real Madrid (FM24's level 90). England rebuilt, 629,442.
+- 2026-12-26 (user: automate the 81 rows; keep the captains' research as a step of every country): England's history rows
+  carried the final's stadium (table_26's 4th extra = index of table_21.dat), now decoded: 185 rows deleted by the file, none
+  by hand; the two null and void 2020/21 seasons of the sixth level written with cnod = true (untested). 6 failures fixed
+  (retirement delete after a clear, favourite-person edits with no row, Delap's career plan). England 629,517.
+- 2026-12-26 (user's prints of Nuneaton, Milner, Gascoigne): a club history delete of the port naming another competition than
+  FM24's row is replaced by ours (England only: 3 rows); Gascoigne's career plan (added, then filled: the sets fail) and the
+  wage of a person without club dropped; Milner's achievements replaced by a clear (as Reina).
+- 2026-12-26 (user's prints of Whitley, Cheyrou, Juninho): created persons whose port deletes leave fewer history rows than
+  the sets name are replayed with the rows meant (3 persons); port list sets naming a person by <integer Pers> alone are
+  written <large> + DBID (FM24 took them and left the person blank); Juninho's delete of an FA Cup row is Middlesbrough's
+  League Cup 2004 (by the final's date); translated common name written without odvl.
+- 2026-12-26 (user's prints, fourth build): Juninho's achievements rebuilt (clear + FM19 + the 2002 World Cup; rewriting
+  the port's delete failed); translated common name not written; Hasselbaink's deletes before his list's clear dropped; no
+  provisional-contract flag for Reeves / Clough; no contract expiry for board members the file creates; Pwbr dropped for
+  non-players. User: import and merge are slow - collect work and all failures before asking for an import.
+- England, additions before the next import (2026-12-26): 26 players of CM 03/04 (55 proposed; 29 left out by the registered cut of 20 attributes), 14 young players (FM13, PA 140+; clubs of Smalling, Sturridge and Gibbs by public sources), 23 captains, 15 retired numbers, club data of CM 03/04, England added to LOW_REPUTATION.
+  - FM17 tried for England (user): only 2 more young players (Ritchie, Mee); in the lists of the other three countries 20 of 137 are there only thanks to FM17. A fix of the search added Sam Hutchinson (negative PA in FM13). The three wait for the user's decision; the XML is to be built once after it.
+- User (2026-12-26): the search for missing young players uses FM13 only from here on. England closes with 15 (Hutchinson included, PA -8 in FM13, written as 145).
+- England in game (user's print of Arsenal, 2026-12-26, build before the captains): Henry, Vieira, Bergkamp, Adams, Bould and Brady in neither the legends nor the favourites panel, although the file writes them in both lists. Cause not found; all six are in both. Pirès shown as an icon: the file had no career for him (fixed by cm0304_history in the next build).
+  - User: a test for errors the editor does not report → `retro2003/silent_check.py`.
+- Legends read in the user's save (2026-12-26): a row linked to a person that does not exist becomes a name-only legend (Dixon); created persons show; the six missing ones all exist in the game under their FM24 id and are also in the favourites. To tell the two causes apart: Nottingham Forest, Peter Taylor (legend only) against Stuart Pearce (both).
+- John Terry (user, 2026-12-26): acceleration 12, agility 11, pace 11 (FM 2008's; CM 03/04 and FM13 give 8-10), `DECIDED_ATTRIBUTES` in balance.py.
+- Nottingham Forest (user's print): Peter Taylor (legend only) is missing like Stuart Pearce (both), so being a favourite is not the cause. One icon row is blank.
+- England, final build with Terry (2026-12-26), not imported. A wider search for silent errors, candidates presented to the user before entering silent_check: Bury without a squad (the roster names 2000230152, the persons are at 623, which the file marks extinct), weight 120 / height 0 or 73, legends linked to a person under his FM24 id (218, cause not proven), a nameless player, a contract ending before the start, CA 100+ without a wage.
+- User (2026-12-26): silent_check gets candidates 1-3 (squad under 18, height / weight, nameless player or contract ending before the start); the others are discarded, the favourites + legend check removed.
+  - Bury: the FM23 game's new Bury (2000230152) is not in FM24; rosters json back to 623. A roster club the port marks extinct loses that record (also Virtus Entella, Lugo, Málaga B at the next builds of Italy and Spain).
+  - Heights / weights no player has (port, 120 kg / 0 cm / 73 cm) are dropped.
+  - The user's editor prints of Nottingham Forest (merged database): favourites, legends and icons are written and linked; the game shows fewer (cause not found). Blank favourite rows are persons without a record in England's file.
+- England in game (user's print, 2026-12-26): Rooney natural centre back; the file writes 0. Save of the imported build against the file: 18 of the players found show Pdce 20 (17 created, 1 base), no other position differs. Their records do not differ from the others' (1,758 with 0 in the file have 1, the stored empty, in the game). Cause not found. Seen before in kind: 2026-12-18, players without position records got the editor's centre-back value (positions_complete).
+  - Fix to be confirmed at the next import: an empty Pdce is written 1 (centre_back_empty), not 0.
+  - silent_check: empty Pdce written 0, club history row after 2003, duplicate person operation; with --save, positions of the game against the file (part of the England persons are not found in the save, Rooney among them).
+- England built (2026-12-26): 635,921 records, person and club checks 0; Bury 19+ players after 4 more of CM 03/04 (Woodthorpe, Preece, Porter, Nugent); 3,004 empty centre backs written 1; no height or weight out of range. Not imported.
+- England imported (user, 2026-12-26, 635,921 records): no failure in persons; clubs: Macclesfield 2, Chelsea 1. Rooney still a natural centre back: writing 1 instead of 0 did not help.
+  - Cause of the centre backs: order of the records. The fourth build against its save, 1,791 players: with a 20 written before Pdce, 0 of 396 affected; without any 20 in the file, 8 of 8 outfield players affected; Pdce written before the 20, 11 affected (10 outfield, 1 goalkeeper) and about 1,370 not (why only some: not known). The editor seems to give the default centre back 20 back when a change leaves the person without a natural position.
+  - Fix: `natural_position_first` (natural position, others, centre back last; no 20 at all → the best position raised to 20); `centre_back_empty` removed. To be confirmed at the next import. Same pattern in the current files of Italy (1,676 + 20 without a 20), Spain (1,651 + 8) and Brazil (1,370 + 3): they get the fix at their next build.
+  - Cause of the club failures: icons Zola (1 set) and John Askey (2 sets). `port_person_refs` writes the person in full since this day, the next sets of the row still named him by the short id in "stid". Fixed; 3 such sets in England, none in the other countries.
+  - silent_check: natural position missing or written after the centre back, legend / icon sets naming another id (in place of the check of the empty centre back).
+- England rebuilt (2026-12-26) against the imported file: same number of records; changed: empty centre back 1 → 0, 23 best positions raised to 20, the 3 icon sets, CA of 10 young players (the 1 had entered the ability estimate: Baros 154 → 141, exactly at the limit of the rule: estimated recommended CA 141, 13 below his own; to be checked against the editor's recommended CA). Checks 0. Not imported.
+- England imported again (user, 2026-12-26): no failure in clubs. Rooney now a goalkeeper (print: goalkeeper 20, midfield and attack 1, defence 0): his goalkeeper 5 (FM13) was written after the outfield positions.
+  - The editor's rules found from it (docs/formats/editor_xml.md): the simulation gives Rooney's 14 values and 1,790 of the 1,791 players of the fourth build's save (exception: Steve Daly). It explains the 11 cases left open above, but Daly.
+  - Fix: goalkeeper value of an outfield player → 0, outfield value of a goalkeeper → 0. silent_check runs the simulation on every player. Changed by the editor in the current files: Italy 113, Spain 76, Brazil 146 players (England, the file just imported: 57).
+- England rebuilt (2026-12-26): only position records differ from the imported file; the simulation finds no player the editor would change; checks 0. Not imported.
+- Prediction checked in the editor, same import (user's prints): Alan Tate a goalkeeper, all 14 values right; Billy Turley (goalkeeper 20, striker 2 in the file) no longer a goalkeeper, as predicted, but a striker 20, not a centre back: when the centre back is lowered after the change to outfield player, the best other position becomes 20. Rule completed from him; the new build has no player with both kinds of positions.
+- England's last build imported (user, 2026-12-26): Rooney, Alan Tate and Billy Turley right in the editor. John Terry's acceleration, agility and pace (12, 17, 11) confirmed in the file imported.
+- Henry favourite of Arsenal in the editor and not in the game (user), and the same for legends: the earlier conclusion that the game hides them was wrong, the rows are lost in the merge. Fourth build against its save, 219 lists of favourite / disliked persons: 638 persons under an FM24 id missing, created persons nearly all there (243 of 245).
+  - Rule: docs/formats/editor_xml.md, "A person under an FM24 id in a list". The simulation (`fm24_layer.merged_lists`) gives every FM24-id person of the 161 lists where it leaves one, 0 differences. Legends / icons: same form of records, the save was not decoded for them.
+  - Fix: `persons_last` writes such a person as the last set of his row; favourites / disliked get levels that differ (362 lowered, Arsenal: Vieira 99, Adams 98, Henry 97, Bergkamp 96). 1,704 rows. Simulated: 0 sets fail, 0 blank rows of an FM24 person.
+  - England rebuilt: 636,121 records, checks 0, only the five list properties differ from the file imported. Not imported. Lists with rows lost in the current files: Italy 490, Spain 206, Brazil 136; they get the fix at their next build.
+- silent_check reviewed (user, 2026-12-26). Wrong before: a value of `odvl` could be read as the current one; attributes counted by the prefix PD instead of the profile's list; the birth date read from other bytes of the save (Rooney, Ledley King not found); captains without a club in the file passed; the save was walked from six persons, one is enough. New: lists with rows lost in the merge (in place of the check of the "stid"), and with --save the persons missing from the clubs' lists.
+- England audited from end to end (user, 2026-12-26): code of the session, input data, pending reviews, steps against Italy / Spain / Brazil, full run.
+  - The build of 636,121 records had an error of the code: a constant with a name used twice (`PERSON_LISTS`) turned off the clear of the
+    favourite / disliked persons whose port only deletes rows (Cristiano Ronaldo's case). Renamed `NAMING_LISTS`.
+  - Step 10 (pairs with FM13 confirmed one by one) had been skipped: 187 pairs, same name with the same birth date or the same club in
+    2001-2004. Many had not matched because the reader took a look-alike of Asian characters for a name ("Dean", "Mark").
+  - Contracts at the extinct Rushden & Diamonds (6, goalkeeper Turley among them) and Chester City (1) → the clubs that play the season
+    (`contract_successor` in the rosters json).
+  - One person twice at one club, birth years one or two apart: O'Leary, Souness, Redknapp, Royle, Osibov; Tolson (one copy nameless).
+    Merged (`SAME_PERSON`), Pekerman of Spain as well.
+  - Andrew Davies born 17 December 1984, not 1979; Paul Groves' contract a year later; PA below the CA → the CA (Filan, Tom Williamson).
+  - Pairs confirmed one by one: the date FM 2008 and CM 03/04 agree on goes over the file's.
+  - Save of the fourth build against its file, 3,676 players: CA, PA, reputations, height, weight, feet, hidden attributes, skin, hair and
+    nation equal but for 4 values (Filan and Williamson, PA below the CA; Jimmy Davis, 73 cm; one foot 18 → 20). A foot of 22, 43... is
+    a 20 in the game. A file without nationality gives England. Players not in the save: clubs of divisions the game did not load, and Bury.
+  - silent_check: new checks from these cases (probable duplicate, extinct club, club without a goalkeeper, PA below the CA; with
+    --save the fields above and the players of loaded divisions who are missing), run on the four countries' files.
+- User (2026-12-26): permanent rule, every error found becomes a check run on every country; no country is done before a day-one save has been
+  compared with its file (new_country.md).
+- England confirmed (user, 2026-12-26, 638,331 records): no failure in persons or clubs; in the game Henry is favourite and legend of Arsenal,
+  Rooney a striker, Rushden has its goalkeeper, the four managers appear once.
+  - Day-one save against the file: positions of 3,353 players, 0 differences; 219 of 220 lists of favourites / disliked compared, nobody missing
+    (638 missing in the save before); 3,719 players compared field by field, 2 values differ (a foot 18 → 20; Tom Williamson's PA 61 → 129,
+    cause not found: 103 other players with a PA within 5 of the CA kept it). This proves the rules of the merge (`persons_last`) and of the
+    positions (`natural_position_first`) in the game.
+  - Found by it: Mário Jardel twice at Bolton, one copy with the names split in another way. Merged; silent_check now compares, inside a club,
+    persons of the same birth date by common names or one letter of difference.
+  - A few persons are in the save and not decoded by our reader (Robbie Fowler, first record of the table; Proudlock; Jason Fowler).
+- Italy, Spain and Brazil rebuilt with England's corrections (user, 2026-12-26: "generate the three, one round of import"): full pipeline, then
+  compared by property with the file before. Italy 437,088, Spain 377,195, Brazil 214,725 records, checks 0. Not imported.
+  - Lists with rows lost: Italy 490, Spain 206, Brazil 136 → 0. Positions the editor would change: 113, 76, 146 → 0.
+  - Merged (`SAME_PERSON`): Aldo Spinelli, Bruno Saitor / Saltor, Dmitry Torbinskiy, Manuel Carou, Arnau Riera. Joseba Barandiaran only in England's file.
+  - Creation records (ADDR) gone for 7 (Italy), 30 (Spain) and 61 (Brazil) persons added from FM13 / CM 03/04: FM24 has them, so none is
+    needed; the identity step had not seen them before. They carry a person type and the clears of FM24's lists, as 16 in England do.
+  - Captains: Spain 8 clubs, Brazil 2 (`captains_spain.json`, `captains_brazil.json`); no source found for the others.
+  - Birth dates corrected: Spain about 20, Brazil 12. The CA of young players follows them (at most 14 points).
+  - A person whose id is in the FM24 save without a record of his own stopped `fm24_identity` (Italy): the next one is tried.
+  - Order: the first layer still uses the readers' old output, so a person who left the file can keep loose changes (PERSON CHECK 2 in
+    Spain); the second build has none. Judge the checks on the last build only.
+- Positions of 2003 over FM13's where FM 2008 supports them, and Robert Pirès by hand (user, 2026-12-26; merge_rules.md). The four countries rebuilt: 414
+  players, the ones of the reviewed list (`output/2003/fm24/positions_fm13_review.md`), nobody else's positions changed; checks 0, same number of records.
+  The CA of 6 young players moves with the positions (Godfrey 77 → 62, Rickards 52 → 66, Paro 110 → 119; three by 1-3). Not imported.
+  - Rule of thirds unchanged: a new anchor (the higher of FM13 / FM 2008) for dribbling, work rate and off the ball was studied and dropped, it raised too many players.
+  - silent_check: positions other than the rule's; with --save the players of the rule whose CA-weighted attributes the game lowered by more than 0.5 on
+    average. The game moves all of a player's by the same amount. In England's day-one save, before the rule, the players of the rule (158 compared: mean
+    0.14, 61 over 0.5) are like the others (3,518: 0.13, 1,190), so read the list against the others' share, which the check prints.
+- Empty careers filled from FM13 (user, 2026-12-26; merge_rules.md), found from Cesc Fàbregas. Players: England 354, Brazil 383, Spain 174, Italy 50;
+  3,466 seasons, 1,691 of them with unknown games. The reviewed list (`output/2003/fm24/empty_history_review.md`) but for 18 players whose only clubs FM24
+  lacks, and one more (Tyrone Berry). Records: Italy 438,130, Spain 379,927, Brazil 221,479, England 647,160; checks 0. Not imported.
+  - Persons under an FM24 id need no clear: in England's day-one save none of the 108 without a career row in the file has one in the game.
+  - Simulated: every set of the filled rows finds its row. Legends and icons follow the new careers: a few who came to the club later left the lists
+    (Michu, Rafael Sóbis, Jesús Gámez).
+  - silent_check: every player at a club without a career row whom FM13 can fill, a lone clear not counted as a career. The older check needed CA 130+
+    and took the clear for a career.
+- Rule of thirds, largest loss (user, 2026-12-26; extras/player_balancing/README.md, step 7): dribbling, work rate and off the ball of 18 or more lose 3 at
+  most. 130 values of 125 players raised, none lowered (work rate 82, off the ball 25, dribbling 23), and Pirès' dribbling, 17 by the rule itself: his entry in
+  `DECIDED_ATTRIBUTES` removed. One estimated CA follows (Craig Dobson 58 → 71). Goalkeepers are reached too (Riesgo's off the ball 8 → 15). The four
+  countries rebuilt, same number of records, checks 0. Not imported; the effect in the game is not known.
+- Italy imported (user's print, 2026-12-26, file of 12:31): 438,236 changes loaded, as many as the file holds. Clubs = the same 15 accepted reserve-team
+  residuals (Union Brescia 3, Virtus Verona 2, 13 x 1; decision of 2026-12-12), nothing new. Persons tab, merge and day-one save not reported yet.
+- Italy's day-one save compared with the file (2026-12-26; Serie A and B loaded).
+  - Right: every player of Serie A and B but three; no duplicate, no deleted person left; all 217 favourite / disliked lists; no position differs; careers of
+    2,711 players, 2,647 of them equal row by row; the empty games / goals cells arrive as unknown (255). CA-weighted attributes lowered by 0.25 on average, almost
+    only young players with a low CA (at CA 140+ the mean is not lower than the file's).
+  - Missing in the game: Raúl González, Domenico Cristiano, Morris Molinari, the only created players without a birth date in the four files. Dates of CM 03/04
+    (same club and CA; FM13 and FM 2008 agree): `fm24_layer.NO_BIRTH_DATE`.
+  - 64 careers with rows without a club: clubs FM24 lacks. Six are in the file under another id (Avezzano, Fermana, Aquila Montevarchi, Turris,
+    Viterbese, Valenzana Mado) → `successor` of `rosters/italy.json`. The others stay so (defunct or foreign clubs, 1 to 8 rows).
+  - The game raises the stronger foot to 20 when the file has less (22 players): normal, no longer reported.
+  - Other players not found (C1, C2, Mattersburg): leagues not loaded; not judged.
+  - Reader fault: `walk_person_records` took look-alikes for the trailers at the start of the table and lost Maldini and Davids (both in the game, user). Now the
+    entity ids must rise, stay under 2,100,000,000 and be confirmed by the next trailer. FM23's day-one save: 334,231 persons instead of 331,224. The readers
+    were run again. In the files: Calvaresi (career, contracts), Johnson Hippolyte (attributes, positions), Juan José Cañas (Spain; exists in FM24, so
+    he is no longer created). Brazil: no record changed.
+  - New checks in silent_check: created player without a birth date; career rows at a club the file has under another id. Left there: AS Cosenza (1404802), 1 row,
+    another club than Cosenza (1124) as far as known.

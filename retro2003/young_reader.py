@@ -66,6 +66,8 @@ def main():
         if not v or v["dob"] != w["birth"] or w["club"] and int(w["club"]) not in clubs:
             raise SystemExit(f"{i} {w['person']} {w['birth']} club {w['club']}: FM13 has {v and v['dob']}, or FM24 lacks the club")
         history = [r for r in careers.get(i, []) if r["year"] < DB.SEASON_END_YEAR - 1 and r["Ttea"] in clubs]
+        if any(ord(c) > 0x24F for c in v.get("Pfna") or ""):          # a first name read from the wrong place (Fabian Delph)
+            v = dict(v, Pfna=w["person"].split()[0])
         rec = records(w, v, history, home)
         out += rec
         stats["players"] += 1

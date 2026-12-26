@@ -951,9 +951,15 @@
   }
  },
  "successor": {
-  "1133": 43315321
+  "1133": 43315321,
+  "1109": 43204648,
+  "1127": 43152205,
+  "1148": 43204832,
+  "1177": 43210768,
+  "2232": 43156704,
+  "6100166": 43204654
  },
- "_successor": "Clubs of the file absent from FM24 → their FM24 successor (already holding the club's 2003/04 division slot): every reference (contracts, history rows...) is redirected by fm24_layer.successor_refs. Giulianova 1133 → Real Giulianova 43315321 (user's import 2026-12-12: D'Arrigo's club '* NENHUM REGISTO ENCONTRADO PARA 1133', job / wage failed).",
+ "_successor": "Clubs of the file absent from FM24 → their FM24 successor (already holding the club's 2003/04 division slot): every reference (contracts, history rows...) is redirected by fm24_layer.successor_refs. Giulianova 1133 → Real Giulianova 43315321 (user's import 2026-12-12: D'Arrigo's club '* NENHUM REGISTO ENCONTRADO PARA 1133', job / wage failed). Avezzano, Fermana, Aquila Montevarchi, Turris, Viterbese and Valenzana Mado: career rows without a club in the game (Italy's day-one save, 2026-12-26).",
  "extinct": [
   2000294941
  ],

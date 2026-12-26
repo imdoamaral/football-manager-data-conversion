@@ -193,6 +193,8 @@ Serie C Group A = 43127172, B = 43127173, C = 43127174 (confirmed in the editors
 | Sky Bet League One | 13 |
 | Sky Bet League Two | 14 |
 | Vanarama National League | 109201 |
+| National League North ('English Conference North') | 5123054 (editor, user 2026-12-25) |
+| National League South ('English Conference South') | 5123055 (editor, user 2026-12-25) |
 | FA Trophy | 109202 |
 | FA Cup | 1301426 |
 | Carabao Cup | 1301427 |

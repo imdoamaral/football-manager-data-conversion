@@ -1,0 +1,36 @@
+{
+ "_source": "Club data completed from the Championship Manager 03/04 database (retro2003/cm0304_clubs.py), 2026-12-26. All clubs of rosters/england.json.",
+ "divisions": [
+  "11",
+  "12",
+  "13",
+  "14",
+  "109201",
+  "5123054",
+  "5123055"
+ ],
+ "cm_nation": 139,
+ "_cm_id": "FM24 club → its id in CM 03/04, when they differ (retro2003.cm0304_find).",
+ "cm_id": {
+  "30010181": 5100094,
+  "28093006": 106583,
+  "8604272": 726,
+  "30015287": 652,
+  "94001831": 4800008,
+  "30021186": 706,
+  "90002300": 660,
+  "29130446": 644,
+  "8605429": 5109588,
+  "29066004": 633,
+  "82070144": 662,
+  "90018556": 5100039,
+  "30002707": 5110755,
+  "30010182": 106578
+ },
+ "_stadium": "The port sets the grounds of the clubs that moved after 2003 (30 clubs). Not decided: Boston United and York City (moved in 2020 / 2021, the port keeps FM24's).",
+ "stadium": {},
+ "attendance": {},
+ "corrected": {},
+ "last_division": {},
+ "same_level": []
+}

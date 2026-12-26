@@ -1,0 +1,136 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat of the installed database), those not valid in 2003/04 (user 2026-12-25 rule): deleted with their exact values. Years: en.wikipedia 'List of retired numbers in association football', read 2026-12-26. Not decided, left as FM24 has them: Millwall 34, Reading 55 and the other unnamed rows of retired players without a source",
+ "609": [
+  {
+   "rsnp": 125554508410261289,
+   "rsnn": 22,
+   "rsnr": 2,
+   "honoree": "Jude Bellingham",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "616": [
+  {
+   "rsnp": 17180749656295885,
+   "rsnn": 4,
+   "rsnr": 4,
+   "honoree": "Andrew McCall",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "618": [
+  {
+   "rsnp": 21912575256942943,
+   "rsnn": 25,
+   "rsnr": 4,
+   "honoree": "Robert Zamora",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "625": [
+  {
+   "rsnp": null,
+   "rsnn": 7,
+   "rsnr": 1,
+   "honoree": "Peter Whittingham",
+   "why": "retired after 2003/04"
+  }
+ ],
+ "634": [
+  {
+   "rsnp": 8610254084282107,
+   "rsnn": 14,
+   "rsnr": 2,
+   "honoree": "Jack Lester",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "641": [
+  {
+   "rsnp": 124840448622298554,
+   "rsnn": 25,
+   "rsnr": 4,
+   "honoree": "Nicholas Powell",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "661": [
+  {
+   "rsnp": null,
+   "rsnn": 25,
+   "rsnr": 1,
+   "honoree": "Michael Maidens",
+   "why": "retired after 2003/04"
+  }
+ ],
+ "678": [
+  {
+   "rsnp": null,
+   "rsnn": 21,
+   "rsnr": 1,
+   "honoree": "Richard Butcher",
+   "why": "retired after 2003/04"
+  }
+ ],
+ "701": [
+  {
+   "rsnp": null,
+   "rsnn": 31,
+   "rsnr": 1,
+   "honoree": "Ray Jones",
+   "why": "retired after 2003/04"
+  }
+ ],
+ "724": [
+  {
+   "rsnp": null,
+   "rsnn": 40,
+   "rsnr": 1,
+   "honoree": "Besian Idrizaj",
+   "why": "retired after 2003/04"
+  }
+ ],
+ "735": [
+  {
+   "rsnp": null,
+   "rsnn": 6,
+   "rsnr": 2,
+   "honoree": "Bobby Moore (number retired in 2008)",
+   "why": "retired after 2003/04"
+  },
+  {
+   "rsnp": null,
+   "rsnn": 38,
+   "rsnr": 1,
+   "honoree": "Dylan Tombides",
+   "why": "retired after 2003/04"
+  }
+ ],
+ "742": [
+  {
+   "rsnp": null,
+   "rsnn": 14,
+   "rsnr": 1,
+   "honoree": "Mark Philo",
+   "why": "retired after 2003/04"
+  }
+ ],
+ "109210": [
+  {
+   "rsnp": 120328349253598719,
+   "rsnn": 29,
+   "rsnr": 2,
+   "honoree": "Billy Kee",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "28093006": [
+  {
+   "rsnp": null,
+   "rsnn": 1,
+   "rsnr": 1,
+   "honoree": "Dale Roberts",
+   "why": "retired after 2003/04"
+  }
+ ]
+}

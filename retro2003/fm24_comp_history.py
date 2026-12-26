@@ -7,7 +7,8 @@ a save nor an editor export, the last season (2023 / 2022-23) included.
 server_db.dat, table_26.dat (decoded 2026-12-24): header 15 bytes, then 90,128 rows of 69 bytes, whose first 55 are the save's
 (fmretro.fm21_club_history.read_comp_history): u32 competition INDEX, u32 year, 3 x u32 team INDEX (first, second, third), u32
 play-off winner, 5 x u32 (the 4th = the final's stadium), u8 yror, u8 chtf, u8, u16 chsy, u16 chey, u16 day of the year, u16
-year; [u32 index][u32 id][u32 id]; 2 bytes. Checked on the user's editor export of Spain's 12 rows of 2022/23: the clubs of all 12 equal.
+year; (the stadium is an index of table_21.dat: 1237 → 102984 Millennium Stadium, 1230 → 102969 Wembley, the venues the port's
+deletes name for the same FA Cup finals) [u32 index][u32 id][u32 id]; 2 bytes. Checked on the user's editor export of Spain's 12 rows of 2022/23: the clubs of all 12 equal.
 
 Why: the port's deletes are rows of FM19 / FM23. FM24's differ in chtf (the state championships: 2, not 0) and in the date
 (the port has it two years later), and end in 2023: 138 rows of 11 Brazilian competitions stayed.
@@ -34,8 +35,9 @@ MULT, NONE = 2 ** 32 + 1, 0xFFFFFFFF
 
 def installed_rows():
     """{competition id: rows}; -1 = an index that is not in the table."""
-    t = H.server_tables(H.FM24_DB, ["table_24.dat", "table_25.dat", "table_26.dat"])
+    t = H.server_tables(H.FM24_DB, ["table_21.dat", "table_24.dat", "table_25.dat", "table_26.dat"])
     teams, comps, x = H.index_table(t["table_24.dat"]), H.index_table(t["table_25.dat"]), t["table_26.dat"]
+    stadiums = H.index_table(t["table_21.dat"])
     team = lambda i: None if i == NONE else teams.get(i, -1)
     out = collections.defaultdict(list)
     for o in range(15, len(x) - 66, 69):
@@ -47,8 +49,10 @@ def installed_rows():
         chsy, chey, day, dy = struct.unpack_from("<4H", x, o + 47)
         d = datetime.date(dy, 1, 1) + datetime.timedelta(days=day - 1)
         out[comps.get(ci)].append({"year": year, "pla": [team(p) for p in (p1, p2, p3)], "plwn": team(play_off), "yror": yror,
-                                   "chtf": chtf, "chsy": chsy, "chey": chey, "dtdc": [d.day, d.month, d.year], "host": None,
-                                   "known": other == 0 and all(e == NONE for e in extra)})
+                                   "chtf": chtf, "chsy": chsy, "chey": chey, "dtdc": [d.day, d.month, d.year],
+                                   "host": None if extra[3] == NONE else stadiums.get(extra[3], -1),     # the final's stadium
+                                   "known": other in (0, 1) and all(e == NONE for k, e in enumerate(extra) if k != 3),
+                                   "cnod": other == 1})   # 1 on the null and void 2020/21 of the sixth level: taken as cnod
     return out
 
 
@@ -65,7 +69,7 @@ def main():
         dels, manual = [], []
         for r in rows.get(c, []):
             if r["year"] >= y0 and r["chsy"] >= DB.SEASON_END_YEAR - 1:
-                ok = r.pop("known") and -1 not in r["pla"] and r["plwn"] != -1
+                ok = r.pop("known") and -1 not in r["pla"] and r["plwn"] != -1 and r["host"] != -1
                 (dels if ok else manual).append(r)
         out[str(c)] = {"delete": dels, "manual": manual}
         print(f"  competition {c}: from {y0}, {len(dels)} deletes, {len(manual)} by hand")

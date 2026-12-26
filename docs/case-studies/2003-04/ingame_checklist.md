@@ -24,7 +24,8 @@ country swap in its own clubs / persons.
 - [ ] League history ends in the previous season. Italy: Roma's last row 2002/03.
 - [ ] Negative points kept. Italy: Mezzocorona 2017 = -2; last row 2003.
 - [ ] "Other income" has no rows dated after 2003. Italy: Napoli, Juventus.
-- [ ] Favourite / disliked persons of 2–3 clubs: no empty rows (if any, note the clubs — mass check, item 4).
+- [ ] Favourite / disliked persons of 2–3 clubs: no empty rows (if any, note the clubs — mass check, item 4), and
+      the persons the editor shows are there (Henry at Arsenal); all clubs at once: `silent_check --save`.
 
 ## 4. Running
 - [ ] Advance to the first matchday: fixtures generated, matches play without a crash.
@@ -33,3 +34,4 @@ country swap in its own clubs / persons.
 ## 5. Hand-over
 - [ ] Save the game and give Claude the `.fm` path → automatic mass check (every empty row, every squad, every
       history).
+      Positions against the file: `python -m retro2003.silent_check <country> --save <game.fm>`.

@@ -82,7 +82,9 @@ class Builder:
 
     # player history: one row at a time - add a blank row, then set each column; every set names the
     # row by its full current state (olvl), like the mod does
-    def history_row(self, row, yror):
+    def history_row(self, row, yror, blank_unknown=False):
+        """One career row. blank_unknown: games / goals 255 (unknown, 29% of the rows of FM24's own database) are emptied with a
+        null (the port's form); without it they stay at the 0 of a new row."""
         state = {"year": 1900, "yror": 0, "clid": None, "onln": False, "ytht": False,
                  "apps": 0, "gols": 0, "divi": None, "join": None, "leav": None,
                  "cash": None}
@@ -94,8 +96,8 @@ class Builder:
                        ['\t<record id="column_id">', f'\t\t<integer id="Ttea" value="{state["clid"]}"/>', '\t</record>'])
                     + [f'\t<boolean id="onln" value="{str(state["onln"]).lower()}"/>',
                        f'\t<boolean id="ytht" value="{str(state["ytht"]).lower()}"/>',
-                       f'\t<unsigned id="apps" value="{state["apps"]}"/>',
-                       f'\t<unsigned id="gols" value="{state["gols"]}"/>',
+                       *('\t<null id="%s"/>' % c if state[c] is None else f'\t<unsigned id="{c}" value="{state[c]}"/>'
+                         for c in ("apps", "gols")),
                        '\t<null id="cash"/>' if state["cash"] is None else
                        f'\t<integer id="cash" value="{state["cash"]}"/>']
                     + (['\t<null id="divi"/>'] if state["divi"] is None else
@@ -143,6 +145,10 @@ class Builder:
         # order) first: (year, yror) keeps the row unique while the other columns are set
         set_col("clid", ['<record id="value">', f'\t<integer id="Ttea" value="{row["Ttea"]}"/>', '</record>'],
                 "clid", row["Ttea"])
+        # after the club: a refused null leaves the row right but for a 0
+        for col, key in (("apps", "apps"), ("gols", "goals")):
+            if blank_unknown and row[key] == 255:
+                set_col(col, ['<null id="value"/>'], col, None)
 
 
     # list rows (relations, languages): add a blank row, then set each non-default column; every set

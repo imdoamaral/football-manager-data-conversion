@@ -33,6 +33,8 @@ from retro2003.attributes import ATTRIBUTES, FM13_BYTES, FM13_GK_BYTES, MULT
 HIGHER = {"PDac", "PDpc", "PDal", "PDsm", "PDst", "PDjm", "PDbl", "PDnf",
           "PDwr", "PDmv", "PDbr", "PDag", "PDde", "PDfl", "PDtm", "PDdr"}
 KEPT_ABOVE = {"PDac", "PDpc", "PDal", "PDsm", "PDde"}             # born up to 1983
+MAX_LOSS, MAX_LOSS_FROM = 3, 18                                   # an original of 18 or more in these loses 3 at most
+MAX_LOSS_OF = {"PDdr", "PDwr", "PDmv"}                            # dribbling, work rate, off the ball (user 2026-12-26)
 GAP = {14: 100, 15: 80, 16: 60, 17: 50, 18: 40, 19: 35, 20: 30, 21: 25}
 DRAW = {-10: (170, 200), -95: (160, 190), -9: (150, 180), -85: (140, 170), -8: (130, 160), -75: (120, 150),
         -7: (110, 140), -65: (100, 130), -6: (90, 120), -55: (80, 110), -5: (70, 100), -45: (60, 90), -4: (50, 80)}
@@ -40,6 +42,8 @@ DRAW = {-10: (170, 200), -95: (160, 190), -9: (150, 180), -85: (140, 170), -8: (
 RECOMMENDED_CA = {3100367: 162, 821112: 150, 814555: 178}
 # {file uid: (CA, PA, reason)} decided by the user for one player, outside the rules' ages
 DECIDED = {383181612376557411: (72, 172, "decided by the user: 13, turns 14 in September; PA = FM13's, CA = PA - 100")}  # Pato
+# {file uid: {attribute: value}} decided by the user for one player: they replace the rule of thirds
+DECIDED_ATTRIBUTES = {108625 * MULT: {"PDac": 12, "PDal": 11, "PDpc": 11}}     # John Terry: FM 2008's (2026-12-26)
 # file keys, aged 14-21, whose CA was already estimated when a 2007/08 retro XML (same values) stood between FM13 and FM 2008:
 # kept (user 2026-12-24)
 ESTIMATE_FROM_08 = {"2767818390795615914", "780805939428752531", "2147901043427152002", "956111862907960608", "4247331695461047910",
@@ -72,6 +76,8 @@ def thirds(prop, orig, ref, born, source):
         v += step
     if abs(ref - v) >= 4:
         v = ref - 3 * step
+    if prop in MAX_LOSS_OF and orig >= MAX_LOSS_FROM:
+        v = max(v, orig - MAX_LOSS)
     return v
 
 
@@ -190,6 +196,9 @@ def balance(country, out, stats, prop_id, from_template, addr_id):
             if x != (d.get(a) or 0):
                 new[u][a] = x
                 rows.append((u, name, born, a, d.get(a) or 0, ref, source, x))
+        for a, x in DECIDED_ATTRIBUTES.get(u, {}).items():
+            now[a] = new[u][a] = x
+            rows.append((u, name, born, a, d.get(a) or 0, "", "decided by the user", x))
         age, ca, pa = age_2003(d["Pdob"]), d["PCAB"], d.get("PPAB") or 0
         ca13, pa13 = able13.get(k, (0, 0))
         pos = {p: d.get(p) or 0 for p in A.POSITIONS}

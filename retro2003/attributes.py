@@ -100,6 +100,17 @@ def file_key(u):
     return str(u // MULT) if u % MULT == 0 else str(u)
 
 
+def drop_unreadable(out, stats, prop_id):
+    """The records without those whose attribute value is not a number (a typing error of the source: '08q', England,
+    2026-12-25): the editor cannot take it, and repair() then fills the attribute from the anchors."""
+    numeric = {prop_id(p) for p in (*ATTRIBUTES, *HIDDEN, *POSITIONS, "PCAB", "PPAB")}
+    bad = re.compile(r'<string id="new_value" value="(?!-?\d*")[^"]*"')
+    res = [r for r in out if not (bad.search(r) and (m := KEY.search(r[:400])) and m.group(2) in numeric)]
+    if len(res) != len(out):
+        stats["attribute values that are not numbers: dropped"] += len(out) - len(res)
+    return res
+
+
 def players(out, prop_id, addr_id):
     """({uid: {property: last value}} of the living players with a CA and a birth date, uids the file creates, a
     template record per property, {property id: property})."""
@@ -159,6 +170,7 @@ def write_csv(path, rows):
 
 def repair(country, out, stats, prop_id, from_template, addr_id):
     """The file's records with the repairs of the module docstring."""
+    out = drop_unreadable(out, stats, prop_id)
     if not all(os.path.exists(DB.src(f"{country}_{x}.json")) for x in ("fm13", "fm08")):
         print("  attribute repairs: skipped, run fm13_db_reader and fm08_db_reader first")
         return out

@@ -36,13 +36,17 @@ The national team's results after 2003 are read the same way, for every country 
    (players taken off the list: delete them from `<country>_fm13.json`, `_fm08.json` and `_fm24_relations.json` too, or they come back)
    Young players of later versions no retro database has: list them in `reference/2003/young_players/<country>.csv` (FM13 id, first club known from 2003 on,
    CA = PA - the age's gap) → `python -m retro2003.young_reader <country>`, then from step 1 again
+   Young players who were not yet professionals in 2003 and no retro database has (Smalling): born 1981-07-02 to 1989-12-31, PA 140+ in
+   FM13 only (user 2026-12-26: FM17 adds little), a negative PA counts as the middle of its draw; CA = PA - the age's gap; club of
+   2003/04 checked in public sources → `reference/2003/young_players/<country>.csv` → `python -m retro2003.young_reader <country>`.
 1. `python -m fmretro.split_fm_xml <country>` (again whenever the rosters json, the CM 03/04 or young players or the splitter's rules change)
 2. `python -m retro2003.fm19_match` (needs `fm19_save_persons.json`, written once by `retro2003.fm19_save_reader`)
 3. `python -m retro2003.fm19_lost_fields <country>` · `python -m retro2003.fm24_identity "<FM24 save>" <country>` ·
    `python -m retro2003.fm24_identity --fm23-names <country>` · `python -m retro2003.fm24_club_history <country>` ·
    `python -m retro2003.fm24_club_records <country>`, `python -m retro2003.fm24_club_relations "<FM24 save.fm>" <country>` (in this order)
 4. `python -m retro2003.fm23_save_reader <country>`
-5. `python -m retro2003.fm24_layer <country>` (first build: the readers below read it)
+5. A new country first needs `python -m retro2003.fm24_club_relations --fm13 <country>` (the build stops without its json).
+   `python -m retro2003.fm24_layer <country>` (first build: the readers below read it)
 6. `python -m retro2003.fm23_history "<FM23 save>" <country>` · `python -m retro2003.fm13_db_reader <country>`
 7. `python -m retro2003.fm24_save_relations "<FM24 save>" <country>`
    (both read the FM13 json)
@@ -63,6 +67,28 @@ The national team's results after 2003 are read the same way, for every country 
 
 The user's own files: Italy with `--no-manual-edits --balance-players`, Spain and Brazil with `--balance-players`.
 
+## Extra step, every country: captains
+
+The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
+Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
+`captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil (Spain 8 clubs, Brazil 2: the only ones with a source; lineups of finals also mark the captain).
+
+## Permanent rule: errors become tests (user, 2026-12-26)
+
+1. Every error found, by whom and in whatever way, becomes a check of `retro2003/silent_check.py` (or of the build, when the build
+   can correct it), and the check runs on EVERY country's file, not only on the one where the error was seen.
+2. No country is done before a save of the first day has been compared with the file:
+   `python -m retro2003.silent_check <country> <imported file> --save "<save>"` and `python -m retro2003.merged_check "<save>" <country>`.
+   A file without failed changes in the editor is not proof: the merge and the game change values without a message.
+3. The save must come from the file it is compared with: keep a copy of each file delivered for import.
+4. Step 10 of the build is not optional: a country without its `fm13_matches` file has players without FM13's data (England: 187).
+
+## Testing with the user
+
+An import takes minutes and a merge many more: finish every check that needs no game first and collect the country's work.
+Ask for all failed changes at once (Persons / Clubs list filtered by number of changes ≥ 1, then each one's Changes tab).
+
 ## Check before the import
 
 - PERSON CHECK (two lists) and CLUB CHECK: 0.
@@ -76,3 +102,6 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 3. Merge with the Empty Database, start a game, save it on day one and run
    `python -m retro2003.merged_check "<save>" <country>`.
 4. Work through [ingame_checklist.md](ingame_checklist.md).
+
+Before each delivery for import: `python -m retro2003.silent_check <country>` → `output/2003/fm24/<country>_silent_check.md`; after the
+first save, the same with `--save` (the permanent rule above).

@@ -112,7 +112,10 @@ def fm23_names(country):
             if m and int(m.group(1)) % MULT == 0}
     recs = {}
     for anchor in [u for u in sorted(base) if b.find(struct.pack("<Q", u)) >= 0][::max(1, len(base) // 6)][:6]:
-        w = R.walk_person_records(b, anchor)
+        try:
+            w = R.walk_person_records(b, anchor)
+        except SystemExit:                  # his id is in the save, his record is not (Italy, 2026-12-26)
+            continue
         if len(w) > len(recs):
             recs = w
     out = {}
@@ -170,7 +173,10 @@ def main():
     step = max(1, len(ordered) // 40)
     spread = [u for k in range(step) for u in ordered[k::step]]
     for anchor in itertools.islice((u for u in spread if b.find(struct.pack("<Q", u)) >= 0), 6):
-        w = R.walk_person_records(b, anchor)
+        try:
+            w = R.walk_person_records(b, anchor)
+        except SystemExit:                  # his id is in the save, his record is not (Italy, 2026-12-26)
+            continue
         if len(w) > len(recs):
             recs = w
     print(f"{country}: {len(base)} base persons in the file; FM24 save person records {len(recs):,}")

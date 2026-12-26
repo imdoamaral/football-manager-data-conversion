@@ -109,6 +109,11 @@ def name_entries(b):
     return out
 
 
+def odd(name):
+    """A name with characters no name of the tables has."""
+    return any(c > "\u024f" and not "\u1e00" <= c <= "\u1eff" and not "\u2010" <= c <= "\u201f" for c in name)
+
+
 def name_tables(b):
     """First names, surnames, common names {idx: name}: each table starts at an idx-0 entry followed by idx 1;
     the first-name table's (idx 1 'Lars Erik') and the next two, in file order."""
@@ -123,8 +128,10 @@ def name_tables(b):
     for lo, hi in zip(bounds, bounds[1:]):
         d = {}
         for pos, idx, s in ents:
-            if lo <= pos < hi:
-                d.setdefault(idx, s)
+            # a look-alike right before a name takes that name's index: one with characters of no European name
+            # ('Ⰰſ숀丁' for Dean; Vietnamese letters are names) gives way to it
+            if lo <= pos < hi and (idx not in d or odd(d[idx]) and not odd(s)):
+                d[idx] = s
         tables.append(d)
     return tables
 

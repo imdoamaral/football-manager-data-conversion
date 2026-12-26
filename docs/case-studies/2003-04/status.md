@@ -3,15 +3,30 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil. `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England. `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
-**Current files of the three countries (2026-12-25, last build, not imported yet; the build before it was imported in all three with only known failures, not merged):** Spain 377,639, Italy 436,913, Brazil 213,796 records, checks 0. Retired numbers not valid in 2003/04 deleted (68). Young players of FM13: Brazil 85, Spain 36, Italy 12 (`reference/2003/young_players/`); the clubs' legends, favourites and disliked persons never name them. Brazil: 6 duplicates merged, competition history without future seasons (log, end). New in all three: careers of CM 03/04, favourite clubs
-and birth dates of FM 2008, late legends deleted, alternative stadiums cleared; club lists of persons written anew; low reputations left out (log, end).
-Players from CM 03/04 need 20 or more attributes and keep its CA and PA: Italy 72, Spain 67. Brazil has the CM 03/04 step: 92 players (20 or more attributes, CM 03/04's CA and PA; 634 before the user's review) and the clubs' data, 13 stadiums among them (`reference/2003/clubs/brazil.json`); its file before is
-`brazil_fm24_final_before_cm0304_2026-12-24.xml`. The changes the editor refused in Spain are no longer written (`refused_records`). FM 2008's own
-database is the third source of attributes; fields the merge loses are written for base persons (`fill_lost_fields`); 2003 positions kept for the
-189 players whose main one FM 2008 changes. Vashchuk, David Castedo, Mohamed Sarr and Possato, each twice in the retro database, merged (log, end).
+**Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
+`output/2003/fm24/italy_fm24_imported_2026-12-26.xml`. Corrected after it, for a next import (`italy_fm24_next_import_2026-12-26.xml`, 438,258
+records; when: the user's choice): three players who are not in the game (no birth date), 97 career rows without a club, Gaetano Calvaresi's
+career and contracts. Not seen yet: a print of the Persons tab.
+
+**Spain, Brazil: ready, not imported yet** (`<country>_fm24_delivered_2026-12-26.xml`; 379,912 and 221,479 records); person and club checks 0, no list
+row lost, no position the editor would change, no person in two files. Italy is built with `--no-manual-edits --balance-players`, the others with
+`--balance-players`. Known leftovers: clubs without a goalkeeper (Italy 22, Spain 14, Brazil 5; the larger squads: Paternò, Ituano, Santo André,
+Granada), high PA with few attributes (Italy 7, Spain 18, Brazil 63), Álex Monserrat at two clubs (Calahorra, Villajoyosa; no source for the
+right one), a favourite person of Elpys José Espinal (Italy) whom the file deletes. Diego / Diogo Barcelos and the Flaño brothers are two persons each.
+
+**England: confirmed in the game (user, 2026-12-26).** Imported file: 638,331 records, no failed change in the editor, merged, day-one save
+compared with the file (log, end). Kept as `output/2003/fm24/england_fm24_imported_2026-12-26.xml`. Corrected after it, for a next import
+only (`england_fm24_next_import_2026-12-26.xml`, 647,204 records; when: the user's choice): Mário Jardel, twice at Bolton; the positions of 194
+players and Robert Pirès; the empty careers of 354 players. Known leftovers: Doung Thach (PA 140, 3 attributes), Hereford (82070144) with 17 players,
+Worthing without a goalkeeper, one favourite person who may be blank, Tom Williamson's PA (61 in the file, 129 in the game,
+cause not found), Benoît Cheyrou (no club; to be settled with France). Not checked: the null and void 2020/21 seasons (cnod).
+
+**Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
+Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the
+others go to "rest of the world" (user, 2026-12-25).
 
 **Rules in force**
 - Persons at a club the FM24 database lacks become free agents (`free_absent_club_persons`); CLUB CHECK must be 0
@@ -20,11 +35,8 @@ database is the third source of attributes; fields the merge loses are written f
   `reference/2003/manual_edits/<country>.csv` and applied last; `--no-manual-edits` leaves them out.
 
 **Waiting for the user**
-- Spain: import the last build, merge it with the Empty Database and start a new game.
-- Italy: import the last build, merge it with the Empty Database and start a new game. The game under way is from an older file (2026-12-24):
-  [in-game checklist](ingame_checklist.md) and a day-one save.
-- Brazil: import the last build, merge with the Empty Database and start a new game (postponed by the user). To see there: the Serie D (73 clubs
-  in the file, 64 in FM24), clubs with a new stadium, legends / icons / favourites of Atletico Mineiro.
+- Spain and Brazil: import, prints of any failed change (Persons, Clubs), merge, new game with the country's
+  leagues, save on the first day. In Brazil also: the Serie D (73 clubs in the file, 64 in FM24) and clubs with a new stadium.
 - All three: the national team's history (nothing after 2003;
   least certain: Spain's World Cup of 2022).
 

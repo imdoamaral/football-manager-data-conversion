@@ -39,6 +39,7 @@ except ImportError:
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NONE32 = 0xFFFFFFFF
+MAX_ID = 2_100_000_000                                 # created entities: 2,000,000,000 and up; the look-alikes are far above
 
 # ── Player record (type 2), offsets from the record start ─────────
 POSITIONS = {  # 1-20
@@ -374,20 +375,39 @@ def uid_shape(lo, hi):
 
 
 def walk_person_records(b, anchor_uid):
-    """Return {uid: (start, end)} for every person record, walking the trailers."""
-    def step(idx, pos, fwd):
+    """Return {uid: (start, end)} for every person record, walking the trailers. The entity ids rise with the index, so a
+    look-alike is passed over when its id is not on the right side of the last one or no later trailer goes on from it
+    (merged Italy save: 7 false trailers at the start hid Maldini and Davids). Without such a trailer in reach, the
+    nearest one of the right shape is taken and the id before it stays the one to compare with."""
+    def candidates(idx, pos, fwd):
         pat, k = struct.pack("<I", idx), pos
         while True:
             k = b.find(pat, k + 1, pos + 30000) if fwd else b.rfind(pat, max(0, pos - 30000), k)
             if k < 0:
-                return None
-            if uid_shape(*struct.unpack_from("<II", b, k + 4)):
-                return k
+                return
+            low, high = struct.unpack_from("<II", b, k + 4)
+            if uid_shape(low, high):
+                yield k, low
+
+    def rises(low, last, fwd):
+        return last < low < MAX_ID if fwd else 0 < low < last
+
+    def step(idx, pos, fwd, last):
+        """(position, id to compare the next one with) or None."""
+        nearest, unconfirmed, after = None, None, idx + (1 if fwd else -1)
+        for k, low in candidates(idx, pos, fwd):
+            if rises(low, last, fwd):
+                if after < 0 or any(rises(x, low, fwd) for _, x in candidates(after, k, fwd)):
+                    return k, low
+                unconfirmed = unconfirmed or (k, last)
+            nearest = nearest or (k, last)
+        return unconfirmed or nearest
 
     p = b.find(struct.pack("<Q", anchor_uid))
+    anchor = anchor_uid & NONE32
     while p >= 0:  # the anchor must be a trailer: the next index follows within one record
         idx = struct.unpack_from("<I", b, p - 4)[0]
-        if step(idx + 1, p - 4, True) is not None and step(idx - 1, p - 4, False) is not None:
+        if 0 < idx < NONE32 and all(step(idx + d, p - 4, d > 0, anchor) for d in (1, -1)):
             break
         p = b.find(struct.pack("<Q", anchor_uid), p + 1)
     if p < 0:
@@ -395,13 +415,14 @@ def walk_person_records(b, anchor_uid):
     trailers = {idx: p - 4}
 
     for fwd in (False, True):
-        i, pos = idx, p - 4
+        i, pos, last = idx, p - 4, anchor
         while fwd or i > 0:
-            k = step(i + (1 if fwd else -1), pos, fwd)
-            if k is None:
+            found = step(i + (1 if fwd else -1), pos, fwd, last)
+            if found is None:
                 break
             i += 1 if fwd else -1
-            trailers[i] = pos = k
+            pos, last = found
+            trailers[i] = pos
     out = {}
     for i in sorted(trailers):
         if i - 1 in trailers:

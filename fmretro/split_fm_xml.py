@@ -123,6 +123,8 @@ COMP_NATION = {
     14: "england",        # Sky Bet League Two
     109201: "england",    # Vanarama National League
     109202: "england",    # FA Trophy
+    5123054: "england",   # National League North (editor, user 2026-12-25)
+    5123055: "england",   # National League South (editor, user 2026-12-25)
     1301426: "england",   # FA Cup
     1301427: "england",   # Carabao Cup
     1301428: "england",   # FA Community Shield
