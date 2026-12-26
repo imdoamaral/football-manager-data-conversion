@@ -1,0 +1,225 @@
+"""
+duplicates.py
+The same person twice in the file: the records move to the one that stays.
+"""
+import collections
+import json
+import re
+
+from fmretro import db_profile as DB
+from retro2003.layer.persons import ORPHAN_ABSENT, added_players, norm
+from retro2003.layer.records import ADDR_ID, DELE_ID, MULT, UID_RE
+
+
+def merge_orphan_duplicates(country, out, stats):
+    """Base persons absent from FM23 / FM24 (ORPHAN_ABSENT: FM19-era ids, no FM19 save name - Aldair
+    2000066648, Cafu 2000066637) whose port re-creation (FM22 layer) has the same name and birth date: the
+    base records apply to nobody in game, the re-creation is the player (editor: Aldair 2002043867, no history,
+    no weight - user 2026-12-12). The base person's records of every property the re-creation lacks move to
+    the re-creation (uid rewritten; row deletes dropped - they named FM19 rows); the rest is dropped."""
+    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
+                     r'<unsigned id="property" value="(\d+)"')
+    info, props, dele = collections.defaultdict(dict), collections.defaultdict(set), set()
+    for r in out:
+        m = key.search(r[:400])
+        if not m:
+            continue
+        u, prop = int(m.group(1)), m.group(2)
+        props[u].add(prop)
+        if prop == "1145392197":
+            dele.add(u)
+        elif prop in ("1348890209", "1349742177", "1348693601"):
+            v = re.search(r'<string id="new_value" value="([^"]*)"', r)
+            if v:
+                info[u][prop] = norm(v.group(1))
+        elif prop == str(int.from_bytes(b"Pdob", "big")):
+            v = re.search(r'<date id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', r)
+            if v:
+                info[u]["dob"] = v.groups()
+    # absent orphans get their FM19-save names only later (absent_person_fill): read them here, or they never
+    # match (Fernando Couto 1108 created next to the port's re-creation - user's game 2026-12-14)
+    f19 = json.load(open(DB.src("fm19_save_persons.json"), encoding="utf-8"))
+    for u in info:
+        sp = f19.get(str(u // MULT)) if u % MULT == 0 and u // MULT in ORPHAN_ABSENT else None
+        if sp and not str(sp.get("Pdob") or "1900").startswith("1900"):
+            for prop, k in (("1348890209", "Pfna"), ("1349742177", "Psna"), ("1348693601", "Pcna")):
+                if sp.get(k) and prop not in info[u]:
+                    info[u][prop] = norm(sp[k])
+    # 1st: first name, surname, birth date; 2nd: first name, common name, birth year (Cafu: base "Moraes"
+    # 19/6, re-creation "Morais" 7/6)
+    sigs = (lambda u: (info[u].get("1348890209"), info[u].get("1349742177"), info[u].get("dob")),
+            lambda u: (info[u].get("1348890209"), info[u].get("1348693601"), info[u]["dob"][2])
+            if info[u].get("1348693601") else None,
+            # 3rd (user's list 2026-12-12): surname + birth year, one candidate only (Thuram 2000066836
+            # "Lilian" / port's "Lillian"; Redondo 2000066583 6/7 / port's 6/6)
+            lambda u: (norm(info[u]["1349742177"]), info[u]["dob"][2]) if info[u].get("1349742177") else None,
+            # 4th: shown name (common name, else first + surname) + birth date (Fernando Couto: FM19 "Fernando"
+            # "Couto" / port "Fernando Manuel" "Silva Couto", common name "Fernando Couto")
+            lambda u: (info[u].get("1348693601") or f'{info[u].get("1348890209", "")} {info[u].get("1349742177", "")}'.strip(),
+                       info[u]["dob"]) if (info[u].get("1348693601") or info[u].get("1349742177")) else None)
+    # players added from CM 03/04 or FM13: already checked one by one (Andrea Natali is not Cesare Natali)
+    cm_players = added_players(country)
+    move = {}
+    for sig in sigs:
+        created = collections.defaultdict(list)
+        for u in info:          # targets: port creations, or base persons present in FM24 (Pirlo 703963 for
+            # the absent 1915386318 - the editor CREATES a person whose id it lacks: Buffon 11133, user 2026-12-12)
+            if (u % MULT or u // MULT not in ORPHAN_ABSENT) and u not in dele and info[u].get("dob") and sig(u):
+                created[sig(u)].append(u)
+        for u in info:
+            if (u % MULT == 0 and u // MULT in ORPHAN_ABSENT and info[u].get("dob") and u not in dele
+                    and u not in move and u // MULT not in cm_players and sig(u)):
+                c = [x for x in created.get(sig(u), []) if x != u]
+                if len(c) == 1 and c[0] not in move.values():
+                    move[u] = c[0]
+    out = move_records(out, move, props, stats, "orphan duplicates")
+    stats["orphan duplicates: persons merged into the re-creation"] = len(move)
+    return out
+
+
+# dropped copies whose personality is all 0: not moved to the kept person (Pere Marti, user 2026-12-23)
+EMPTY_PERSONALITY = {912091656549211339}
+PERSONALITY_IDS = {str(int.from_bytes(p, "big"))
+                   for p in (b"Pada", b"Pamb", b"Pcvy", b"Ploy", b"Ppre", b"Ppro", b"Pspo", b"Ptem")}
+
+
+def move_records(out, move, props, stats, label):
+    """Records of each person u of move go to move[u]: properties the target lacks are moved (uid rewritten;
+    row deletes and the creation record dropped), the rest dropped.
+    Moved records go after the target's last record (its ADDR comes late in the file: records before it
+    name a person that does not exist yet and FM24 skips them silently - user 2026-12-12, Aldair / Cafu)."""
+    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
+                     r'<unsigned id="property" value="(\d+)"')
+    kept, moved = [], collections.defaultdict(list)
+    for r in out:
+        m = key.search(r[:400])
+        if not m or int(m.group(1)) not in move:
+            kept.append(r)
+            continue
+        u, prop = int(m.group(1)), m.group(2)
+        if (prop in props[move[u]] or 'lsop" value="2"' in r or prop == "1094992978"
+                or u in EMPTY_PERSONALITY and prop in PERSONALITY_IDS):
+            stats[f"{label}: record dropped (the kept person has it)"] += 1
+            continue
+        moved[move[u]].append(r.replace(f'<large id="db_unique_id" value="{u}"/>',
+                                        f'<large id="db_unique_id" value="{move[u]}"/>', 1))
+        stats[f"{label}: record moved to the kept person"] += 1
+    last = {}
+    for i, r in enumerate(kept):
+        for t in re.findall(r'<large id="db_unique_id" value="(\d+)"', r):
+            if int(t) in moved:
+                last[int(t)] = i
+    new = []
+    for i, r in enumerate(kept):
+        new.append(r)
+        for t in [t for t, j in last.items() if j == i]:
+            new.extend(moved[t])
+    return new
+
+
+# the same person twice at the same club, same birth date, that the name rules of merge_orphan_duplicates /
+# merge_port_duplicates miss (Spain 2026-12-22): file key dropped → file key kept
+SAME_PERSON = {
+    2000066997: 3791969521755275232,      # Figo: absent orphan "Madeira Caeiro Figo", no name in the FM19 save
+    1915386507: 11958,                    # Canizares: absent orphan, no name in the FM19 save
+    1121: 3446904045239057814,            # Angel Cuellar: absent orphan "Cuellar" / re-creation "Cuellar Llanos"
+    11993: 88559251146570895,             # Alberto Lopez: "Lopez" / "Lopez Fernandez", same CA / PA
+    2110168175268503564: 3390287558707944648,   # Miguel de las Cuevas, created twice by the port (user 2026-12-22)
+    3377796011315068225: 1423738882665121517,   # Jonatas Domingo(s), Flamengo: kept = the FM19 original (user 2026-12-23)
+    912091656549211339: 7453257,          # Pere Marti Castello, Villarreal: kept = the one with a career history (user 2026-12-23)
+    4238740390689799963: 1564610717597466168,   # Danilo Laranjeira / Larangeira, Paulista: one id in FM13 (these six: user 2026-12-24)
+    2656817873018324810: 1029859311828500001,   # Lopes, Palmeiras copy → the Fluminense one (29 games there in 2003); one id in FM13
+    4291441477657722578: 1608809577500540099,   # Flavio Kretzer, Sao Paulo copy → the Avai one (Sao Paulo from 2004); one id in FM13
+    1724668656859004325: 3921061820381167220,   # Gabriel Limeira, Santo Andre copy → the Sao Caetano one (Santo Andre from 2004)
+    1246697878384328076: 3936377446212091673,   # Antonio Barbosa → Antonio Barbosa Lima 'Juninho', Orizaba
+    3590020846605467047: 3389299887943875727,   # Geraldo, Joinville copy → the America (RN) one; same birth date, CA and PA
+    7985169: 3271151483813797090,         # Alessandro Servi: Perugia copy → the Pizzighettone one (2003/04 club; user 2026-12-23)
+    1915386557: 106993,                   # Vladyslav Vashchuk "Vaschuk", Spartak Moscow (these four: one person each in FM13,
+    1490530224112573532: 9350,            # FM 2008, CM 03/04 and on the web; user 2026-12-25). David Castedo "Castedo Escudero"
+    3509308296552300171: 837276,          # Mohamed Sarr, Milan
+    2178743169219984711: 1133734006501981550,   # Alan Possado, Caxias copy → Possato, Bahia
+    # one person at one club with two birth years, found by silent_check (2026-12-26); kept = the year nearer to the real one,
+    # which is also FM13's
+    1915386395: 43947760935148658,        # David O'Leary, Aston Villa / Leeds
+    1915386201: 2458294958444420474,      # Graeme Souness, Blackburn
+    2020364: 1221647455773949380,         # Harry Redknapp, Portsmouth
+    2020144: 36674938195984375,           # Joe Royle, Ipswich
+    107966: 4222219373870628260,          # Marijo Osibov
+    2005739: 1197632678798990637,         # Neil Tolson: the FM24 id has no name; same birth date
+    950834: 2446893233319755853,          # Jose Pekerman, Leganes
+    705176: 2753661804925844969,          # Aldo Spinelli, Livorno (birth date below)
+    1232563810941435147: 146693025152016398,   # Bruno Saitor → Saltor, Espanyol; one id in FM13
+    2806098206028897498: 486046,          # Dmitry Torbinsky → Torbinskiy, Spartak Moscow: the id of three later versions
+    3289447181208304914: 1737415767606215680,  # Manuel Carou → Añon Carou: the one with a career; one person in CM 03/04
+    2064844497705663606: 203066072850136215,   # Arnau Riera: Barcelona copy → Barcelona B, where FM13's career has him in 2003
+    450315885489733564: 2000066672,       # Mario Jardel, Bolton: his names split in another way; kept = the one with a career
+}
+
+
+def merge_port_duplicates(out, stats):
+    """Persons the port itself has twice (both alive in the port's FM23 game - merged Italy save 2026-12-15:
+    Baiocco 705928 + 2946580882479807739, Masiello, Iori... 9 pairs): same first name, surname and birth date,
+    neither deleted. User 2026-12-15: MERGE - the person with more records is kept, the other's records of
+    properties the kept one lacks move to it, the rest is dropped (a created copy is then never created; a base
+    copy is the Empty Database's delete, or FM24's own person when absent from that list - reported)."""
+    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
+                     r'<unsigned id="property" value="(\d+)"')
+    info, props, dele, count = collections.defaultdict(dict), collections.defaultdict(set), set(), collections.Counter()
+    for r in out:
+        m = key.search(r[:400])
+        if not m:
+            continue
+        u, prop = int(m.group(1)), m.group(2)
+        props[u].add(prop)
+        count[u] += 1
+        if prop == DELE_ID:
+            dele.add(u)
+        elif prop in ("1348890209", "1349742177"):
+            v = re.search(r'<string id="new_value" value="([^"]*)"', r)
+            if v and v.group(1):
+                info[u][prop] = norm(v.group(1))
+        elif prop == "1348759394":
+            v = re.search(r'<date id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', r)
+            if v:
+                info[u]["dob"] = v.groups()
+    groups = collections.defaultdict(list)
+    for u, d in info.items():
+        if u not in dele and d.get("1349742177") and d.get("dob"):
+            groups[(d.get("1348890209"), d["1349742177"], d["dob"])].append(u)
+    gone = {int(x) for x in json.load(open(DB.src("empty_db_deleted.json")))}
+    move = {}
+    for g in groups.values():
+        if len(g) < 2:
+            continue
+        keep = max(g, key=lambda u: count[u])
+        for u in g:
+            if u != keep:
+                move[u] = keep
+                print(f"  port duplicate: {u // MULT if u % MULT == 0 else u} → {keep // MULT if keep % MULT == 0 else keep}"
+                      f" ({info[u].get('1348890209')} {info[u]['1349742177']} {'-'.join(info[u]['dob'][::-1])})")
+                if u % MULT == 0 and u // MULT not in gone:
+                    print(f"  port duplicate: base person {u // MULT} dropped but not deleted by the Empty Database")
+    for d, k in SAME_PERSON.items():
+        d, k = (x * MULT if x < 2 ** 32 else x for x in (d, k))
+        if d in props and k in props and d not in dele and k not in dele and d not in move:
+            move[d] = k
+            print(f"  port duplicate (SAME_PERSON): {d // MULT} → {k // MULT if k % MULT == 0 else k}")
+    out = move_records(out, move, props, stats, "port duplicates")
+    # the dropped copy's creation record goes; every other record naming it (history, club lists...) names
+    # the kept person
+    res = []
+    for r in out:
+        if f'value="{ADDR_ID}"' in r[:400] and int(UID_RE.findall(r)[-1]) in move:
+            stats["port duplicates: creation record dropped"] += 1
+            continue
+        if any(f'value="{u}"' in r for u in move):
+            for u, k in move.items():
+                if f'value="{u}"' in r:
+                    r = r.replace(f'value="{u}"', f'value="{k}"')
+                    if u % MULT == 0:
+                        r = re.sub(rf'(<integer id="DBID" value="){u // MULT}"', rf'\g<1>{k & 0xFFFFFFFF}"', r)
+            stats["port duplicates: references to the dropped copy → kept person"] += 1
+        res.append(r)
+    out = res
+    stats["port duplicates: persons merged"] = len(move)
+    return out
