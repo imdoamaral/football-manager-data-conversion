@@ -1,7 +1,7 @@
 """
 fm24_national_history.py
 Results of the national team (Tchl) of FM24's own database, as installed: the tournaments the game has not played yet, which
-fm24_layer.national_history_deletes deletes. It needs neither a save nor an editor export.
+layer.references.national_history_deletes deletes. It needs neither a save nor an editor export.
 
 The FM19 original deletes FM19's rows (2004-2018). One of them is not FM24's (Brazil, Copa America 2016: failed in the editor,
 user 2026-12-25) and the later tournaments are missing, so the rows are read where they have to match.
