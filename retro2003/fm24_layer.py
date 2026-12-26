@@ -61,152 +61,19 @@ from fmretro.person_builder import Builder
 from fmretro.record_ids import new_record_id
 from retro2003 import attributes
 from retro2003 import cm0304_clubs
+from retro2003.layer.records import (ADDR_ID, CLHS_ID, COPY_ID, DELE_ID, FM24_VERSION, FOOTER, HEADER, MULT, NATI_COL, NTIN_COL, PACL_ID,
+                                     PBNL_ID, PCTI_ID, PLHS_ID, PNRS_ID, PROP_RE, PTYP_ID, PWES_ID, RID_RE, UID_RE, clear_record,
+                                     dele_record, deleted_persons, fourcc, from_template, new_random, null_record, olvl_block,
+                                     port_history_to_fm24, port_pnrs_to_fm24, prop_id, set_uid, shift_new_value_date, to_fm24)
+from retro2003.layer.lists import _list_effect, persons_last, replay_history
+from retro2003.layer.positions import POSITIONS, main_positions, natural_position_first, positions_of_2003
+from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late, history_rows
 
-MULT = 2 ** 32 + 1
-FM24_VERSION = "3569"
 RECOVER = {"Pwes", "Pcex", "Psnu", "Ppsq", "Piap", "Pigl", "Puia", "Puig",
            "PDcy", "PDdt", "PDim", "PDij", "PDvt", "Pcwg"}
 PERSONALITY = {"Pada", "Pamb", "Ploy", "Ppre", "Ppro", "Pspo", "Ptem", "Pcvy"}
 FM19_TO_FM24_YEARS = 5
 FM23_TO_FM24_YEARS = DB.DATE_SHIFT_YEARS
-REF_FIELDS = ("Ttea", "Nnat", "competition", "city", "Cclu", "Pers")
-
-# header / footer of files saved by the user's FM24 editor (as the 2001/02 converter)
-HEADER = "<record>\n\t<list id=\"verf\"/>\n\t<list id=\"db_changes\">\n"
-FOOTER = ("\t</list>\n\t<integer id=\"EDvb\" value=\"1\"/>\n\t<string id=\"EDfb\" value=\"\"/>\n"
-          f"\t<integer id=\"version\" value=\"{FM24_VERSION}\"/>\n\t<integer id=\"rule_group_version\" value=\"1536\"/>\n"
-          "\t<boolean id=\"beta\" value=\"false\"/>\n\t<string id=\"orvs\" value=\"2430\"/>\n"
-          "\t<string id=\"svvs\" value=\"2430\"/>\n\t<list id=\"files\"/>\n\t<string id=\"description\" value=\"\"/>\n"
-          "\t<string id=\"author\" value=\"\"/>\n</record>\n")
-
-
-def fourcc(n):
-    return int(n).to_bytes(4, "big").decode("latin1")
-
-
-def prop_id(name):
-    return str(int.from_bytes(name.encode("latin1"), "big"))
-
-
-def new_random(rec):
-    return re.sub(r'(db_random_id" value=")\d+', lambda m: m.group(1) + str(new_record_id()), rec)
-
-
-def set_uid(rec, uid):
-    return re.sub(r'(\t\t\t<large id="db_unique_id" value=")\d+', lambda m: m.group(1) + str(uid), rec, count=1)
-
-
-def shift_new_value_date(rec, years):
-    """+years on the new value's date (top-level <date id="new_value">); odvl and 1900 untouched."""
-    def f(m):
-        y = int(m.group(2))
-        return m.group(0) if y == 1900 else f"{m.group(1)}{y + years}{m.group(3)}"
-    return re.sub(r'(<date id="new_value" day="\d+" month="\d+" year=")(\d+)(")', f, rec)
-
-
-def from_template(tpl, uid, value):
-    """A record of the same property (FM23 file) with another person's uid and value; odvl neutralised."""
-    rec = set_uid(new_random(tpl), uid)
-    if isinstance(value, list):                                   # date ["date", y, m, d]
-        _, y, mo, d = value
-        rec = re.sub(r'<date id="new_value"[^>]*/>', f'<date id="new_value" day="{d}" month="{mo}" year="{y}" time="0"/>', rec)
-    else:
-        rec = re.sub(r'(<(?:integer|string|unsigned) id="new_value" value=")[^"]*', lambda m: m.group(1) + str(value), rec)
-    rec = re.sub(r'(<(?:integer|unsigned) id="odvl" value=")[^"]*', r"\g<1>0", rec)
-    rec = re.sub(r'<date id="odvl"[^>]*/>', '<date id="odvl" day="1" month="1" year="1900" time="0"/>', rec)
-    return rec
-
-
-def to_fm24(rec):
-    """Person record (person_builder output, or a port layer's record) → FM24 form: version, entity refs
-    (<large> + DBID in the new value, <large> alone inside olvl / odvl), history olvl in the FM24 row form."""
-    out, inside_old = [], 0
-    hist = 'id="onln"' in rec
-    for line in rec.split("\n"):
-        s = line.strip()
-        if s in ('<record id="olvl">', '<record id="odvl">'):
-            inside_old = 1
-        elif inside_old and s.startswith("<record"):
-            inside_old += 1
-        elif inside_old and s == "</record>":
-            inside_old -= 1
-            if inside_old == 0 and hist and not any('id="join"' in x for x in out[-16:]):
-                ind = re.match(r"(\t*)", line).group(1) + "\t"
-                out.append(f'{ind}<date id="join" day="1" month="1" year="1900" time="0"/>')
-                out.append(f'{ind}<date id="leaving" day="1" month="1" year="1900" time="0"/>')
-        if inside_old and s.startswith('<unsigned id="id"'):
-            continue                     # FM23-editor column ids inside the old value: not in the FM24 form
-        if inside_old and s.startswith('<string id="hsfl"'):
-            line = re.match(r"(\t*)", line).group(1) + '<integer id="hsfl" value="0"/>'
-        m = re.match(r'(\t*)<integer id="(' + "|".join(REF_FIELDS) + r')" value="(\d+)"/>$', line)
-        if m:
-            ind, field, v = m.group(1), m.group(2), int(m.group(3))
-            out.append(f'{ind}<large id="{field}" value="{v * MULT}"/>')
-            if not inside_old:
-                out.append(f'{ind}<integer id="DBID" value="{v}"/>')
-            continue
-        out.append(line)
-        if inside_old and s.startswith('<boolean id="onln"') and 'id="trib"' not in rec:
-            out.append(re.match(r"(\t*)", line).group(1) + '<boolean id="trib" value="false"/>')
-    return re.sub(r'(<integer id="version" value=")\d+', r"\g<1>" + FM24_VERSION, "\n".join(out))
-
-
-PLHS_ID, CLHS_ID, PACL_ID = "1349281907", "1131178099", "1348559724"
-
-
-def port_history_to_fm24(rec):
-    """A port history record (Plhs, FM19-FM23 layers) → the FM24 row form. The FM24 row has columns the old
-    layers lack (FM19: no trib / join / leaving; FM20-FM23: no trib, hsfl a string), so an old olvl names no
-    row and the set fails (Emerson 2002042204, Roma test 2026-12-06: every "Entrada editada" Não, rows left at
-    1900). Rebuilt in the form verified in the 2001/02 imports (to_fm24)."""
-    m = re.search(r'<unsigned id="property" value="(\d+)"/>', rec)
-    if not m or m.group(1) not in (PLHS_ID, CLHS_ID, PACL_ID):
-        return rec
-    if m.group(1) != PLHS_ID:
-        # FM24 club league history / achievements: year <integer> (FM19-FM23 <unsigned>, rule of the
-        # 2001/02 imports); achievement place <integer> (FM24 editor samples; FM19 wrote a string)
-        rec = re.sub(r'<unsigned id="year" value="', '<integer id="year" value="', rec)
-        rec = re.sub(r'<string id="plac" value="(\d+)"/>', r'<integer id="plac" value="\1"/>', rec)
-    return to_fm24(rec)
-
-
-PNRS_ID, NATI_COL, NTIN_COL = "1347310195", "1851880553", "1853122926"
-PNRS_BLANK_RE = re.compile(r'<integer id="info" value="0"/>(\s*)<null id="nation"/>')
-
-
-def port_pnrs_to_fm24(rec, stats):
-    """Second nations (PNRs) of the FM21 / FM22 port layers → FM24 (rule of the 2001/02 converter,
-    the 2001/02 converter): the column "info" is "ntin" in FM24 and a blank FM24 row starts at ntin 80 ("Elegível
-    para país"; FM21 blank = 0). A set on a blank row is preceded by a set ntin 80 → 0, so the port's set then
-    names the row. Without it the add worked and the set failed: Lassissi (3776994877757627585, FM21 port)
-    kept an empty second-nation row instead of France - no EU passport (Roma test 2026-12-07)."""
-    if 'id="info"' not in rec:
-        return rec
-    extra = ""
-    if 'lsop" value="1"' in rec and PNRS_BLANK_RE.search(rec):
-        head, tail = rec.split('\t\t\t\t<integer id="lsop"', 1)
-        head = head[:head.index('<record id="new_value">') + len('<record id="new_value">')]
-        ntin = (head + f'\n\t\t\t\t<unsigned id="id" value="{NTIN_COL}"/>\n\t\t\t\t<integer id="value" value="0"/>\n'
-                '\t\t\t\t<integer id="lsop"' + tail)
-        ntin = PNRS_BLANK_RE.sub(r'<integer id="ntin" value="80"/>\1<null id="nation"/>', ntin, count=1)
-        extra = new_random(ntin) + '\n'
-        stats["port second nations: ntin 80 → 0 set added"] += 1
-    stats["port second nations: info → ntin"] += 1
-    return extra + rec.replace('<integer id="info"', '<integer id="ntin"')
-
-
-RID_RE = re.compile(r'db_random_id" value="(\d+)"')
-UID_RE = re.compile(r'<large id="db_unique_id" value="(\d+)"')
-PROP_RE = re.compile(r'<unsigned id="property" value="(\d+)"')
-OLVL_END = "\n\t\t\t\t</record>"
-
-
-def olvl_block(rec):
-    i = rec.index('<record id="olvl">')
-    return rec[i:rec.index(OLVL_END, i) + len(OLVL_END)]
-
-
-DELE_ID, ADDR_ID, PBNL_ID, COPY_ID = "1145392197", "1094992978", "1348628076", "1129271385"
 
 
 # base persons the port deletes after duplicating them (property 'COPY' → a created uid): the copy is the player in the
@@ -291,16 +158,6 @@ def port_record(rec, olvl19, layer_cleared, stats, ach_cleared=frozenset(), dele
     return port_history_to_fm24(rec)
 
 
-def dele_record(uid):
-    """Person delete in the FM24 editor's form (anexos-claude/fm24_apagar_pessoa.xml)."""
-    return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>',
-                      f'\t\t\t<large id="db_unique_id" value="{uid}"/>', f'\t\t\t<unsigned id="property" value="{DELE_ID}"/>',
-                      '\t\t\t<boolean id="new_value" value="true"/>', f'\t\t\t<integer id="version" value="{FM24_VERSION}"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
-                      '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"])
-
-
-PTYP_ID = "1349810544"
 PLAYER_PROPS = {"PCAB", "PPAB"}       # + every PD* attribute
 
 
@@ -310,77 +167,8 @@ NONPLAYER_REFUSED = {"PCAB", "PPAB", "PCRP", "PHRP", "PWRP", "Pamr", "Pmrs", "Pa
                      "Pdfn", "Pwbr"}  # Pwbr: Lennie Lawrence (England 2026-12-26)
 # Pdfn "Criado": Nao on non-players Comotto (2026-12-07), Costanzi 703901 (12-08)
 PNPH_ID = "1349415016"
-PWES_ID = str(int.from_bytes(b"Pwes", "big"))   # weight
-PCTI_ID = "1348695145"
 PTAJ_ID = prop_id("Ptaj")
 CLEAR_INSTEAD = {PNPH_ID, prop_id("Phgc"), prop_id("Phgn")}
-HIST_COLS = {"year": "year", "yror": "yror", "column_id": "clid", "onln": "onln", "trib": "trib", "ytht": "ytht",
-             "apps": "apps", "gols": "gols", "cash": "cash", "divi": "divi", "hsfl": "hsfl", "join": "join",
-             "leaving": "leav"}
-VALUE_RE = re.compile(r'<(integer|unsigned|boolean) id="value" value="([^"]+)"/>|<date id="value" day="(\d+)" '
-                      r'month="(\d+)" year="(\d+)"|<large id="(?:Ttea|competition)" value="(\d+)"')
-
-
-def history_state(olvl):
-    """A Plhs olvl (FM24 form) → {column: value}."""
-    row = {}
-    for name, key in HIST_COLS.items():
-        m = re.search(r'<(integer|unsigned|boolean) id="' + name + r'" value="([^"]+)"/>', olvl)
-        if m:
-            row[key] = m.group(2)
-            continue
-        m = re.search(r'<date id="' + name + r'" day="(\d+)" month="(\d+)" year="(\d+)"', olvl)
-        if m:
-            row[key] = (int(m.group(3)), int(m.group(2)), int(m.group(1)))
-            continue
-        m = re.search(r'<record id="' + name + r'">\s*<large id="\w+" value="(\d+)"', olvl)
-        row[key] = m.group(1) if m else None
-    return row
-
-
-def replay_history(recs, skipped=None, new_on_blank=False):
-    """Plhs records of a created person (empty list in FM24) → the final rows; operations that name no
-    row are skipped (as the editor does); None if a value is not understood."""
-    rows = []
-    for r in recs:
-        op = int(re.search(r'lsop" value="(\d)"', r).group(1))
-        if op == 0:
-            rows.append(None)                    # blank row: its form is read from the next set's olvl
-            continue
-        if op == 3:
-            rows = []
-            continue
-        olvl = history_state(olvl_block(r))
-        idx = next((i for i, x in enumerate(rows) if x == olvl), None)
-        if idx is None:
-            idx = next((i for i, x in enumerate(rows) if x is None), None)
-            if idx is None and new_on_blank and op == 1 and olvl["year"] == "1900" and olvl["clid"] is None:
-                idx = len(rows)                  # a set on a blank row the port's deletes removed: the row is meant
-                rows.append(olvl)
-            elif idx is None:
-                if skipped is not None:
-                    skipped.append(op)
-                # the operation names no row: the editor skips it too (Marchegiani 784962509993573680: the port
-                # sets more rows than its duplicates made - 4 "Entrada editada" Não, Italy import 2026-12-08)
-                continue
-        if idx is not None:
-            rows[idx] = olvl if rows[idx] is None else rows[idx]
-        if op == 2:
-            rows.pop(idx)
-        elif op == 4:
-            rows.append(dict(rows[idx]))
-        elif op == 1:
-            col = fourcc(re.search(r'<record id="new_value">\s*<unsigned id="id" value="(\d+)"', r).group(1))
-            m = VALUE_RE.search(r.split('<record id="new_value">', 1)[1].split('<record id="olvl">', 1)[0])
-            if not m and '<null id="value"/>' in r:
-                rows[idx] = dict(rows[idx], **{col: None})
-                continue
-            if not m:
-                return None
-            v = m.group(2) if m.group(2) else ((int(m.group(5)), int(m.group(4)), int(m.group(3))) if m.group(3)
-                                              else m.group(6))
-            rows[idx] = dict(rows[idx], **{col: v})
-    return [x for x in rows if x is not None]
 
 
 def history_records(uid, rows, stats):
@@ -397,55 +185,6 @@ def history_records(uid, rows, stats):
                        "goals": int(x["gols"]), "flag": (x["onln"] == "true") | (x["ytht"] == "true") << 1,
                        "cash": -1}, int(x["yror"]))
     return [to_fm24(r) for r in b.out]
-
-
-def _row_fields(text):
-    """The cells of a list row (an olvl, or the value of a set) as {field: plain value}."""
-    d = {}
-    for m in re.finditer(r'<record id="(\w+)">(.*?)</record>|<(\w+) id="(\w+)"([^>]*?)/>', text, re.S):
-        if m.group(1):
-            v = re.findall(r'<(\w+) id="(?!id"|DBID")\w+" value="(-?\d+)"', m.group(2))
-            v = int(v[0][1]) if v else None
-            d[m.group(1)] = v // MULT if v and v % MULT == 0 else v
-        elif m.group(4) != "id":
-            a = m.group(5).strip()
-            d[m.group(4)] = None if m.group(3) == "null" else a
-    return d
-
-
-def _set_cell(rec):
-    """(column fourcc, new value) of a list set (lsop 1), the value in _row_fields' form."""
-    head = rec.split('<record id="olvl">')[0]
-    col = fourcc(re.search(r'<record id="new_value">\s*<unsigned id="id" value="(\d+)"', head).group(1))
-    body = head.split('<record id="new_value">', 1)[1]
-    m = re.search(r'<record id="value">.*?</record>|<\w+ id="value"[^>]*/>', body, re.S)
-    return col, _row_fields(m.group(0)).get("value") if m else None
-
-
-def _list_effect(rows, rec, column=None):
-    """Applies one list record to rows (the rows the file itself added); False when it names no such row."""
-    lsop = re.search(r'id="lsop" value="(\d)"', rec).group(1)
-    if lsop == "0":
-        rows.append(None)                               # blank row: its form is the first set's / delete's olvl
-        return True
-    if '<record id="olvl">' not in rec:
-        return False
-    old = _row_fields(rec.split('<record id="olvl">', 1)[1].rsplit("</record>", 3)[0])
-    i = next((k for k, x in enumerate(rows) if x == old), None)
-    if i is None and old.get("year") in (None, 'value="1900"'):       # a history row still without its season
-        i = next((k for k, x in enumerate(rows) if x is None), None)
-    if i is None:
-        return False
-    if lsop == "2":
-        rows.pop(i)
-        return True
-    if lsop == "4":                                     # duplicate row
-        rows.append(rows[i])
-        return True
-    col, val = _set_cell(rec)
-    field = (column or {}).get(col) or next((f for f in old if f[:4] == col), col)
-    rows[i] = {**old, field: val}
-    return True
 
 
 def clears_before_adds(records, stats):
@@ -891,29 +630,6 @@ def ptyp_first(records, ptyp_template, stats):
     return out
 
 
-def clear_record(uid, prop):
-    return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>',
-                      f'\t\t\t<large id="db_unique_id" value="{uid}"/>', f'\t\t\t<unsigned id="property" value="{prop}"/>',
-                      '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="3"/>', "\t\t\t</record>",
-                      f'\t\t\t<integer id="version" value="{FM24_VERSION}"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
-
-
-def history_rows(rows, season_end_year):
-    """FM19 save rows → person_builder rows (seasons up to the retro season; yror 1, 2... when a year has
-    several rows, 0 when alone)."""
-    rows = [r for r in rows if r["year"] < season_end_year]
-    per_year = collections.Counter(r["year"] for r in rows)
-    seen, out = collections.Counter(), []
-    for r in rows:
-        seen[r["year"]] += 1
-        comp = r["competition"]
-        out.append(({"year": r["year"], "Ttea": r["Ttea"], "competition": -1 if comp in (0xFFFFFFFF, 0) else comp,
-                     "apps": r["apps"], "goals": r["goals"], "flag": r["flag"], "cash": -1},
-                    seen[r["year"]] if per_year[r["year"]] > 1 else 0))
-    return out
-
-
 def fm19_history_block(pid, deleted_rows, hb):
     """(FM19 history block index, how) of an FM19 person (same id as the FM23-base person), or (None, why).
     - "same id": the block fm19_save_reader aligned to him (club anchors; Musacco 826261: Cosenza 1999-2000,
@@ -1345,14 +1061,6 @@ def roster_clubs(country):
         return set()
     clubs = {int(c) for side in ("fm24", "target") for cl in ros[side].values() for c in cl}
     return clubs - set(ros.get("absent_fm24", []))
-
-
-def null_record(uid, prop):
-    """Scalar set to null without an odvl (user's Roma test 2026-12-12: Tvcp and CHRp accepted)."""
-    return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
-                      f'\t\t\t<large id="db_unique_id" value="{uid}"/>', f'\t\t\t<unsigned id="property" value="{prop}"/>',
-                      '\t\t\t<null id="new_value"/>', '\t\t\t<integer id="version" value="3569"/>',
-                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
 
 
 def club_nulls(country, out, stats):
@@ -2292,213 +2000,6 @@ def drop_low_reputations(country, out, stats):
     return [r for r in out if not ((m := key.search(r[:400])) and m.group(2) in drop and int(m.group(1)) in low)]
 
 
-def cm0304_careers(country, out, stats):
-    """Careers of CM 03/04 (cm0304_history.py) for the persons the file creates whose history is empty (user 2026-12-24: Marques)."""
-    path = DB.src(f"{country}_cm0304_history.json")
-    if not os.path.exists(path):
-        print(f"  CM 03/04 careers: {path} missing - run python -m retro2003.cm0304_history {country}")
-        return []
-    from fmretro import person_builder as PB
-    plhs, created, has = f'"property" value="{prop_id("Plhs")}"', set(), set()
-    for r in out:
-        if f'<unsigned id="property" value="{ADDR_ID}"' in r:
-            created.add(int(re.findall(r'id="db_unique_id" value="(\d+)"', r)[-1]))
-        elif plhs in r[:400] and '"Ttea"' in r:
-            has.add(int(UID_RE.search(r).group(1)))
-    res = []
-    for k, v in json.load(open(path, encoding="utf-8")).items():
-        u = int(k)
-        if u not in created or u in has:
-            continue
-        b = PB.Builder(u)
-        for row, yror in history_rows(v["rows"], DB.SEASON_END_YEAR):
-            b.history_row(row, yror)
-        res += [to_fm24(r) for r in b.out]
-        stats["CM 03/04 careers: persons"] += 1
-        stats["CM 03/04 careers: seasons"] += len(v["rows"])
-    return res
-
-
-def fm13_career(rows, club, clubs):
-    """FM13's career rows for a player at a club whose history is empty (user 2026-12-26): the seasons before 2003/04; when there is
-    none, the rows of 2003 (2003/04) at other clubs, only if FM13 gives 0 games in all of them (Cesc Fàbregas,
-    Barcelona). club = the club's id, clubs = the ids FM24 has."""
-    first = DB.SEASON_END_YEAR - 1
-    before = [r for r in rows if r["year"] < first]
-    if not before:
-        before = [r for r in rows if r["year"] == first and r["Ttea"] != club]
-        before = before if all(r["apps"] == 0 for r in before) else []
-    return [r for r in before if r["Ttea"] in clubs]
-
-
-def fm24_club_ids():
-    with open(DB.src("fm24_club_ids.json"), encoding="utf-8") as f:
-        return {int(c) for c in json.load(f)}
-
-
-def fm13_histories(country):
-    """{uid: FM13's career rows} of the country's persons, the clubs under the id FM24 has them by (rosters json "successor")."""
-    with open(DB.src(f"{country}_fm13.json"), encoding="utf-8") as f:
-        fm13 = {int(k) * MULT if int(k) < 2 ** 32 else int(k): v["history"] for k, v in json.load(f).items() if v.get("history")}
-    with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
-        successor = {int(a): int(b) for a, b in (json.load(f).get("successor") or {}).items()}
-    return {u: [{**r, "Ttea": successor.get(r["Ttea"], r["Ttea"])} for r in rows] for u, rows in fm13.items()}
-
-
-def empty_careers(country, out):
-    """[(uid, FM13's rows)] of the players at a club without a career row in the file whom fm13_career can fill (the build and silent_check)."""
-    fm13 = fm13_histories(country)
-    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
-    club, able, rows, clubs = {}, set(), collections.Counter(), fm24_club_ids()
-    for r in out:
-        m = key.search(r[:400])
-        if not m or int(m.group(1)) not in fm13:
-            continue
-        u, prop = int(m.group(1)), fourcc(m.group(2))
-        if prop == "Pcti":
-            t = re.search(r'id="Ttea" value="(\d+)"', r.split('id="odvl"')[0])
-            club[u] = t and int(t.group(1)) & 0xFFFFFFFF
-        elif prop == "PCAB":
-            able.add(u)
-        elif prop == "Plhs":
-            if '"lsop" value="3"' in r:
-                rows[u] = 0
-            elif '"lsop" value="2"' not in r:
-                rows[u] += 1
-    gone = deleted_persons(out)
-    res = [(u, fm13_career(fm13[u], club[u], clubs)) for u in sorted(able) if club.get(u) and not rows[u] and u not in gone]
-    return [(u, career) for u, career in res if career]
-
-
-def fm13_careers_of_empty(country, out, stats):
-    """The careers of empty_careers, after CM 03/04's. No clear is needed: a person under an FM24 id without career rows in the file has
-    none in the game (England's day-one save: 0 of 108). Unknown games and goals stay empty."""
-    from fmretro import person_builder as PB
-    res = []
-    for u, career in empty_careers(country, out):
-        b = PB.Builder(u)
-        for row, yror in history_rows(career, DB.SEASON_END_YEAR):
-            b.history_row(row, yror, blank_unknown=True)
-        res += [to_fm24(r) for r in b.out]
-        stats["FM13 careers of players without one: persons"] += 1
-        stats["FM13 careers of players without one: persons, 2003 row only"] += career[0]["year"] == DB.SEASON_END_YEAR - 1
-        stats["FM13 careers of players without one: seasons"] += len(career)
-        stats["FM13 careers of players without one: seasons with unknown games"] += sum(r["apps"] == 255 for r in career)
-    return res
-
-
-def _cell_number(cell):
-    m = re.search(r"\d+", str(cell)) if cell is not None else None
-    return int(m.group(0)) if m else None
-
-
-PLAYED = 5            # games of a season in the file that a 0 of FM13 does not replace (user 2026-12-26: Kaká 2000, 27 games)
-
-
-def late_careers(country, out):
-    """[(uid, FM13's rows before the file's first season, [(row as in the file, column, FM13's value)])] of the players whose career
-    starts later than FM13's (user 2026-12-26; César, Lazio: from 2001, FM13 from 1992). Only when both have a season in common (year
-    and club, before 2003/04) with known games. Where the games or goals of such a season differ, FM13, the later game, is right,
-    but for a 0 against PLAYED games or more."""
-    fm13, clubs, last = fm13_histories(country), fm24_club_ids(), DB.SEASON_END_YEAR - 1
-    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
-    rows, able, unsure = collections.defaultdict(list), set(), set()
-    for r in out:
-        m = key.search(r[:400])
-        if not m or int(m.group(1)) not in fm13:
-            continue
-        u, prop = int(m.group(1)), fourcc(m.group(2))
-        if prop == "PCAB":
-            able.add(u)
-        elif prop == "Plhs":
-            if '"lsop" value="3"' in r:
-                rows[u] = []
-            elif not _list_effect(rows[u], r, {"clid": "column_id"}):
-                unsure.add(u)
-    res, gone = [], deleted_persons(out)
-    for u in sorted(able - gone):
-        own = [(_cell_number(x["year"]), x["column_id"], _cell_number(x["apps"]), _cell_number(x["gols"]), x) for x in rows[u] if x]
-        own = [x for x in own if x[0] and 1900 < x[0] < last]
-        if not own:
-            continue
-        first = min(x[0] for x in own)
-        early = [r for r in fm13[u] if 1900 < r["year"] < first and r["Ttea"] in clubs]
-        if not early:
-            continue
-        theirs, ours = collections.defaultdict(list), collections.defaultdict(list)
-        for r in fm13[u]:
-            theirs[r["year"], r["Ttea"]].append(r)
-        for x in own:
-            ours[x[0], x[1]].append(x)
-        known = [k for k in ours.keys() & theirs.keys() if not any(255 in (r["apps"], r["goals"]) for r in theirs[k])
-                 and not any(x[2] in (None, 255) or x[3] in (None, 255) for x in ours[k])]
-        if not known:
-            continue
-        sets = []
-        for k in sorted(known):
-            if len(ours[k]) == len(theirs[k]) == 1 and u not in unsure:       # two rows of one season and club: not told apart
-                (_, _, apps, goals, x), r = ours[k][0], theirs[k][0]
-                if r["apps"] == 0 and apps >= PLAYED:                         # FM13 lacks the season, it does not correct it
-                    continue
-                sets += [(x, col, v) for col, old, v in (("apps", apps, r["apps"]), ("gols", goals, r["goals"])) if old != v]
-        res.append((u, early, sets))
-    return res
-
-
-HISTORY_CELLS = (("year", "integer"), ("yror", "integer"), ("column_id", "Ttea"), ("onln", "boolean"), ("trib", "boolean"), ("ytht", "boolean"),
-                 ("apps", "unsigned"), ("gols", "unsigned"), ("cash", "integer"), ("divi", "competition"), ("info", None), ("hsfl", "integer"),
-                 ("join", "date"), ("leaving", "date"))
-
-
-def history_set(uid, row, col, value):
-    """The set of a number of a career row the file has: row = its cells in _row_fields' form. None when a cell has no known form."""
-    if row.keys() - {c for c, _ in HISTORY_CELLS} or row.get("info") is not None:
-        return None
-    cells = []
-    for c, kind in HISTORY_CELLS:
-        if c not in row:
-            continue
-        v = row[c]
-        if v is None:
-            cells.append(f'\t\t\t\t\t<null id="{c}"/>')
-        elif kind in ("Ttea", "competition"):
-            cells += [f'\t\t\t\t\t<record id="{c}">', f'\t\t\t\t\t\t<large id="{kind}" value="{v * MULT if v < 2 ** 32 else v}"/>', '\t\t\t\t\t</record>']
-        else:
-            cells.append(f'\t\t\t\t\t<{kind} id="{c}" {v}/>')
-    return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>', f'\t\t\t<large id="db_unique_id" value="{uid}"/>',
-                      f'\t\t\t<unsigned id="property" value="{prop_id("Plhs")}"/>', '\t\t\t<record id="new_value">',
-                      f'\t\t\t\t<unsigned id="id" value="{int.from_bytes(col.encode(), "big")}"/>', f'\t\t\t\t<integer id="value" value="{value}"/>',
-                      '\t\t\t\t<integer id="lsop" value="1"/>', '\t\t\t\t<record id="olvl">', *cells, "\t\t\t\t</record>", "\t\t\t</record>",
-                      '\t\t\t<integer id="version" value="3569"/>', f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
-                      "\t\t</record>"])
-
-
-def fm13_careers_of_late(country, out, stats):
-    """The seasons and the numbers of late_careers, after the person's own rows."""
-    from fmretro import person_builder as PB
-    res, name = [], "FM13 seasons before the file's first one"
-    for u, career, sets in late_careers(country, out):
-        now = {}
-        for row, col, value in sets:
-            state = {**row, **now.get(id(row), {})}               # the row as the set before left it
-            r = history_set(u, state, col, value)
-            if not r:
-                stats[f"{name}: numbers not corrected, a row of another form"] += 1
-                continue
-            res.append(r)
-            now.setdefault(id(row), {})[col] = f'value="{value}"'
-        b = PB.Builder(u)
-        for row, yror in history_rows(career, DB.SEASON_END_YEAR):
-            b.history_row(row, yror, blank_unknown=True)
-        res += [to_fm24(r) for r in b.out]
-        stats[f"{name}: persons"] += 1
-        stats[f"{name}: seasons"] += len(career)
-        stats[f"{name}: seasons with unknown games"] += sum(r["apps"] == 255 for r in career)
-        stats[f"{name}: common seasons with FM13's numbers"] += len({id(row) for row, _, _ in sets})
-        stats[f"{name}: persons with such a season"] += bool(sets)
-    return res
-
-
 def came_later(seasons, club, born):
     """True when a person the file does not have came to the club from RETRO_YEAR on, by FM24's history (fm24_club_relations.py)
     or by his birth year. None when FM24 does not tell: no season there, or only a later job there of a person whose playing career
@@ -2554,12 +2055,6 @@ def drop_rewritten(out, anew, stats):
     res = [r for r in out if not ((m := key.search(r[:400])) and m.groups() in lists)]
     stats["club lists written anew: earlier records dropped"] += len(out) - len(res)
     return res
-
-
-def deleted_persons(out):
-    """uids the file deletes."""
-    return {int(UID_RE.search(r).group(1)) for r in out
-            if f'"property" value="{DELE_ID}"' in r[:400] and 'database_table_type" value="1"' in r[:120]}
 
 
 def new_copy(names, first, name, club):
@@ -3560,80 +3055,6 @@ def save_attributes(country, out, stats):
     return res
 
 
-POSITIONS = ("Pgoa", "Pdls", "Pdce", "Pdrs", "Pwbl", "Pwbr", "Pdmc", "Pmls", "Pmce", "Pmrs", "Paml", "Pamc", "Pamr",
-             "Pace")
-
-
-def editor_positions(rows):
-    """What the editor makes of position changes applied in this order: {position: value}. rows = [(position, value)].
-    A created person starts as a natural centre back. That 20 goes when another natural position (not a wing back) is set; a
-    lower centre back value is not taken while nobody else is natural. Goalkeeper 2 or more makes him a goalkeeper (20, the
-    others 1 at most), an outfield value of 2 or more after that makes him an outfield player again, a centre back at 20 if the
-    value is not 20 itself. Tested on England's save (1,791 players, 1 exception) and in the editor: Rooney, Tate, Turley, all
-    14 values (2026-12-26)."""
-    p, default, wanted = {**dict.fromkeys(POSITIONS, 0), "Pdce": 20}, True, 0
-    for f, v in rows:
-        if f == "Pgoa":
-            if v >= 2:
-                p, default = {**{k: min(x, 1) for k, x in p.items()}, "Pgoa": 20}, False
-            elif p["Pgoa"] < 2:
-                p["Pgoa"] = v
-        elif p["Pgoa"] >= 2 and v >= 2:
-            p.update({"Pgoa": 1, "Pdce": 20, f: v} if v != 20 else {"Pgoa": 1, f: v})
-        elif f == "Pdce" and v < 20 and not any(x == 20 for k, x in p.items() if k != "Pdce"):
-            best = max((k for k in p if k not in ("Pdce", "Pgoa")), key=p.get)
-            if default or p[best] < 2:
-                default, wanted = True, v
-            else:                                            # no longer the default: the best other position becomes natural
-                p.update({best: 20, "Pdce": v})
-        else:
-            p[f] = v
-            if v == 20 and default and f not in ("Pdce", "Pwbl", "Pwbr"):
-                p["Pdce"], default = wanted, False
-    return p
-
-
-def natural_position_first(out, stats):
-    """The position records of a player in the order natural position (20) → the others by value → centre back when it is
-    not natural, because of what the editor does with them (editor_positions). A player with no 20 gets it in his best
-    position; an outfield player has goalkeeper 0 and a goalkeeper no outfield position (Rooney, goalkeeper 5 in FM13, came
-    out as a centre back or as a goalkeeper). The last record of a position counts, the earlier ones go."""
-    pid = {prop_id(f): f for f in POSITIONS}
-    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
-                     r'<unsigned id="property" value="(\d+)"')
-    val = re.compile(r'<integer id="new_value" value="(\d+)"/>')
-    slots, last = collections.defaultdict(list), collections.defaultdict(dict)
-    for i, r in enumerate(out):
-        m = key.search(r[:400])
-        if m and m.group(2) in pid and val.search(r):
-            slots[int(m.group(1))].append(i)
-            last[int(m.group(1))][pid[m.group(2)]] = r
-    drop, res = set(), list(out)
-    for u, recs in last.items():
-        v = {f: int(val.search(r).group(1)) for f, r in recs.items()}
-        best = max(v, key=v.get)
-        if 1 < v[best] < 20:
-            stats[f"no natural position: best one raised to 20 ({'15 or more' if v[best] >= 15 else 'under 15'})"] += 1
-            recs[best], v[best] = val.sub('<integer id="new_value" value="20"/>', recs[best], count=1), 20
-        for f in recs:                                   # goalkeeper or outfield player, not both
-            if v[f] and (f == "Pgoa") != (best == "Pgoa"):
-                if v[f] >= 2:
-                    stats["goalkeeper value of an outfield player → 0" if f == "Pgoa" else "outfield value of a goalkeeper → 0"] += 1
-                    if v[f] >= 10:
-                        print(f"  goalkeeper and outfield player: {u} {v}")
-                recs[f], v[f] = val.sub('<integer id="new_value" value="0"/>', recs[f], count=1), 0
-        order = sorted(recs, key=lambda f: (-v[f] if v[f] == 20 else 0, f == "Pdce", -v[f]))
-        new = [recs[f] for f in order]
-        if new != [out[i] for i in slots[u]]:
-            stats["position records put in order: players"] += 1
-        for i, r in zip(slots[u], new):
-            res[i] = r
-        drop.update(slots[u][len(new):])
-    if drop:
-        stats["position records written twice: earlier one dropped"] += len(drop)
-    return [r for i, r in enumerate(res) if i not in drop]
-
-
 def positions_complete(out, stats):
     """Every player the file gives positions gets all 14 (user 2026-12-18): a position no source names is
     written 0 - otherwise it keeps FM24's value (Rui Costa, FM24 base: centre back from his 2023 record) or the
@@ -3683,27 +3104,6 @@ POSITIONS_FROM_PORT = {
 POSITIONS_DECIDED = {
     "2387112884815166601": {"Pmls": 20, "Paml": 20, "Pmrs": 18, "Pamr": 18, "Pmce": 14, "Pamc": 14, "Pace": 13},   # Robert Pirès
 }
-
-
-def main_positions(d):
-    return {f for f, x in d.items() if (x or 0) >= 18}
-
-
-def positions_of_2003(own, fm13, fm08):
-    """The 14 positions of a player whose main ones (18 or more) of FM13 are none of 2003's, when FM 2008 has one of 2003's
-    (user 2026-12-26); None when the rule does not reach him. 2003's alone, never a union with FM13's. A player with more
-    positions at 15+ than FM13 gives him costs more CA in the game: the secondary ones (15-17) go to 14, the lowest first,
-    until the count is FM13's. Of equal values, those FM 2008 does not have at 15+ go first, then the order of POSITIONS."""
-    mine = main_positions(own)
-    if not mine or not main_positions(fm13) or mine & main_positions(fm13) or not mine & main_positions(fm08):
-        return None
-    res = {f: own.get(f) or 0 for f in POSITIONS}
-    order = list(POSITIONS)
-    secondary = sorted((f for f in res if 15 <= res[f] < 18), key=lambda f: (res[f], (fm08.get(f) or 0) >= 15, order.index(f)))
-    extra = sum(x >= 15 for x in res.values()) - sum((x or 0) >= 15 for x in fm13.values())
-    for f in secondary[:max(0, extra)]:
-        res[f] = 14
-    return res
 
 
 def born_from_1984(k, dob):
@@ -4599,124 +3999,6 @@ def club_check(country, out):
         lines.append(f"| {c} | {k} | {' '.join(names.get(u, ['?']))} |")
         print(f"    club {c}  {k}  {' '.join(names.get(u, ['?']))}")
     open(DB.out(f"{country}_absent_clubs.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
-
-
-NAMING_LISTS = {prop_id(k): k for k in ("Cfvp", "Cdsp", "Clgl", "CIcl", "Pfvp")}      # rows that name a person
-ROW_FIELD = {"stnm": "stage_name", "rati": "ratio"}                                     # column of a set → its name in "olvl"
-ROW_BLANK = {"leve": "100", "perm": "false", "rrea": "1", "rnsp": "false", "stage_name": "", "ratio": "100", "cnst": "false"}
-
-
-def list_operation(r):
-    """(key, lsop, column, new value, old row) of a record of NAMING_LISTS, else None. Persons as uids, the rest as text."""
-    m = re.search(r'"database_table_type" value="(\d+)"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
-                  r'<unsigned id="property" value="(\d+)"', r[:400])
-    op = m and m.group(3) in NAMING_LISTS and re.search(r'id="lsop" value="(\d)"', r)
-    if not op:
-        return None
-    key, op = (m.group(2), NAMING_LISTS[m.group(3)]), int(op.group(1))
-    if op != 1:
-        return key, op, None, None, None
-    new, old = r.split('<record id="olvl">')
-    uid = lambda t: (lambda q: q and (int(q) * MULT if int(q) < 2 ** 32 else int(q)))(
-        (re.search(r'id="(?:Pers|stid)" value="(\d+)"', t) or [None, None])[1])
-    column = int(re.search(r'<unsigned id="id" value="(\d+)"', new).group(1)).to_bytes(4, "big").decode("latin1")
-    column = "person" if column in ("pers", "stid") else ROW_FIELD.get(column, column)
-    value = uid(new) if column == "person" else re.search(r'id="value" value="([^"]*)"', new).group(1)
-    row = {k: v for k, v in re.findall(r'<\w+ id="(\w+)" value="([^"]*)"', old) if k in ROW_BLANK}
-    return key, op, column, value, {**row, "person": uid(old)}
-
-
-def merged_lists(records, merge=True):
-    """What the merge with the Empty Database makes of the lists: {key: rows}, [(key, column, value) of the sets that find no row].
-    A person under his FM24 id counts as nobody when the merge looks for the row of the next set: the sets after him fail and
-    the next row is written over his. merge=False: the lists as the editor shows them after the import. The game's save of England
-    has exactly these rows (favourites and disliked, 2026-12-26: Henry)."""
-    lists, failed = collections.defaultdict(list), []
-    for r in records:
-        o = 'id="lsop"' in r and list_operation(r)
-        if not o:
-            continue
-        key, op, column, value, old = o
-        if op == 3:
-            lists[key] = []
-        elif op == 0:
-            lists[key].append({**ROW_BLANK, "person": None})
-        elif op == 1:
-            for row in lists[key]:
-                if all((None if k == "person" and merge and row[k] and row[k] % MULT == 0 else row[k]) == v for k, v in old.items()):
-                    row[column] = value
-                    break
-            else:
-                failed.append((key, column, value))
-    return lists, failed
-
-
-def persons_last(out, stats):
-    """The rows of NAMING_LISTS that name a person under his FM24 id: the person goes last, after a level no other such row of the
-    list has (favourites) or the name (legends, icons), because of what the merge does with them (merged_lists). Levels
-    move by a point or more only where they are equal; the order of the list stays."""
-    rows, open_row = collections.defaultdict(list), {}
-    for i, r in enumerate(out):
-        o = 'id="lsop"' in r and list_operation(r)
-        if o:
-            key, op, column, value, _ = o
-            if op == 0:
-                open_row[key] = {"i": i, "sets": []}
-                rows[key].append(open_row[key])
-            elif op == 1 and key in open_row:
-                open_row[key]["sets"].append((i, column, value))
-            elif op != 1:
-                open_row.pop(key, None)
-    new, drop = {}, set()
-    for key, group in rows.items():
-        used = set()
-        for row in group:
-            sets = {c: (i, v) for i, c, v in row["sets"]}
-            if not sets.get("person") or sets["person"][1] % MULT or len(sets) != len(row["sets"]):
-                continue
-            first, person = out[row["sets"][0][0]], out[sets["person"][0]]
-            blank = first[first.index('<record id="olvl">'):]              # the row before any set
-            if list_operation(first)[4]["person"] or list_operation(first)[4] != {**{k: ROW_BLANK[k] for k in list_operation(first)[4] if k != "person"}, "person": None}:
-                stats["person lists: row not in the usual form, left"] += 1
-                continue
-            todo = {c: v for c, (_, v) in sets.items() if c != "person"}
-            if key[1] in ("Clgl", "CIcl"):
-                if not todo.get("stage_name"):
-                    stats["legend / icon of an FM24 person without a name: left"] += 1
-                    continue
-                order = ["stage_name", *(c for c in todo if c != "stage_name")]
-            else:
-                level = min(int(todo.get("leve", 100)), 99)
-                while level in used:
-                    level -= 1
-                used.add(level)
-                if level != min(int(todo.get("leve", 100)), 99):
-                    stats["person lists: equal level lowered to tell the rows apart"] += 1
-                todo["leve"] = str(level)
-                order = ["leve", *(c for c in todo if c != "leve")]
-            records, now = [], blank
-            for c in order:
-                if c in sets:
-                    r = out[sets[c][0]]
-                    r = r[:r.index('<record id="olvl">')]
-                else:
-                    r = person[:person.index('<record id="olvl">')]
-                    r = re.sub(r'<record id="value">.*?</record>', '<integer id="value" value="0"/>', r, flags=re.S)
-                    r = re.sub(r'(<record id="new_value">\s*<unsigned id="id" value=")\d+', rf'\g<1>{prop_id(c)}', r)
-                if c == "leve":
-                    r = re.sub(r'(<integer id="value" value=")\d+', rf'\g<1>{todo[c]}', r)
-                records.append(r + now)
-                now = re.sub(rf'(id="{c}" value=")[^"]*', lambda m, v=todo[c]: m.group(1) + v, now, count=1)
-            records.append(person[:person.index('<record id="olvl">')] + now)
-            new[row["i"]] = [re.sub(r'(id="db_random_id" value=")\d+', lambda m: f"{m.group(1)}{new_record_id()}", r) for r in records]
-            drop.update(i for i, _, _ in row["sets"])
-            stats[f"person lists: FM24 person written last ({key[1]})"] += 1
-    res = []
-    for i, r in enumerate(out):
-        if i not in drop:
-            res.append(r)
-        res += new.get(i, [])
-    return res
 
 
 def person_check(country, out):

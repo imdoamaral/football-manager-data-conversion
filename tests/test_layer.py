@@ -5,6 +5,10 @@ import unittest
 
 from fmretro import db_profile as DB
 from retro2003 import fm24_layer as L
+from retro2003.layer.careers import history_rows
+from retro2003.layer.positions import editor_positions, positions_of_2003
+from retro2003.layer.lists import replay_history
+from retro2003.layer.records import port_history_to_fm24, shift_new_value_date, to_fm24
 from tests import records as S
 
 PERSON = 34317922574396408
@@ -18,38 +22,38 @@ class Fm24Form(unittest.TestCase):
     """docs/formats/editor_xml.md, "FM24 record rules" of CLAUDE.md."""
 
     def test_reference_is_uid_and_dbid(self):
-        new = new_side(L.to_fm24(S.CONTRACT))
+        new = new_side(to_fm24(S.CONTRACT))
         self.assertIn(f'<large id="Ttea" value="{43204872 * S.MULT}"/>', new)
         self.assertIn('<integer id="DBID" value="43204872"/>', new)
 
     def test_old_value_has_no_dbid(self):
-        old = L.to_fm24(S.CONTRACT).split('<record id="odvl">')[1]
+        old = to_fm24(S.CONTRACT).split('<record id="odvl">')[1]
         self.assertIn(f'<large id="Ttea" value="{2208 * S.MULT}"/>', old)
         self.assertNotIn("DBID", old)
 
     def test_version(self):
-        self.assertIn('<integer id="version" value="3569"/>', L.to_fm24(S.CONTRACT))
+        self.assertIn('<integer id="version" value="3569"/>', to_fm24(S.CONTRACT))
 
     def test_history_row_has_the_columns_of_fm24(self):
         """Emerson: without trib, join and leaving the old value names no row and the set fails."""
-        old = L.port_history_to_fm24(S.HISTORY_CLUB).split('<record id="olvl">')[1]
+        old = port_history_to_fm24(S.HISTORY_CLUB).split('<record id="olvl">')[1]
         self.assertRegex(old, r'id="onln" value="false"/>\s*<boolean id="trib" value="false"/>')
         for column in ("join", "leaving"):
             self.assertIn(f'<date id="{column}" day="1" month="1" year="1900" time="0"/>', old)
 
     def test_history_keeps_its_year(self):
-        self.assertIn('<integer id="year" value="2002"/>', L.port_history_to_fm24(S.HISTORY_CLUB))
+        self.assertIn('<integer id="year" value="2002"/>', port_history_to_fm24(S.HISTORY_CLUB))
 
 
 class Dates(unittest.TestCase):
     def test_new_value_only(self):
-        record = L.shift_new_value_date(S.CONTRACT_END, 1)
+        record = shift_new_value_date(S.CONTRACT_END, 1)
         self.assertIn('<date id="new_value" day="30" month="6" year="2024"', record)
         self.assertIn('<date id="odvl" day="1" month="1" year="1900"', record)
 
     def test_1900_is_no_date(self):
         empty = S.date(PERSON, "Pcex", 1900, 1, 1)
-        self.assertEqual(L.shift_new_value_date(empty, 1), empty)
+        self.assertEqual(shift_new_value_date(empty, 1), empty)
 
     def test_contract_that_ends_before_the_game_starts(self):
         """Paul Groves, Grimsby: without a club on the first day."""
@@ -137,7 +141,7 @@ class InjuryProneness(unittest.TestCase):
 
 class Positions(unittest.TestCase):
     def positions(self, *rows):
-        return {f: v for f, v in L.editor_positions(rows).items() if v > 1}
+        return {f: v for f, v in editor_positions(rows).items() if v > 1}
 
     def test_created_player_is_a_centre_back(self):
         self.assertEqual(self.positions(), {"Pdce": 20})
@@ -154,18 +158,18 @@ class Positions(unittest.TestCase):
 
     def test_2003_when_fm2008_supports_it(self):
         own, fm13 = {"Pmce": 20, "Pamc": 16, "Pdce": 15}, {"Pace": 20, "Pamc": 15}
-        got = L.positions_of_2003(own, fm13, {"Pmce": 18, "Pamc": 15})
+        got = positions_of_2003(own, fm13, {"Pmce": 18, "Pamc": 15})
         self.assertEqual({f: v for f, v in got.items() if v}, {"Pmce": 20, "Pamc": 16, "Pdce": 14})
 
     def test_fm13_stays_without_support(self):
-        self.assertIsNone(L.positions_of_2003({"Pmce": 20}, {"Pace": 20}, {"Pace": 20}))
-        self.assertIsNone(L.positions_of_2003({"Pmce": 20}, {"Pmce": 20}, {"Pmce": 20}))
+        self.assertIsNone(positions_of_2003({"Pmce": 20}, {"Pace": 20}, {"Pace": 20}))
+        self.assertIsNone(positions_of_2003({"Pmce": 20}, {"Pmce": 20}, {"Pmce": 20}))
 
 
 class History(unittest.TestCase):
     def rows(self, *years):
         row = {"Ttea": 1100, "competition": 32, "apps": 10, "goals": 1, "flag": 0}
-        return L.history_rows([{**row, "year": y} for y in years], DB.SEASON_END_YEAR)
+        return history_rows([{**row, "year": y} for y in years], DB.SEASON_END_YEAR)
 
     def test_order_within_a_year(self):
         self.assertEqual([(r["year"], n) for r, n in self.rows(2001, 2002, 2002)], [(2001, 0), (2002, 1), (2002, 2)])
@@ -174,7 +178,7 @@ class History(unittest.TestCase):
         self.assertEqual([r["year"] for r, _ in self.rows(2003, 2004, 2010)], [2003])
 
     def replay(self, *records):
-        return L.replay_history([L.port_history_to_fm24(r) for r in records])
+        return replay_history([port_history_to_fm24(r) for r in records])
 
     def test_replay(self):
         add = S.changed(S.SUSPENSIONS_CLEARED, prop="Plhs", old='id="lsop" value="3"', new='id="lsop" value="0"')

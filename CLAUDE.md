@@ -16,6 +16,9 @@ The approach comes first; the converted databases are its examples. Write public
   `fmretro/readers/` = readers of a game's own files, no country and no case (FM13, FM 2008, CM 03/04; output `output/extract/`).
   The main goal is to extract and to convert; correcting or balancing from another FM is optional (user, 2026-12-25). Usage in each script's
   docstring. Outputs in `output/2003/{src,fm24}`, code paths only through `db_profile`.
+- `retro2003/layer/` — the layer's rules by subject, taken out of `retro2003/fm24_layer.py` part by part: `records` (form of a record), `lists`
+  (list operations and their replay), `positions`, `careers`. `fm24_layer.py` keeps the rest and the order of the build. These modules never
+  import `fm24_layer`; who needs one of their functions imports it from them
 - `docs/approach/` — the method, step by step; `adapting.md` for a new version, database or task
 - `docs/formats/` — one page per file format; `README.md` is the index
 - `docs/case-studies/2003-04/`:
@@ -43,6 +46,15 @@ The approach comes first; the converted databases are its examples. Write public
 - Never put the user's name, e-mail or save names that contain them in committed files.
 - After a refactoring, build every country and compare with the previous build: `python -m fmretro.compare_builds <old.xml> <new.xml>`
   must end in "same records, same order". `db_random_id` comes only from `fmretro/record_ids.py`, never from `random`.
+
+## Code standards
+- New code: one subject per module, about 500 lines at most; look again at functions over 60 lines. Old code: only when it is touched.
+- Type hints on new and shared functions.
+- XML records are built by the shared functions, not by hand once more.
+- An error names the file, the value found and what was expected.
+- Comments say WHY, with the person / id and the date of the case; a refactoring keeps them.
+- Tests use small real samples (`tests/records.py`), not an invented form.
+- A refactoring and a change of a rule go in separate commits; a refactoring changes no record.
 
 ## Splitting (split_fm_xml.py)
 `python -m fmretro.split_fm_xml <country>` → `output/2003/src/<country>.xml`. Two streaming passes (never loads everything into RAM).

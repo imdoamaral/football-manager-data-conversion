@@ -111,8 +111,9 @@ def stub_history(b):
     had Pirlo's career, Pirlo another player's). Rows in the FM19 save block form; None when nothing replays."""
     if not b["plhs"]:
         return None
-    from retro2003 import fm24_layer as L
-    rows = L.replay_history([L.to_fm24(r) for r in b["plhs"]])
+    from retro2003.layer.lists import replay_history
+    from retro2003.layer.records import to_fm24
+    rows = replay_history([to_fm24(r) for r in b["plhs"]])
     if not rows:
         return None
     out = []

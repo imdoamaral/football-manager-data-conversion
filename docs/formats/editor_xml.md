@@ -53,7 +53,7 @@ date one day back):
   itself). Test file `italy_rebuilt_test_fm24_final.xml` (Totti, Montella, Batistuta):
   Batistuta PbvE 0 with odvl 0, Totti PbvE 0 without odvl, Montella control → user: all "Sucesso", Batistuta/Totti empty, Montella 610. the 2001/02 converter now writes PbvE 0 (odvl 0) for every created player (ADDR dcty 2, re-created + mod-created; not promoted persons): 1,588 in Italy.
 - **Order of the records**: a row of another entity that names a person (club favourites `Cfvp` / `Cdsp`) loses him when the file deletes the person or changes his type from non-player to player. Delete such a row before those records and add it again after them; a set (lsop 1) with the old person in its `olvl` fails. That holds inside one file; after a merge with a database that deletes the persons, such deletes had no effect in the game (2026-12-24). Safer: clear the list (lsop 3) and write every row that stays, at the end of the file.
-- **Positions of a created player**: the editor changes some of them silently, in the order of the records (`fm24_layer.editor_positions`):
+- **Positions of a created player**: the editor changes some of them silently, in the order of the records (`layer.positions.editor_positions`):
   he starts as a natural centre back (20), which goes when another natural position other than a wing back is set; a lower centre
   back value is not taken while no other position is natural; goalkeeper 2 or more makes him a goalkeeper (20, the others 1 at
   most); an outfield value of 2 or more after that makes him an outfield player again, and a centre back at 20 if the value is not

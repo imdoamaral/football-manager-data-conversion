@@ -3,7 +3,7 @@ silent_check.py
 Errors the editor does not report as failed changes, looked for in a built file before the user imports it. Each check comes from
 a case found in the game or in the editor in an earlier import; a new case of this kind adds a check here.
 
-  lists that name persons (legends, icons, favourites, disliked), as the merge leaves them (fm24_layer.merged_lists)
+  lists that name persons (legends, icons, favourites, disliked), as the merge leaves them (layer.lists.merged_lists)
     - a row lost: a set of the row finds no row in the merge (Henry, favourite of Arsenal in the editor and not in the game; the
       legend / icon rows of Zola and John Askey)
     - a row with no name and no person, or a person the file deletes: blank in the game
@@ -16,10 +16,10 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - fewer than MIN_ATTRIBUTES attributes and a high PA (Levi: an empty profile blown up)
     - a PA below the CA: the game draws another (John Filan, Tom Williamson)
     - CA HIGH_CA or more and no club history at all (Pirès: no career, and so kept as an icon)
-    - a player at a club without a career row, a lone clear included, whom FM13 can fill (Fàbregas; fm24_layer.empty_careers)
+    - a player at a club without a career row, a lone clear included, whom FM13 can fill (Fàbregas; layer.careers.empty_careers)
     - a player at a club with no name, or whose contract ends before the game starts
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
-    - a career that starts later than FM13's, with a season in common (César, Lazio; fm24_layer.late_careers)
+    - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
@@ -31,7 +31,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
     - a favourite / disliked person under his FM24 id who is missing from the club's list
     - a player's CA, PA, reputations, height, weight, feet, hidden attributes, skin and hair other than the file's (a PA of 12)
-    - a player who keeps 2003's positions (fm24_layer.positions_of_2003) and whose CA-weighted attributes the game lowered by more
+    - a player who keeps 2003's positions (layer.positions.positions_of_2003) and whose CA-weighted attributes the game lowered by more
       than MAX_DROP on average: more positions cost more CA
     - players of one nation who have another one in the game than the others of that nation
     - a player of a division the game loaded who is not there (Bury, whose players were at a club FM24 lacks)
@@ -56,6 +56,10 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import fm24_layer as L
+from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
+from retro2003.layer.positions import POSITIONS, editor_positions
+from retro2003.layer.lists import merged_lists
+from retro2003.layer.records import deleted_persons
 from retro2003.fm24_club_relations import ROW
 
 MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
@@ -123,7 +127,7 @@ def renamed_clubs(records, roster):
     def words(name):
         return {w for w in re.findall(r"\w{4,}", name.lower())} - COMMON_WORDS
 
-    clubs, prop, rows = L.fm24_club_ids(), int.from_bytes(b"Plhs", "big"), collections.Counter()
+    clubs, prop, rows = fm24_club_ids(), int.from_bytes(b"Plhs", "big"), collections.Counter()
     for r in records:
         if f'"property" value="{prop}"' in r[:400]:
             rows.update({int(c) & NONE32 for c in re.findall(r'id="Ttea" value="(\d+)"', r.partition('id="olvl"')[0])} - clubs)
@@ -154,12 +158,12 @@ def position_order(records):
     seq = collections.defaultdict(list)
     for r in records:
         m = re.search(r'database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
-        if m and code(m[2]) in L.POSITIONS and value(r):
+        if m and code(m[2]) in POSITIONS and value(r):
             seq[int(m[1])].append((code(m[2]), int(value(r))))
     res = []
     for u, rows in seq.items():
         if max(v for _, v in rows) > 1:                         # a non-player otherwise
-            file, editor = dict(rows), L.editor_positions(rows)
+            file, editor = dict(rows), editor_positions(rows)
             res += [(u, f, v, editor[f]) for f, v in file.items() if max(v, 1) != max(editor[f], 1)]
     return res
 
@@ -359,10 +363,10 @@ def main():
     with open(path, encoding="utf-8") as f:
         records = f.read().split("\n\t\t</record>")
     captains, persons = read(records)
-    lists, lost = L.merged_lists(records)
-    intended, _ = L.merged_lists(records, merge=False)      # the lists as the editor shows them, before the merge
+    lists, lost = merged_lists(records)
+    intended, _ = merged_lists(records, merge=False)      # the lists as the editor shows them, before the merge
     names, first = L.file_persons(records)
-    deleted = L.deleted_persons(records)
+    deleted = deleted_persons(records)
     found = collections.defaultdict(list)
 
     def who(uid, row_name=""):
@@ -463,9 +467,9 @@ def main():
             found["positions other than the 2003 rule's"].append(f"{who(u)}: {'; '.join(other)}")
     for u, born, in_file, rule in injury_of_birth(country, persons):
         found["injury proneness other than the birth date's rule"].append(f"{who(u)}, born {born}: {in_file}, rule {rule}")
-    for u, career in L.empty_careers(country, records):
+    for u, career in empty_careers(country, records):
         found["empty club history FM13 can fill"].append(f"{who(u)}: {len(career)} rows from {career[0]['year']}")
-    for u, career, _ in L.late_careers(country, [r + "\n\t\t</record>" for r in records]):
+    for u, career, _ in late_careers(country, [r + "\n\t\t</record>" for r in records]):
         found["career FM13 starts earlier"].append(f"{who(u)}: {len(career)} rows from {min(r['year'] for r in career)}")
     for u, p in persons.items():
         if u % MULT and "PCAB" in p and "Pdob" not in p:
