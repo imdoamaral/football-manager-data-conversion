@@ -14,7 +14,7 @@ season, 21 CGL / 23 CGM goals in a game, 22 CMO goals in a season, 24 CFG fastes
 28 COS oldest scorer, 34 CMC clean sheets in a season, streaks 12-15, 18, 19 (CW*, CLR), match records 7-9, 25,
 26, 29, 30. Types 3 / 4 (apps / goals in every competition) have no editor field (sample): left.
 A record is wrong for the retro season when its start or end date is from the season start on (1 July of
-DB.SEASON_END_YEAR - 1) → listed for fm24_layer.club_record_nulls.
+DB.SEASON_END_YEAR - 1) → listed for layer.clubs.club_record_nulls.
 
 Legend / icon rows (same table, legend_rows) → <country>_fm24_legends.json for layer.club_lists.legend_records.
 

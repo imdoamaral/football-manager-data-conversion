@@ -1,7 +1,7 @@
 """
 fm24_comp_history.py
 Competition history (chst) of FM24's own database, as installed: the rows of the seasons the game has not played yet, which
-fm24_layer.comp_history_records deletes. For a country without the file of fmretro.fm21_club_history (Brazil); it needs neither
+layer.clubs.comp_history_records deletes. For a country without the file of fmretro.fm21_club_history (Brazil); it needs neither
 a save nor an editor export, the last season (2023 / 2022-23) included.
 
 server_db.dat, table_26.dat (decoded 2026-12-24): header 15 bytes, then 90,128 rows of 69 bytes, whose first 55 are the save's
