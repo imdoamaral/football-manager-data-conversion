@@ -61,7 +61,7 @@ base, so their deletes / edits name rows that FM23 / FM24 do not hold.
 | What exists in 2003 (lists the author empties, other income, transfer / wage values, histories, captains) | FM19 | the author's research; the port's copies do not work on the new base (71 club lists, 2026-12-12) |
 | Person data (attributes, positions, personality, height) | FM23 | the port copies them well, already on FM23's ability scale |
 
-Roma (user 2026-12-16): every attribute of its players is written explicitly (`fm24_layer.attribute_reset`, FM23 save values, port-created persons matched by surname + birth date), before the FM13 pass - edits saved in the user's editor database would otherwise survive the import.
+Roma (user 2026-12-16): every attribute of its players is written explicitly (`layer.fields.attribute_reset`, FM23 save values, port-created persons matched by surname + birth date), before the FM13 pass - edits saved in the user's editor database would otherwise survive the import.
 | Ids, structure (divisions, B teams), fields FM19 lacks (reserve teams to create) | FM23 | FM24 compatibility |
 | What FM19 has and the port lacks | FM19 | port gap (nation NTRv / NWGv tables, 2026-12-12) |
 | A port-own record (version above FM19's) contradicting FM19 | FM19 for facts, FM23 for game mechanics | case by case |
@@ -95,7 +95,7 @@ source has stay empty: the saves mostly hold drawn numbers (Spain: 66 of 333 equ
 
 FM 2008 overlay (user 2026-12-16; since 2026-12-24 `retro2003.fm08_db_reader`, `layer.overlay.fm08_fill`): source = the game's own database, patch 8.0.2, completed by the release database for players the patch retired. It replaced a 2007/08 retro XML built on it (90 % of the attributes and 91 % of the staff attributes equal, the XML 0.04 higher on average). It fills, per person, only the groups FM13 gives no value for: positions, feet, hidden attributes (taken as FM 2008 has them, aged 4 years - Maldini's injury proneness 17), preferred moves, personality (only when FM13 has none; a partial FM 2008 personality = those fields only), staff attributes / CA / PA (non-players in 2003/04). Fields FM 2008 does not name are not touched. Players, coaches and directors. Order (user 2026-12-16): FM23 port / FM19 → FM13 → FM 2008 (only the groups FM13 left empty; FM 2008 never replaces an FM13 value).
 
-Positions (user 2026-12-18): a player the file gives positions gets all 14; a position no source names is 0 (`fm24_layer.positions_complete`). History of FM19 base stubs revived by the MadScientist: the FM19 XML's rows, not the FM19 save block (`fm19_lost_fields.stub_history`).
+Positions (user 2026-12-18): a player the file gives positions gets all 14; a position no source names is 0 (`layer.fields.positions_complete`). History of FM19 base stubs revived by the MadScientist: the FM19 XML's rows, not the FM19 save block (`fm19_lost_fields.stub_history`).
 
 2026-12-20 (user): height / weight - for persons the file creates and writes no value for (FM19 / FM23 empty), FM 2008's value, else FM13's (2012); FM19 / FM23 / FM24 values never replaced. Exception to the order above: FM 2008 first here (2007/08 is closer to 2003/04 - more realism).
 

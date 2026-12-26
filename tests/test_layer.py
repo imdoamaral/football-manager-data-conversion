@@ -4,7 +4,7 @@ import json
 import unittest
 
 from fmretro import db_profile as DB
-from retro2003 import fm24_layer as L
+from retro2003.layer.fields import contract_ends, pa_below_ca
 from retro2003.layer.overlay import birth_dates, fm08_fill
 from retro2003.layer.persons import FM13_SHIFT
 from retro2003.layer.port import port_record
@@ -60,7 +60,7 @@ class Dates(unittest.TestCase):
 
     def test_contract_that_ends_before_the_game_starts(self):
         """Paul Groves, Grimsby: without a club on the first day."""
-        out = L.contract_ends([S.date(PERSON, "Pcex", 2023, 5, 31), S.date(PERSON, "Pcex", 2023, 7, 1)], collections.Counter())
+        out = contract_ends([S.date(PERSON, "Pcex", 2023, 5, 31), S.date(PERSON, "Pcex", 2023, 7, 1)], collections.Counter())
         self.assertIn('day="31" month="5" year="2024"', out[0])
         self.assertIn('day="1" month="7" year="2023"', out[1])
 
@@ -102,7 +102,7 @@ class PortRecords(unittest.TestCase):
 
 class Values(unittest.TestCase):
     def pa(self, ca, pa):
-        out = L.pa_below_ca([S.number(PERSON, "PCAB", ca), S.number(PERSON, "PPAB", pa)], collections.Counter())
+        out = pa_below_ca([S.number(PERSON, "PCAB", ca), S.number(PERSON, "PPAB", pa)], collections.Counter())
         return S.new_value(out[1])
 
     def test_pa_below_ca(self):

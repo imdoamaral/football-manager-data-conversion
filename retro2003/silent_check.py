@@ -56,6 +56,7 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import fm24_layer as L
+from retro2003.layer.fields import HEIGHTS, WEIGHTS
 from retro2003.layer.club_lists import LEGEND_SINCE
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
@@ -413,7 +414,7 @@ def main():
             end = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pcex") or "")
             if end and (int(end[3]), int(end[2]), int(end[1])) < GAME_START:
                 found["contract ends before the game starts"].append(f"{who(u)}: {end[1]}/{end[2]}/{end[3]}")
-        for prop, (low, high), unit in (("Phes", L.HEIGHTS, "cm"), ("Pwes", L.WEIGHTS, "kg")):
+        for prop, (low, high), unit in (("Phes", HEIGHTS, "cm"), ("Pwes", WEIGHTS, "kg")):
             x = value(p.get(prop))
             if x is not None and not low <= int(x) <= high:
                 found["height or weight out of range"].append(f"{who(u)}: {x} {unit}")

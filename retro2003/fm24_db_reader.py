@@ -7,7 +7,7 @@ never drawn by the game:
     python -m retro2003.fm24_db_reader
     → output/2003/src/fm24_db_persons.json   {person id: {property: value}}, base persons of every country's file
 
-fm24_layer.fill_lost_fields decides which of them are written. Layout: docs/formats/fm24_save.md (installed database).
+layer.fields.fill_lost_fields decides which of them are written. Layout: docs/formats/fm24_save.md (installed database).
 """
 import collections
 import glob
