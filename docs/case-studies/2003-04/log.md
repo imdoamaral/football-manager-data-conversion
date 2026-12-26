@@ -1264,3 +1264,12 @@ FM 2008 row of the open items, as it was:
     he is no longer created). Brazil: no record changed.
   - New checks in silent_check: created player without a birth date; career rows at a club the file has under another id. Left there: AS Cosenza (1404802), 1 row,
     another club than Cosenza (1124) as far as known.
+- Careers that start late completed from FM13 (user, 2026-12-26; merge_rules.md), found from César (Lazio). 2,082 players, 5,819 seasons: Italy 587 / 1,670,
+  Spain 444 / 1,093, Brazil 274 / 865, England 777 / 2,191. Numbers of a season in common changed: 1,009 (Italy 283, Spain 387, Brazil 89, England 250); 36 left, two rows
+  of the same season and club. Mostly seasons that had 0 games; 16 seasons go from 5 games or more to 0 (Kaká 2000: 27).
+  - Simulated: every career as the rule gives it, no set that finds no row but England's 5 of before, no other record changed. Nine rows are of children
+    under 10 (Amelia 1987, Konchesky 1986), all with 0 games: FM13's, kept.
+  - In Italy 8 more careers have rows of Fermana and Viterbese (FM13 rows left out before, the clubs now known by their new id).
+  - silent_check: a career FM13 starts earlier. Records: Italy 447,233, Spain 386,668, Brazil 226,609, England 659,178; checks 0. Not imported.
+- The 16 seasons FM13 gives 0 games and the file 5 or more keep the file's numbers (user, 2026-12-26; `fm24_layer.PLAYED`). 993 seasons with FM13's numbers. Built
+  and compared: only those 16 changed. Records: Italy 447,229, Spain 386,664, Brazil 226,607, England 659,164; checks 0. Not imported.

@@ -82,6 +82,12 @@ values, those FM 2008 does not have at 15 or more go first (our choice, the user
 before 2003/04. When FM13 has none, its rows of 2003 (= 2003/04) at other clubs, only if all have 0 games (Cesc Fàbregas, Barcelona). A career the
 file has is never changed. Unknown games and goals (255 in FM13) stay empty, never 255 and never a number. Rows at a club FM24 lacks are left out.
 
+**Careers that start late (user, 2026-12-26; `fm24_layer.late_careers`):** a player with a career takes FM13's seasons before his first one, those with 0
+or unknown games too (they count for the days in the nation and at the club), when both have a season in common (year and club, before
+2003/04) with known games. Where the games or goals of a season in common differ, FM13, the later game, is right; an unknown number never replaces a known one, nor does a 0 replace 5 games or more (user),
+and two rows of one season and club are left alone. Written after the clubs' lists, which do not use them (a youth row without a game would make Iniesta
+a legend). Not covered: players without a comparable season (100), seasons missing in the middle.
+
 **Order of the steps (user, 2026-12-24):** 1. FM13, then FM 2008; 2. base persons, fields still empty (`fill_lost_fields`: the merge loses them):
 the FM19 and FM23 saves when they agree - one alone may hold a number the game drew -, then FM24's own database; 3. attribute repairs;
 4. balancing (it reads the feet, so step 2 comes first). Reputations, caps and feet: the saves only. Visible and hidden attributes no

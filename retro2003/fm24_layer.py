@@ -2335,10 +2335,18 @@ def fm24_club_ids():
         return {int(c) for c in json.load(f)}
 
 
-def empty_careers(country, out):
-    """[(uid, FM13's rows)] of the players at a club without a career row in the file whom fm13_career can fill (the build and silent_check)."""
+def fm13_histories(country):
+    """{uid: FM13's career rows} of the country's persons, the clubs under the id FM24 has them by (rosters json "successor")."""
     with open(DB.src(f"{country}_fm13.json"), encoding="utf-8") as f:
         fm13 = {int(k) * MULT if int(k) < 2 ** 32 else int(k): v["history"] for k, v in json.load(f).items() if v.get("history")}
+    with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
+        successor = {int(a): int(b) for a, b in (json.load(f).get("successor") or {}).items()}
+    return {u: [{**r, "Ttea": successor.get(r["Ttea"], r["Ttea"])} for r in rows] for u, rows in fm13.items()}
+
+
+def empty_careers(country, out):
+    """[(uid, FM13's rows)] of the players at a club without a career row in the file whom fm13_career can fill (the build and silent_check)."""
+    fm13 = fm13_histories(country)
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
     club, able, rows, clubs = {}, set(), collections.Counter(), fm24_club_ids()
     for r in out:
@@ -2375,6 +2383,118 @@ def fm13_careers_of_empty(country, out, stats):
         stats["FM13 careers of players without one: persons, 2003 row only"] += career[0]["year"] == DB.SEASON_END_YEAR - 1
         stats["FM13 careers of players without one: seasons"] += len(career)
         stats["FM13 careers of players without one: seasons with unknown games"] += sum(r["apps"] == 255 for r in career)
+    return res
+
+
+def _cell_number(cell):
+    m = re.search(r"\d+", str(cell)) if cell is not None else None
+    return int(m.group(0)) if m else None
+
+
+PLAYED = 5            # games of a season in the file that a 0 of FM13 does not replace (user 2026-12-26: Kaká 2000, 27 games)
+
+
+def late_careers(country, out):
+    """[(uid, FM13's rows before the file's first season, [(row as in the file, column, FM13's value)])] of the players whose career
+    starts later than FM13's (user 2026-12-26; César, Lazio: from 2001, FM13 from 1992). Only when both have a season in common (year
+    and club, before 2003/04) with known games. Where the games or goals of such a season differ, FM13, the later game, is right,
+    but for a 0 against PLAYED games or more."""
+    fm13, clubs, last = fm13_histories(country), fm24_club_ids(), DB.SEASON_END_YEAR - 1
+    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
+    rows, able, unsure = collections.defaultdict(list), set(), set()
+    for r in out:
+        m = key.search(r[:400])
+        if not m or int(m.group(1)) not in fm13:
+            continue
+        u, prop = int(m.group(1)), fourcc(m.group(2))
+        if prop == "PCAB":
+            able.add(u)
+        elif prop == "Plhs":
+            if '"lsop" value="3"' in r:
+                rows[u] = []
+            elif not _list_effect(rows[u], r, {"clid": "column_id"}):
+                unsure.add(u)
+    res, gone = [], deleted_persons(out)
+    for u in sorted(able - gone):
+        own = [(_cell_number(x["year"]), x["column_id"], _cell_number(x["apps"]), _cell_number(x["gols"]), x) for x in rows[u] if x]
+        own = [x for x in own if x[0] and 1900 < x[0] < last]
+        if not own:
+            continue
+        first = min(x[0] for x in own)
+        early = [r for r in fm13[u] if 1900 < r["year"] < first and r["Ttea"] in clubs]
+        if not early:
+            continue
+        theirs, ours = collections.defaultdict(list), collections.defaultdict(list)
+        for r in fm13[u]:
+            theirs[r["year"], r["Ttea"]].append(r)
+        for x in own:
+            ours[x[0], x[1]].append(x)
+        known = [k for k in ours.keys() & theirs.keys() if not any(255 in (r["apps"], r["goals"]) for r in theirs[k])
+                 and not any(x[2] in (None, 255) or x[3] in (None, 255) for x in ours[k])]
+        if not known:
+            continue
+        sets = []
+        for k in sorted(known):
+            if len(ours[k]) == len(theirs[k]) == 1 and u not in unsure:       # two rows of one season and club: not told apart
+                (_, _, apps, goals, x), r = ours[k][0], theirs[k][0]
+                if r["apps"] == 0 and apps >= PLAYED:                         # FM13 lacks the season, it does not correct it
+                    continue
+                sets += [(x, col, v) for col, old, v in (("apps", apps, r["apps"]), ("gols", goals, r["goals"])) if old != v]
+        res.append((u, early, sets))
+    return res
+
+
+HISTORY_CELLS = (("year", "integer"), ("yror", "integer"), ("column_id", "Ttea"), ("onln", "boolean"), ("trib", "boolean"), ("ytht", "boolean"),
+                 ("apps", "unsigned"), ("gols", "unsigned"), ("cash", "integer"), ("divi", "competition"), ("info", None), ("hsfl", "integer"),
+                 ("join", "date"), ("leaving", "date"))
+
+
+def history_set(uid, row, col, value):
+    """The set of a number of a career row the file has: row = its cells in _row_fields' form. None when a cell has no known form."""
+    if row.keys() - {c for c, _ in HISTORY_CELLS} or row.get("info") is not None:
+        return None
+    cells = []
+    for c, kind in HISTORY_CELLS:
+        if c not in row:
+            continue
+        v = row[c]
+        if v is None:
+            cells.append(f'\t\t\t\t\t<null id="{c}"/>')
+        elif kind in ("Ttea", "competition"):
+            cells += [f'\t\t\t\t\t<record id="{c}">', f'\t\t\t\t\t\t<large id="{kind}" value="{v * MULT if v < 2 ** 32 else v}"/>', '\t\t\t\t\t</record>']
+        else:
+            cells.append(f'\t\t\t\t\t<{kind} id="{c}" {v}/>')
+    return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>', f'\t\t\t<large id="db_unique_id" value="{uid}"/>',
+                      f'\t\t\t<unsigned id="property" value="{prop_id("Plhs")}"/>', '\t\t\t<record id="new_value">',
+                      f'\t\t\t\t<unsigned id="id" value="{int.from_bytes(col.encode(), "big")}"/>', f'\t\t\t\t<integer id="value" value="{value}"/>',
+                      '\t\t\t\t<integer id="lsop" value="1"/>', '\t\t\t\t<record id="olvl">', *cells, "\t\t\t\t</record>", "\t\t\t</record>",
+                      '\t\t\t<integer id="version" value="3569"/>', f'\t\t\t<integer id="db_random_id" value="{random.randint(1, 999_999_999)}"/>',
+                      "\t\t</record>"])
+
+
+def fm13_careers_of_late(country, out, stats):
+    """The seasons and the numbers of late_careers, after the person's own rows."""
+    from fmretro import person_builder as PB
+    res, name = [], "FM13 seasons before the file's first one"
+    for u, career, sets in late_careers(country, out):
+        now = {}
+        for row, col, value in sets:
+            state = {**row, **now.get(id(row), {})}               # the row as the set before left it
+            r = history_set(u, state, col, value)
+            if not r:
+                stats[f"{name}: numbers not corrected, a row of another form"] += 1
+                continue
+            res.append(r)
+            now.setdefault(id(row), {})[col] = f'value="{value}"'
+        b = PB.Builder(u)
+        for row, yror in history_rows(career, DB.SEASON_END_YEAR):
+            b.history_row(row, yror, blank_unknown=True)
+        res += [to_fm24(r) for r in b.out]
+        stats[f"{name}: persons"] += 1
+        stats[f"{name}: seasons"] += len(career)
+        stats[f"{name}: seasons with unknown games"] += sum(r["apps"] == 255 for r in career)
+        stats[f"{name}: common seasons with FM13's numbers"] += len({id(row) for row, _, _ in sets})
+        stats[f"{name}: persons with such a season"] += bool(sets)
     return res
 
 
@@ -5091,6 +5211,8 @@ def main():
     out = late_person_refs_last(out, stats)
     anew = club_relation_records(country, out, stats)[len(out):] + legends
     out = drop_rewritten(out, anew, stats) + anew                         # last: they name the persons of the file
+    # after the clubs' lists: youth rows without a game would make a legend of who came later as a player (Iniesta, 1996)
+    out += fm13_careers_of_late(country, out, stats)
     out = persons_last(out, stats)
     out = retired_number_deletes(country, stats) + out                   # first: before any person record
     person_check(country, out)

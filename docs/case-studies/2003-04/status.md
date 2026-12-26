@@ -7,11 +7,11 @@ Keep this page short: update the state, move finished items to the log. Steps of
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
-`output/2003/fm24/italy_fm24_imported_2026-12-26.xml`. Corrected after it, for a next import (`italy_fm24_next_import_2026-12-26.xml`, 438,258
+`output/2003/fm24/italy_fm24_imported_2026-12-26.xml`. Corrected after it, for a next import (`italy_fm24_next_import_2026-12-26.xml`, 447,229
 records; when: the user's choice): three players who are not in the game (no birth date), 97 career rows without a club, Gaetano Calvaresi's
 career and contracts. Not seen yet: a print of the Persons tab.
 
-**Spain, Brazil: ready, not imported yet** (`<country>_fm24_delivered_2026-12-26.xml`; 379,912 and 221,479 records); person and club checks 0, no list
+**Spain, Brazil: ready, not imported yet** (`<country>_fm24_delivered_2026-12-26.xml`; 386,664 and 226,607 records); person and club checks 0, no list
 row lost, no position the editor would change, no person in two files. Italy is built with `--no-manual-edits --balance-players`, the others with
 `--balance-players`. Known leftovers: clubs without a goalkeeper (Italy 22, Spain 14, Brazil 5; the larger squads: Paternò, Ituano, Santo André,
 Granada), high PA with few attributes (Italy 7, Spain 18, Brazil 63), Álex Monserrat at two clubs (Calahorra, Villajoyosa; no source for the
@@ -19,8 +19,8 @@ right one), a favourite person of Elpys José Espinal (Italy) whom the file dele
 
 **England: confirmed in the game (user, 2026-12-26).** Imported file: 638,331 records, no failed change in the editor, merged, day-one save
 compared with the file (log, end). Kept as `output/2003/fm24/england_fm24_imported_2026-12-26.xml`. Corrected after it, for a next import
-only (`england_fm24_next_import_2026-12-26.xml`, 647,204 records; when: the user's choice): Mário Jardel, twice at Bolton; the positions of 194
-players and Robert Pirès; the empty careers of 354 players. Known leftovers: Doung Thach (PA 140, 3 attributes), Hereford (82070144) with 17 players,
+only (`england_fm24_next_import_2026-12-26.xml`, 659,164 records; when: the user's choice): Mário Jardel, twice at Bolton; the positions of 194
+players and Robert Pirès; the empty careers of 354 players; the careers that start late. Known leftovers: Doung Thach (PA 140, 3 attributes), Hereford (82070144) with 17 players,
 Worthing without a goalkeeper, one favourite person who may be blank, Tom Williamson's PA (61 in the file, 129 in the game,
 cause not found), Benoît Cheyrou (no club; to be settled with France). Not checked: the null and void 2020/21 seasons (cnod).
 
@@ -29,6 +29,8 @@ Argentina, Portugal...). No size cutoff: every country with an active league in 
 others go to "rest of the world" (user, 2026-12-25).
 
 **Rules in force**
+- A change of a rule updates code, pages and checks, tested on the last file; the XML is built when the user is about to evaluate a country (user 2026-12-26).
+  Waiting for a build: nothing.
 - Persons at a club the FM24 database lacks become free agents (`free_absent_club_persons`); CLUB CHECK must be 0
   (user 2026-12-16).
 - Manual editor edits are captured by `python -m retro2003.editor_edits` into
