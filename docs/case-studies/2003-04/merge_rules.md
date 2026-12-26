@@ -115,7 +115,7 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
   the persons found by id first, then by name. Coaches follow the same date rule (Cuca, 2011). A legend's namesake stays linked (user).
 - A club list written anew drops the earlier records of the same list, and no row names a person the file deletes (2026-12-26).
 - Favourite / disliked clubs of a person the Empty Database deletes: the port's deletes are applied by club, not by row; favourite
-  persons the port only deletes are one clear (2026-12-26). Exceptions that stay: `fm24_layer.KEEP_CLUBS` (user 2026-12-26:
+  persons the port only deletes are one clear (2026-12-26). Exceptions that stay: `layer.base_lists.KEEP_CLUBS` (user 2026-12-26:
   Cristiano Ronaldo, Real Madrid), one by one, never a general rule (it would bring back ties made after 2003).
 - Reputations left out for players of the national divisions with CA 110+, reputation below 80 and no wage.
 
