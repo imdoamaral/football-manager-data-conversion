@@ -78,11 +78,11 @@ country file in `output/2003/src`, not values the build takes from saves. Withou
 values, those FM 2008 does not have at 15 or more go first (our choice, the user set no order). One player decided by hand: Robert Pirès
 (`POSITIONS_DECIDED`).
 
-**Empty careers (user, 2026-12-26; `fm24_layer.empty_careers`):** a player at a club without a career row after the CM 03/04 step takes FM13's seasons
+**Empty careers (user, 2026-12-26; `layer.careers.empty_careers`):** a player at a club without a career row after the CM 03/04 step takes FM13's seasons
 before 2003/04. When FM13 has none, its rows of 2003 (= 2003/04) at other clubs, only if all have 0 games (Cesc Fàbregas, Barcelona). A career the
 file has is never changed. Unknown games and goals (255 in FM13) stay empty, never 255 and never a number. Rows at a club FM24 lacks are left out.
 
-**Careers that start late (user, 2026-12-26; `fm24_layer.late_careers`):** a player with a career takes FM13's seasons before his first one, those with 0
+**Careers that start late (user, 2026-12-26; `layer.careers.late_careers`):** a player with a career takes FM13's seasons before his first one, those with 0
 or unknown games too (they count for the days in the nation and at the club), when both have a season in common (year and club, before
 2003/04) with known games. Where the games or goals of a season in common differ, FM13, the later game, is right; an unknown number never replaces a known one, nor does a 0 replace 5 games or more (user),
 and two rows of one season and club are left alone. Written after the clubs' lists, which do not use them (a youth row without a game would make Iniesta

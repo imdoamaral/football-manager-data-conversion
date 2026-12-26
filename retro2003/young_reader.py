@@ -24,7 +24,7 @@ from fmretro import db_profile as DB
 from fmretro.person_builder import Builder
 from retro2003 import fm13_db_reader as X
 from retro2003.cm0304_reader import FILE_YEARS, MULT
-from retro2003.fm24_layer import history_rows
+from retro2003.layer.careers import history_rows
 
 
 def records(w, v, history, home):

@@ -5,6 +5,7 @@ import unittest
 
 from fmretro import db_profile as DB
 from retro2003 import fm24_layer as L
+from retro2003.layer.careers import history_rows
 from retro2003.layer.positions import editor_positions, positions_of_2003
 from retro2003.layer.lists import replay_history
 from retro2003.layer.records import port_history_to_fm24, shift_new_value_date, to_fm24
@@ -168,7 +169,7 @@ class Positions(unittest.TestCase):
 class History(unittest.TestCase):
     def rows(self, *years):
         row = {"Ttea": 1100, "competition": 32, "apps": 10, "goals": 1, "flag": 0}
-        return L.history_rows([{**row, "year": y} for y in years], DB.SEASON_END_YEAR)
+        return history_rows([{**row, "year": y} for y in years], DB.SEASON_END_YEAR)
 
     def test_order_within_a_year(self):
         self.assertEqual([(r["year"], n) for r, n in self.rows(2001, 2002, 2002)], [(2001, 0), (2002, 1), (2002, 2)])

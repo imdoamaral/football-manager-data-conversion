@@ -1,7 +1,7 @@
 """
 cm0304_history.py
 Careers of the Championship Manager 03/04 original database for the players the port created: most have no history row there
-(user, 2026-12-24: Marques, seen in a game of Brazil). fm24_layer.cm0304_careers writes them only for the players whose history
+(user, 2026-12-24: Marques, seen in a game of Brazil). layer.careers.cm0304_careers writes them only for the players whose history
 is empty; a history that exists is never touched.
 
 The pair player - CM 03/04 person needs a proof, one candidate on each side:

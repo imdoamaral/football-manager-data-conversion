@@ -23,7 +23,7 @@ from fmretro.person_builder import Builder
 from fmretro.readers import cm0304 as R
 from fmretro.readers.cm0304 import (ATTRIBUTES, NONE, PERSONALITY, TABLES, day, load, name_tables, nation_ids, person,
                                     positions, u32)
-from retro2003.fm24_layer import history_rows
+from retro2003.layer.careers import history_rows
 
 MULT = 2 ** 32 + 1
 FILE_YEARS = 19                     # 2003 dates → the FM23 port's
