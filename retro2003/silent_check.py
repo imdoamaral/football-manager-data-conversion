@@ -24,6 +24,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
     - career rows at a club FM24 lacks whose name is that of a club of the rosters json: a row without a club in the game (Fermana)
+    - an injury proneness other than the source of his birth date gives: FM13's for those born in 1984 or later, FM 2008's for the
+      others (Andrew Davies: the rule had used the wrong birth date, corrected later in the build)
     - the port's "duplicate person" operation, which the editor runs (the second Luis Enrique)
   in the game (only with a save of a game started with the file)
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
@@ -52,6 +54,7 @@ import sys
 from extras.player_balancing import balance as B
 from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
+from retro2003 import editor_edits
 from retro2003 import fm24_layer as L
 from retro2003.fm24_club_relations import ROW
 
@@ -158,6 +161,28 @@ def position_order(records):
         if max(v for _, v in rows) > 1:                         # a non-player otherwise
             file, editor = dict(rows), L.editor_positions(rows)
             res += [(u, f, v, editor[f]) for f, v in file.items() if max(v, 1) != max(editor[f], 1)]
+    return res
+
+
+def injury_of_birth(country, persons):
+    """[(uid, birth year in the file, value in the file, value of the rule)] of the persons FM13 and FM 2008 both give an injury
+    proneness (fm24_layer.fm08_fill). A manual edit of the user counts as right."""
+    sources = []
+    for game in ("fm13", "fm08"):
+        with open(DB.src(f"{country}_{game}.json"), encoding="utf-8") as f:
+            sources.append(json.load(f))
+    edited = {(int(e["uid"]), e["value"]) for e in editor_edits.load(country) if e["property"] == "PDij"}
+    res = []
+    for k in sources[0].keys() & sources[1].keys():
+        u = int(k) * MULT if int(k) <= NONE32 else int(k)
+        fm13, fm08 = ((s[k].get("hidden") or {}).get("PDij") for s in sources)
+        year, in_file = value(persons.get(u, {}).get("Pdob"), r'id="new_value"[^>]*year="(\d+)"'), value(persons.get(u, {}).get("PDij"))
+        if not (fm13 and fm08 and year and in_file) or (u, in_file) in edited:
+            continue
+        born = int(year) - L.FM13_SHIFT
+        rule = fm13 if born >= 1984 else fm08
+        if int(in_file) != rule:
+            res.append((u, born, int(in_file), rule))
     return res
 
 
@@ -436,6 +461,8 @@ def main():
                  if max(int(value(persons.get(u, {}).get(k)) or 0), 1) != max(x, 1)]
         if other and u in persons:
             found["positions other than the 2003 rule's"].append(f"{who(u)}: {'; '.join(other)}")
+    for u, born, in_file, rule in injury_of_birth(country, persons):
+        found["injury proneness other than the birth date's rule"].append(f"{who(u)}, born {born}: {in_file}, rule {rule}")
     for u, career in L.empty_careers(country, records):
         found["empty club history FM13 can fill"].append(f"{who(u)}: {len(career)} rows from {career[0]['year']}")
     for u, career, _ in L.late_careers(country, [r + "\n\t\t</record>" for r in records]):

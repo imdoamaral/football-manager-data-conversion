@@ -3706,6 +3706,14 @@ def positions_of_2003(own, fm13, fm08):
     return res
 
 
+def born_from_1984(k, dob):
+    """Whether FM13's injury proneness stays over FM 2008's (user 2026-12-23: Messi 14 in FM 2008, 5 in FM13 and the retro DB).
+    k: the person's key in the readers' files; dob: the date of the sources (iso) - a date of BIRTH_DATES, written only at
+    the end of the build, goes first (Andrew Davies, 1979 in the file: 14 -> 10; 2026-12-26)."""
+    by_hand = BIRTH_DATES.get(int(k) * MULT if int(k) < 2 ** 32 else int(k))
+    return (by_hand[0] if by_hand else int((dob or "0")[:4])) >= 1984
+
+
 def fm08_fill(country, data, stats, out):
     """FM 2008 overlay (merge_rules.md; the game's own database, user 2026-12-24 - before that a 2007/08 retro XML built on
     it, since 2026-12-16): for each 2003/04 person, the field groups FM13 gives no value for (positions / feet / hidden all
@@ -3763,13 +3771,16 @@ def fm08_fill(country, data, stats, out):
             g = {x: y for x, y in g.items() if x != "positions"}
         v = merged.setdefault(k, {})
         used = False
+        # CM 03/04 has the same date for the same id (user 2026-12-24); also over the file's date of a pair confirmed one by one
+        # (Paul Gallagher, Nathan Clarke, England 2026-12-26). First: the injury proneness below depends on it
+        if g.get("dob_confirmed") and (not v.get("dob") or v.get("match") == "confirmed"):
+            v["dob"] = g["dob"]
         a, b = main_positions(now.get(k, {})), main_positions(g.get("positions") or {})
         if a and b and not a & b and not any((v.get("positions") or {}).values()):
             g = {x: y for x, y in g.items() if x != "positions"}
             stats["FM 2008: positions left at 2003's, no main one in common"] += 1
         pdij = (g.get("hidden") or {}).get("PDij")
-        if pdij and (v.get("hidden") or {}).get("PDij") and (v.get("dob") or "") >= "1984":
-            # born 1984 or later: FM13's (user 2026-12-23: Messi 14 in FM 2008, 5 in FM13 and the retro DB)
+        if pdij and (v.get("hidden") or {}).get("PDij") and born_from_1984(k, v.get("dob")):
             stats["FM 2008: injury proneness left at FM13's (born 1984+)"] += v["hidden"]["PDij"] != pdij
             pdij = None
         if pdij and any(x for x in (v.get("hidden") or {}).values() if x) and v["hidden"].get("PDij") != pdij:
@@ -3792,10 +3803,6 @@ def fm08_fill(country, data, stats, out):
             v["relations"] = [*(v.get("relations") or []), *g["relations"]]
             stats["FM 2008: favourite / disliked clubs (persons)"] += 1
             used = True
-        # CM 03/04 has the same date for the same id (user 2026-12-24); also over the file's date of a pair confirmed one by one
-        # (Paul Gallagher, Nathan Clarke, England 2026-12-26)
-        if g.get("dob_confirmed") and (not v.get("dob") or v.get("match") == "confirmed"):
-            v["dob"] = g["dob"]
         for f, x in (g.get("body") or {}).items():       # height / weight: FM 2008 over FM13 (user 2026-12-20:
             if x and v.get(f) != x:                       # 2007/08 is closer to 2003/04 than FM13's 2012)
                 stats[f"FM 2008: {f} ({'over FM13' if v.get(f) else 'FM13 has none'})"] += 1

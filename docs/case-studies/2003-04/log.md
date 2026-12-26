@@ -1288,4 +1288,13 @@ FM 2008 row of the open items, as it was:
 - Tested in copies of the project, the four countries: old code against new code = same records, same order (Italy 447,335, Spain 387,165,
   Brazil 226,632, England 659,570 as the comparison counts them: a little above the build's own count, which takes some groups of
   records as one); two builds with the new code = identical files. No XML of `output/` was written again.
-- Against the files of the same day, before FM13 was read again: Spain 55 favourite / disliked records more, England 33, as expected.
+- Against the files of the same day, before FM13 was read again: Spain 55 favourite / disliked records more, England 33, as expected. One more in
+  England, not expected: Andrew Davies (1915388492), injury proneness 14 → 10. `england_fm13.json`, read again, has him born in 1979, not 1984, so the
+  rule for those born from 1984 on (FM13's value stays) no longer takes him. Corrected below.
+
+## 2026-12-26 - injury proneness by the corrected birth date
+- The rule (born 1984 or later: FM13's; before: FM 2008's) ran before the birth date was corrected. Andrew Davies (1979 in the file, 1984 by hand)
+  10 → 14 and Paul Gallagher (1983 in the file, 1984 in FM 2008 and CM 03/04) 2 → 6. `fm24_layer.born_from_1984`.
+- New check in silent_check: an injury proneness other than the source of the birth date gives. On the current files: Italy, Spain, Brazil 0,
+  England 1 (Gallagher; Davies was right in it, and wrong only from FM13's new reading on).
+- The four builds simulated without writing an XML, old rule against new: only these 2 records of England change; the check is 0 in all four.
