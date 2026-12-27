@@ -116,6 +116,13 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
   With a career, the rule of the club legends (joined from 2000/01 on = deleted) reaches more persons; namesakes are told apart by the id.
 - Alternative stadiums (`Calt`) cleared where the file changes the club's stadium. Affiliations (`Cafl`) only where the original clears them; after our clear FM24's reserve teams are linked again (`layer/affiliations.py`).
 - Club legends / icons: deleted when the person came to the club from 2003 on by FM24's career, else FM13's, whether or not he is in the file.
+- Two created persons with the same high half of the uid: the merge keeps one, so one of them gets a high half of his own in the split (`fmretro/created_ids.py`;
+  Verza, 2026-12-27). `silent_check` finds new pairs.
+- A created person who is a legend or icon and a favourite of the same club keeps the favourite row only: with both the game shows him twice
+  (test in the game, 2026-12-27; `layer/created_legends.py`). A person under FM24's own id keeps both.
+- A created legend or icon, no favourite, whose number in the file is 2002042189 or higher becomes a favourite with the same level and role: the merge gives
+  those numbers to other persons, and his row does not show (Mauro Silva; user, 2026-12-27). The favourite's `perm` is true for a row of
+  `Clgl` (shown among the legends / icons), false for one of `CIcl` (shown among the favoured personnel).
 - The club lists of persons (legends, icons, favourites, disliked) are written anew when any row changes: one clear, then the rows that stay,
   the persons found by id first, then by name. Coaches follow the same date rule (Cuca, 2011). A legend's namesake stays linked (user).
 - In these lists a player who is a non-player too (type 3, the future coaches) counts as a player (user, 2026-12-27; `persons.person_facts`).

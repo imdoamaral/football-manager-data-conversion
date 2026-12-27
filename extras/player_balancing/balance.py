@@ -40,8 +40,10 @@ DRAW = {-10: (170, 200), -95: (160, 190), -9: (150, 180), -85: (140, 170), -8: (
         -7: (110, 140), -65: (100, 130), -6: (90, 120), -55: (80, 110), -5: (70, 100), -45: (60, 90), -4: (50, 80)}
 # read in the editor (user 2026-12-23): Saviola, Fernando Torres, Joaquin
 RECOMMENDED_CA = {3100367: 162, 821112: 150, 814555: 178}
-# {file uid: (CA, PA, reason)} decided by the user for one player, outside the rules' ages
-DECIDED = {383181612376557411: (72, 172, "decided by the user: 13, turns 14 in September; PA = FM13's, CA = PA - 100")}  # Pato
+# {file uid: (CA, PA, reason)} decided by the user for one player: they replace the CA / PA rules
+DECIDED = {383181612376557411: (72, 172, "decided by the user: 13, turns 14 in September; PA = FM13's, CA = PA - 100"),  # Pato
+           # Messi (2026-12-27): off the ball and work rate raised by the thirds take about 4 CA, which the game took from the others
+           7458500 * MULT: (144, 200, "decided by the user: 140 + what off the ball and work rate cost")}
 # {file uid: {attribute: value}} decided by the user for one player: they replace the rule of thirds
 DECIDED_ATTRIBUTES = {108625 * MULT: {"PDac": 12, "PDal": 11, "PDpc": 11}}     # John Terry: FM 2008's (2026-12-26)
 # file keys, aged 14-21, whose CA was already estimated when a 2007/08 retro XML (same values) stood between FM13 and FM 2008:

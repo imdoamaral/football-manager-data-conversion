@@ -153,6 +153,10 @@ SAME_PERSON = {
     3289447181208304914: 1737415767606215680,  # Manuel Carou → Añon Carou: the one with a career; one person in CM 03/04
     2064844497705663606: 203066072850136215,   # Arnau Riera: Barcelona copy → Barcelona B, where FM13's career has him in 2003
     450315885489733564: 2000066672,       # Mario Jardel, Bolton: his names split in another way; kept = the one with a career
+    # Spain's day-one save (user, 2026-12-27); kept = the one at the club CM 03/04 has him at
+    6704094: 3293285670788177499,         # Angel Amarilla, Valencia: the FM24-less id has a first name only, no surname nor nation
+    3305226109367786669: 2975032008653578422,   # Alex Monserrat, Calahorra copy → Villajoyosa
+    3836849275706711209: 4135899816938348896,   # Jorge Fernandez, Calahorra copy → Corralejo; the career moves to the kept one
 }
 
 

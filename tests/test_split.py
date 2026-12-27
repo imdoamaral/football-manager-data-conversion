@@ -9,12 +9,14 @@ import unittest
 from unittest import mock
 
 from fmretro import db_profile as DB
+from fmretro.created_ids import OWN_HIGH_HALF
 from tests import records as S
 
 ROMA, BARCELONA = 1100, 1708                 # clubs of reference/2003/rosters/italy.json and spain.json
 ITALY, SPAIN = 776, 796                      # nations (NNAT_NATION)
 STAYS, LEAVES, RELEASED, DELETED, ADDED = (n * S.MULT for n in (101, 102, 103, 104, 105))
 CREATED = 808494433944894468
+VERZA, CANELLA = 3558242564055669964, 3558242564057666261      # one high half: the merge keeps one of them
 
 
 def contract(uid, club, old):
@@ -38,6 +40,8 @@ SOURCE = [
     S.changed(S.CONTRACT_DELETED, DELETED, old='"2199"', new=f'"{ROMA}"'), deleted(DELETED),
     S.CREATION, contract(CREATED, ROMA, BARCELONA),
     S.changed(S.CONTRACT_DELETED, ADDED, old='"2199"', new=f'"{ROMA}"'), deleted(ADDED),
+    S.CREATION.replace(str(CREATED), str(VERZA)),
+    contract(VERZA, BARCELONA, ROMA), contract(CANELLA, BARCELONA, ROMA),
 ]
 # deleted by the source at his old club in Italy, and in the list of players added to Spain (Joãozinho: Spain's file and Brazil's list)
 ADDED_TO_SPAIN = contract(ADDED, BARCELONA, ROMA)
@@ -83,6 +87,13 @@ class Ownership(unittest.TestCase):
 
     def test_person_added_to_a_country_is_in_no_other_file(self):
         self.assertEqual((self.italy.count(ADDED), self.spain.count(ADDED)), (0, 1))
+
+    def test_created_person_with_the_high_half_of_another(self):
+        own = OWN_HIGH_HALF[VERZA]
+        self.assertEqual((self.spain.count(VERZA), self.spain.count(own), self.spain.count(CANELLA)), (0, 2, 1))        # creation and contract
+        for old, new in OWN_HIGH_HALF.items():
+            self.assertEqual(new & 0xFFFFFFFF, old & 0xFFFFFFFF)                    # the DBIDs in the records stay right
+        self.assertEqual(len({u >> 32 for u in (*OWN_HIGH_HALF, *OWN_HIGH_HALF.values())}), 2 * len(OWN_HIGH_HALF))
 
 
 if __name__ == "__main__":

@@ -20,7 +20,9 @@ The approach comes first; the converted databases are its examples. Write public
   - the form: `records` (a record), `lists` (list operations and their replay), `port` (the port's records), `references` (and nations)
   - the persons: `persons` (who one is), `identity` (names, creation), `duplicates`, `fields`, `positions`, `careers`, `career_gaps`, `port_history`, `person_lists`
   - the sources: `port_base` (the port and FM19: first half of the build), `overlay` (FM13 / FM 2008)
-  - the clubs: `clubs`, `affiliations` (reserve teams), `club_lists` (legends, favourites); `base_lists` (lists FM24 already fills); `checks` (edits by hand, end of the build)
+  - the clubs: `clubs`, `affiliations` (reserve teams), `club_lists` (legends, favourites), `created_legends` (a created legend as a favourite); `base_lists` (lists FM24 already fills); `checks` (edits by hand, end of the build)
+
+  `retro2003/international.py` is no part of a country's build: titles of the national teams and awards, one file imported once
 
   They never import `fm24_layer`; who needs one of their functions imports it from its module
 - `docs/approach/` — the method, step by step; `adapting.md` for a new version, database or task
