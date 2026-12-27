@@ -1329,3 +1329,12 @@ FM 2008 row of the open items, as it was:
   identities and FM23 persons read again at 16:23 - 16:33, and the splits older than Italy's rosters json (6 successors added, no division changed).
 - Brazil run again in a copy, most of the steps listed: the content is the same (the XMLs differ in `db_random_id` only), so its warnings are about dates
   only. Not checked: `fm24_db_persons.json` (the copy had only Brazil's built file), the scripts that need the FM24 save, and the other countries.
+
+## 2026-12-27 - Spain and England built; a person in two files
+- Built with FM13 read again (and FM 2008, CM 03/04, FM24's relations and database after it). Spain 58 records more: favourite / disliked clubs, and Juan
+  José Cañas (1401), now with FM24's relations. England 659,197 records: 33 more, and Paul Gallagher's injury proneness 2 → 6. Checks 0.
+- Joãozinho (19010554), a young player added to Brazil, was deleted by Spain's file, where the source has his old club: the splitter left the added
+  players out of their own country's file only. Now out of every file (`tests/test_split.py`), and silent_check looks for a person in the built files
+  of two countries: he was the only one of the four. Already in the files of 2026-12-26.
+- Spain split, read and built again: 386,719 records, 3 fewer, all his. Kept as `spain_fm24_delivered_2026-12-27_v2.xml` (the one without `_v2` still has
+  him) and `england_fm24_next_import_2026-12-27.xml`. Not imported yet.

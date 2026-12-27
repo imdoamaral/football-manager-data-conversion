@@ -74,7 +74,7 @@ DOB = "src/{c}_original_dob.json"         # written by the build for the readers
 STEPS = (
     Step("retro2003.cm0304_reader", "{c}", (CM_PLAYERS, NATION), ("src/{c}_cm0304.xml",), only_with=CM_PLAYERS),
     Step("retro2003.young_reader", "{c}", (YOUNG, NATION), ("src/{c}_young.xml",), unjudged=(CLUB_IDS,), only_with=YOUNG),
-    Step("fmretro.split_fm_xml", "{c}", ("MASTER", ROSTER), (XML,), optional=("ref/rosters/*.json", "src/{c}_cm0304.xml", "src/{c}_young.xml")),
+    Step("fmretro.split_fm_xml", "{c}", ("MASTER", ROSTER), (XML,), optional=("ref/rosters/*.json", "src/*_cm0304.xml", "src/*_young.xml")),
     Step("retro2003.fm19_save_reader", "", ("VALIDATION_SAVE", "VALIDATION_XML"), (FM19, "src/fm19_history_blocks.json")),
     Step("retro2003.fm19_match", "", (FM19, "VALIDATION_XML", "MASTER", "SAVE"), ("src/fm19_fm23_match.json",), unjudged=(XML, FINAL)),
     Step("retro2003.fm19_lost_fields", "{c}", (XML, FM19, "src/fm19_fm23_match.json", "VALIDATION_XML"), ("src/{c}_fm19_compare.json",)),

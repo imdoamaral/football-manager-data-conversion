@@ -13,7 +13,7 @@ from tests import records as S
 
 ROMA, BARCELONA = 1100, 1708                 # clubs of reference/2003/rosters/italy.json and spain.json
 ITALY, SPAIN = 776, 796                      # nations (NNAT_NATION)
-STAYS, LEAVES, RELEASED, DELETED = (n * S.MULT for n in (101, 102, 103, 104))
+STAYS, LEAVES, RELEASED, DELETED, ADDED = (n * S.MULT for n in (101, 102, 103, 104, 105))
 CREATED = 808494433944894468
 
 
@@ -37,13 +37,16 @@ SOURCE = [
     S.changed(S.CONTRACT_DELETED, RELEASED, old='"2199"', new=f'"{ROMA}"'), nationality(RELEASED, SPAIN),
     S.changed(S.CONTRACT_DELETED, DELETED, old='"2199"', new=f'"{ROMA}"'), deleted(DELETED),
     S.CREATION, contract(CREATED, ROMA, BARCELONA),
+    S.changed(S.CONTRACT_DELETED, ADDED, old='"2199"', new=f'"{ROMA}"'), deleted(ADDED),
 ]
+# deleted by the source at his old club in Italy, and in the list of players added to Spain (Joãozinho: Spain's file and Brazil's list)
+ADDED_TO_SPAIN = contract(ADDED, BARCELONA, ROMA)
 
 
 def split(country):
     """The uids of the records the split writes for the country: [uid], the nested one for a creation."""
     source = '<record>\n\t<list id="db_changes">\n' + "".join(r + "\n" for r in SOURCE) + "\t</list>\n</record>\n"
-    with S.SourceFolder({"source.xml": source}) as folder, mock.patch.object(DB, "MASTER", os.path.join(folder, "source.xml")), \
+    with S.SourceFolder({"source.xml": source, "spain_young.xml": ADDED_TO_SPAIN + "\n"}) as folder, mock.patch.object(DB, "MASTER", os.path.join(folder, "source.xml")), \
             mock.patch.object(sys, "argv", ["split_fm_xml", country]), contextlib.redirect_stdout(io.StringIO()):
         runpy.run_module("fmretro.split_fm_xml")
         with open(os.path.join(folder, f"{country}.xml"), encoding="utf-8") as f:
@@ -76,7 +79,10 @@ class Ownership(unittest.TestCase):
 
     def test_every_record_in_one_file_only(self):
         self.assertEqual(set(self.italy) & set(self.spain), set())
-        self.assertEqual(len(self.italy) + len(self.spain), len(SOURCE))
+        self.assertEqual(len(self.italy) + len(self.spain), len(SOURCE) - 2 + 1)         # ADDED: his two records of the source, his new one
+
+    def test_person_added_to_a_country_is_in_no_other_file(self):
+        self.assertEqual((self.italy.count(ADDED), self.spain.count(ADDED)), (0, 1))
 
 
 if __name__ == "__main__":
