@@ -60,6 +60,7 @@ from retro2003.layer.port_base import (Port, achievements, careers_the_port_dele
 from retro2003.layer.records import ADDR_ID, FOOTER, HEADER, MULT, PLHS_ID, UID_RE, from_template, prop_id
 from retro2003.layer.lists import persons_last
 from retro2003.layer.positions import natural_position_first
+from retro2003.layer.career_gaps import fill_career_gaps
 from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late
 from retro2003.layer.port import port_file, port_record
 from retro2003.layer.persons import ORPHAN_ABSENT
@@ -237,6 +238,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = drop_rewritten(out, anew, stats) + anew                         # last: they name the persons of the file
     # after the clubs' lists: youth rows without a game would make a legend of who came later as a player (Iniesta, 1996)
     out += fm13_careers_of_late(country, out, stats)
+    out += fill_career_gaps(country, out, stats)
     out = persons_last(out, stats)
     out = retired_number_deletes(country, stats) + out                   # first: before any person record
     return out

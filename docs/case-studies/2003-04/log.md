@@ -1360,3 +1360,20 @@ FM 2008 row of the open items, as it was:
 - Confirmed in the editor (user, 2026-12-27): `spain_barcelona_b_test_fm24.xml`, only Barcelona's 10 affiliation changes, all applied; Barcelona shows
   in Barcelona B's affiliations, so the editor fills the B team's side itself. Still to be seen in game, after Spain's next build.
 - FM24 already links Málaga and Málaga B (type 4): the three failed edits of this import wrote a link that was there.
+
+## 2026-12-27 - Seasons lost in the careers of created persons
+- User, in game: Amedeo Carboni (Valencia) without 1990/91-1996/97. The source has them (Roma). Also lost: Fernando 1995-1996, Marchegiani 1986-1990 and
+  1992. One cause: some of the port's operations have the cell `hsfl` as text in the old row and the rows of the list have it as a number. They named no row
+  for the port's author either, who did the edit again right after; the FM24 form writes both alike, so here they counted.
+- `layer/port_history.py`: such operations are left out of a career when more of its other operations then find their row. Scored in the four countries:
+  without them nothing is left over in any of the 29 careers concerned. Built in a separate folder with and without the rule: only career records change, the
+  three careers get their seasons back; England 4 careers change in one row (3 nearer to CM 03/04, 1575600194583167811 loses one goal).
+- silent_check: a season the port writes for a created person and the file lacks. Current files: these 3 persons only; after the rule 0 in the four countries.
+- Seasons the source itself lacks inside a career, FM13 or CM 03/04 having them: 187 persons, 275 seasons, listed for the user in
+  `output/2003/fm24/career_gaps_to_check.md`; NOT applied. Of them 12 are no gap: the season stands under another year with the same games and goals
+  (Marchegiani, Seaman, José Mari, Yordi), and filling it would write it twice; 28 name a club FM24 lacks.
+- No country built again: the rule goes into the next builds (Spain, Italy, England).
+
+- User, same day: apply group A of the list only (131 persons, 189 seasons: Italy 102 / 137, Spain 6 / 6, Brazil 4 / 5, England 19 / 41). New
+  `layer/career_gaps.py`, by the list's criteria and not by a list of names. Built in a separate folder: the same persons and seasons as the list, the 56 of
+  groups B, C and D untouched, no failing edit, checks 0. silent_check reports a sure season still missing. In the next builds of the four countries.

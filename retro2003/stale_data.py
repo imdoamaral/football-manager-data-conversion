@@ -114,7 +114,8 @@ STEPS = (
          # the nation tables are a cache of the FM19 file, for one nation id; the other two the build writes itself
          unjudged=(CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
          code=("retro2003/layer/*.py", "retro2003/attributes.py", "retro2003/cm0304_clubs.py")),
-    Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, FM13, FM08, "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json"), ("out/{c}_silent_check.md",),
+    Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, FM13, FM08, "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
+                                           "src/{c}_cm0304_history.json"), ("out/{c}_silent_check.md",),
          optional=(CLUBS,), unjudged=(CLUB_IDS,)),
 )
 

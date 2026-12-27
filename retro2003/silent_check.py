@@ -20,6 +20,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player at a club with no name, or whose contract ends before the game starts
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
+    - a season the port writes for a person it creates and the file does not have (Carboni, Roma 1990-1996; layer.port_history)
+    - a season missing inside a career that FM13 or CM 03/04 give for sure (Paolo Maldini 1984/85; layer.career_gaps)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
@@ -67,7 +69,9 @@ from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
 from retro2003.layer.club_lists import LEGEND_SINCE
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
+from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
+from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.records import deleted_persons
@@ -524,6 +528,10 @@ def main():
             found["created player without a birth date (the game leaves him out)"].append(who(u))
     for (old, name, new, now), n in renamed_clubs(records, roster).items():
         found["career rows at a club FM24 has under another id"].append(f"{name} ({old}) = {now} ({new})? {n} rows")
+    for u, rows in career_gaps(country, [r + "\n\t\t</record>" for r in records]).items():
+        found["season missing inside a career"].append(f"{who(u)} ({u}): {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+    for u, seasons in lost_seasons_of(country, (r + "\n\t\t</record>" for r in records)).items():
+        found["season of the port lost"].append(f"{who(u)} ({u}): {', '.join(f'{year} (club {club})' for year, club in seasons)}")
     for u, year in after_last_season(records).items():
         found[f"club history row after {LAST_SEASON}"].append(f"{who(u)}: {year}")
     if save:

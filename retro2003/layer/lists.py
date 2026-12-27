@@ -35,9 +35,9 @@ def history_state(olvl):
 
 def replay_history(recs, skipped=None, new_on_blank=False):
     """Plhs records of a created person (empty list in FM24) → the final rows; operations that name no
-    row are skipped (as the editor does); None if a value is not understood."""
+    row are skipped (as the editor does), their indexes go to skipped; None if a value is not understood."""
     rows = []
-    for r in recs:
+    for n, r in enumerate(recs):
         op = int(re.search(r'lsop" value="(\d)"', r).group(1))
         if op == 0:
             rows.append(None)                    # blank row: its form is read from the next set's olvl
@@ -54,7 +54,7 @@ def replay_history(recs, skipped=None, new_on_blank=False):
                 rows.append(olvl)
             elif idx is None:
                 if skipped is not None:
-                    skipped.append(op)
+                    skipped.append(n)
                 # the operation names no row: the editor skips it too (Marchegiani 784962509993573680: the port
                 # sets more rows than its duplicates made - 4 "Entrada editada" Não, Italy import 2026-12-08)
                 continue

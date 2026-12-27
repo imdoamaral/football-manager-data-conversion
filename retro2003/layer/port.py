@@ -8,6 +8,7 @@ import os
 
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
+from retro2003.layer.port_history import unnamed_history_operations
 from retro2003.layer.records import (ADDR_ID, COPY_ID, DELE_ID, MULT, PACL_ID, PBNL_ID, PLHS_ID, PNRS_ID, PROP_RE, PWES_ID, RID_RE, UID_RE,
                                      olvl_block, port_history_to_fm24, port_pnrs_to_fm24)
 
@@ -31,10 +32,14 @@ def revived_persons(country):
 def port_file(path):
     """Records of the country file (split), without the deletes of COPIED_PERSONS and without the port's 'duplicate
     person' operations (COPY): the FM24 editor runs them on import and makes a second person under a new id, from FM24's
-    data (Luis Enrique 2002043015, user 2026-12-23). The persons they were for have their own records in the file."""
+    data (Luis Enrique 2002043015, user 2026-12-23). The persons they were for have their own records in the file.
+    Career operations that named no row for the port's author are left out too (port_history)."""
     revived = revived_persons(os.path.basename(path)[:-4])
+    unnamed = unnamed_history_operations(path)
     for r in H.records(path):
         if f'value="{COPY_ID}"' in r[:400]:
+            continue
+        if f'value="{PLHS_ID}"' in r[:400] and (int(UID_RE.search(r).group(1)), RID_RE.search(r).group(1)) in unnamed:
             continue
         if DELE_ID in r[:400] and any(f'value="{p * MULT}"' in r[:300] for p in COPIED_PERSONS):
             continue
