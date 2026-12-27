@@ -71,6 +71,7 @@ as the new club. Never use `TTEA_RE.findall(blob)` length to distinguish these c
 **Person ownership (user, 2026-12-05):** every person belongs to exactly ONE file — a country with its own file (configured
 competition, not in REGIONS) or `rest_of_world`. Owner = nation of the club in the retro season; no club → nationality;
 deleted persons without a new club → their old club, only clubs of the configured competitions.
+Players added by a country's list (`cm0304_players`, `young_players`) belong to that country: the source's records of them are in no file.
 
 ## FM24 record rules (evidence: `docs/formats/editor_xml.md`)
 | What | Rule |

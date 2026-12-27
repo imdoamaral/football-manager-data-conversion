@@ -13,6 +13,7 @@ Output: output/<profile>/src/<country>.xml
 """
 
 import re
+import glob
 import os
 from fmretro import db_profile as DB
 import sys
@@ -626,7 +627,6 @@ if not SAVE_CLUB_NATION:
 # configured competition gave its foreign players to their nationality, i.e. to no built file (Spain 2026-12-22:
 # Garaycochea, Cociancich, Arias, Toro Delgado)
 if DB.NAME == "2003":
-    import glob
     import json
     for path in glob.glob(DB.ref("rosters", "*.json")):
         for clubs in (json.load(open(path, encoding="utf-8")).get("target") or {}).values():
@@ -793,10 +793,12 @@ written = skipped = 0
 TOTAL_EST = DB.P.get("records_est", 1_141_867)   # approximate, for progress %
 
 # Players of the Championship Manager 03/04 database, and young ones of FM13, that the retro does not have (cm0304_reader, young_reader): their
-# records go to the end of the file; what the source says of the same ids (the mass deletes) is left out
+# records go to the end of the file; what the source says of the same ids (the mass deletes) is left out, in the file of every country:
+# Joãozinho (19010554), a young player of Brazil, was deleted by Spain's file, where his old club is (2026-12-27)
 extra_paths = [p for p in (os.path.join(output_dir, f"{TARGET}_{x}.xml") for x in ("cm0304", "young")) if os.path.exists(p)]
 extra = "".join(open(p, encoding="utf-8").read() for p in extra_paths)
-extra_uids = frozenset(UID_RE.findall(extra))
+extra_uids = frozenset(u for x in ("cm0304", "young") for p in glob.glob(os.path.join(output_dir, f"*_{x}.xml"))
+                       for u in UID_RE.findall(open(p, encoding="utf-8").read()))
 
 with open(out_path, "w", encoding="utf-8") as out:
 
@@ -823,7 +825,7 @@ with open(out_path, "w", encoding="utf-8") as out:
 
     out.write(extra)
     if extra:
-        print(f"  {len(extra_uids):,} persons added from {" + ".join(map(os.path.basename, extra_paths))}")
+        print(f"  {len(set(UID_RE.findall(extra))):,} persons added from {" + ".join(map(os.path.basename, extra_paths))}")
 
     # ── Footer ───────────────────────────────────────────────────
     out.write("\t</list>\n</record>\n")

@@ -1,7 +1,10 @@
 """The checks of a built file (retro2003/silent_check.py): a wrong file must be reported and a right one not."""
+import os
+import tempfile
 import unittest
 from unittest import mock
 
+from fmretro import db_profile as DB
 from retro2003.layer.persons import FM13_SHIFT
 from retro2003 import silent_check as Q
 from tests import records as S
@@ -37,6 +40,14 @@ class Checks(unittest.TestCase):
     def test_deleted_contract_is_no_club(self):
         persons = Q.read([S.CONTRACT_DELETED])[1]
         self.assertIsNone(Q.value(persons[3011124262515354]["Pcti"], r'id="Ttea" value="(\d+)"'))
+
+    def test_person_in_the_file_of_another_country(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(DB, "OUT_DIR", folder):
+            for country, people in (("spain", (PERSON,)), ("brazil", (PERSON, 102 * S.MULT)), ("italy", (103 * S.MULT,))):
+                with open(os.path.join(folder, f"{country}_fm24_final.xml"), "w", encoding="utf-8") as f:
+                    f.write("".join(S.number(u, "Phes", 180) + "\n" for u in people))
+            self.assertEqual(Q.other_files("spain", [PERSON]), {PERSON: ["brazil"]})
+            self.assertEqual(Q.other_files("italy", [103 * S.MULT]), {})
 
     def test_names_alike(self):
         self.assertTrue(Q.alike("Dmitriy Torbinskiy", "Dmitriy Torbinsky"))

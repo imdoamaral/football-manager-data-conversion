@@ -27,6 +27,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - an injury proneness other than the source of his birth date gives: FM13's for those born in 1984 or later, FM 2008's for the
       others (Andrew Davies: the rule had used the wrong birth date, corrected later in the build)
     - the port's "duplicate person" operation, which the editor runs (the second Luis Enrique)
+    - a person with records in the built file of another country too: the last import wins (Joãozinho, whom Spain's file deleted and
+      Brazil's completes)
   in the game (only with a save of a game started with the file)
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
     - a favourite / disliked person under his FM24 id who is missing from the club's list
@@ -46,10 +48,13 @@ Usage:
         writes output/2003/fm24/<country>_silent_check.md
 """
 import collections
+import glob
 import json
+import os
 import re
 import struct
 import sys
+import typing
 
 from extras.player_balancing import balance as B
 from fmretro import db_profile as DB
@@ -72,6 +77,7 @@ LAST_SEASON = 2003
 MAX_DROP = 0.5
 EXTRACT_CLUBS = "output/extract/fm13/clubs.json"          # names of clubs FM24 no longer has (fmretro/readers/fm13.py)
 COMMON_WORDS = {"calcio", "club", "nuova", "aquila", "sporting", "football", "united", "city", "town", "clube", "esporte", "deportivo", "real", "atletico"}
+PERSON_UID = re.compile(rb'database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"')
 FM24_SHIFT = 4          # a player record of an FM24 save: the FM19 / FM21 offsets + 4
 NONE32 = 0xFFFFFFFF
 # fields of a player record of an FM24 save whose place was proved with England's save (3,678 players, 2026-12-26):
@@ -355,6 +361,20 @@ def game_lists(b, saved, lists):
     return res
 
 
+def other_files(country: str, uids: typing.Iterable[int]) -> dict[int, list[str]]:
+    """{person: the other countries whose built file has records of his}."""
+    uids, res = set(uids), collections.defaultdict(list)
+    for path in sorted(glob.glob(DB.ref("rosters", "*.json"))):
+        other = os.path.basename(path)[:-5]
+        built = DB.out(f"{other}_fm24_final.xml")
+        if other == country or not os.path.exists(built):
+            continue
+        with open(built, "rb") as f:
+            for u in uids & set(map(int, PERSON_UID.findall(f.read()))):
+                res[u].append(other)
+    return res
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -453,6 +473,8 @@ def main():
     for u, p in persons.items():
         if "COPY" in p:
             found["duplicate person operation"].append(who(u))
+    for u, others in other_files(country, persons).items():
+        found["person in the file of another country too"].append(f"{who(u)} ({u}): {', '.join(others)}")
     changed = collections.defaultdict(list)
     for u, position, in_file, in_editor in position_order(records):
         changed[u].append(f"{position} {in_file} → {in_editor}")
