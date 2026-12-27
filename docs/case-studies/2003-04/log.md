@@ -1383,3 +1383,8 @@ FM 2008 row of the open items, as it was:
   and with it only the job preference, although FM13 has his 29 staff attributes and staff CA / PA 140 / 165. The FM24 job now counts like FM13's for
   group A (born up to 1973, coaching job, staff CA / PA in FM13): 29 persons more (Italy 19, Spain 4, Brazil 1, England 5), the others unchanged.
   `layer.overlay.coach_group`; silent_check "future coach without FM13's staff attributes". In the next builds of the four countries.
+
+- Club favourites / disliked (user, 2026-12-27; found with Alex Rae, who stayed disliked at Derby once he had type 3): `person_facts` counted only type 2 as a
+  player, so the rules for players skipped who is player and coach. Type 3 counts now: 29 rows fewer (England 25, Spain 2: Simeone at Athletic, Paco Jémez at Las
+  Palmas; Italy 2: Pecchia at Latina, Vecchi at Pergolettese; Brazil none), nothing else changed. silent_check "favourite / disliked person the rule leaves out"
+  applies the rule to the finished file. In the next builds of the four countries.

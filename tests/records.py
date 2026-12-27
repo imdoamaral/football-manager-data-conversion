@@ -240,6 +240,12 @@ def date(uid, prop, year, month, day):
     return changed(CONTRACT_END, uid, prop, old='day="30" month="6" year="2023"', new=f'day="{day}" month="{month}" year="{year}"')
 
 
+def text(uid, prop, value):
+    """The record that sets a text property of a person."""
+    return re.sub(r'<integer id="(new_value|odvl)" value="[^"]*"/>', lambda m: f'<string id="{m[1]}" value="{value if m[1] == "new_value" else ""}"/>',
+                  number(uid, prop, 0))
+
+
 def new_value(record):
     m = re.search(r'id="new_value" value="([^"]*)"', record)
     return m and m[1]

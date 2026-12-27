@@ -92,7 +92,8 @@ def fm_ids(country):
 
 
 def person_facts(country, out):
-    """{uid: {player, club, born}} of the file's persons: type (Ptyp, else the creation record), last club, real birth year."""
+    """{uid: {player, club, born}} of the file's persons: type (Ptyp, else the creation record), last club, real birth year.
+    A player who is a non-player too (type 3, the future coaches) is a player (user, 2026-12-27: Simeone stayed disliked at Athletic)."""
     facts = collections.defaultdict(dict)
     props = {prop_id(k): k for k in ("Ptyp", "Pcti", "Pdob")}
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
@@ -108,7 +109,7 @@ def person_facts(country, out):
         d, r = facts[int(m.group(1))], r.split('id="odvl"')[0]
         if name == "Ptyp":
             v = re.search(r'id="new_value" value="(\d+)"', r)
-            d["player"] = bool(v) and v.group(1) == "2"
+            d["player"] = bool(v) and v.group(1) in ("2", "3")
         elif name == "Pcti":
             v = re.search(r'id="Ttea" value="(\d+)"', r)
             d["club"] = int(v.group(1)) & 0xFFFFFFFF if v else None

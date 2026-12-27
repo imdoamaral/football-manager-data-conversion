@@ -22,6 +22,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
     - a season the port writes for a person it creates and the file does not have (Carboni, Roma 1990-1996; layer.port_history)
     - a season missing inside a career that FM13 or CM 03/04 give for sure (Paolo Maldini 1984/85; layer.career_gaps)
+    - a person in a club's favourites / disliked whom the rule leaves out (Simeone, player and coach, disliked at Athletic)
     - a player of 2003/04 who coaches later without FM13's staff attributes (Luis Enrique; layer.overlay.players_who_coach)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
@@ -68,7 +69,7 @@ from retro2003 import editor_edits
 from retro2003 import attributes
 from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
-from retro2003.layer.club_lists import LEGEND_SINCE
+from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
@@ -415,6 +416,16 @@ def coaches_without_staff(country: str, persons: dict[int, dict[str, str]]) -> d
     return res
 
 
+def relations_against_the_rule(country: str, records: list[str]) -> list[tuple[int, str, int]]:
+    """(club, list, person) of the favourites / disliked in the file whom the rule of the lists, applied to the finished file, leaves out."""
+    def rows(lists):
+        return {(uid, prop, row["person"]) for (uid, prop), group in lists.items() if prop in ("Cfvp", "Cdsp") for row in group if row["person"]}
+    again = club_relation_records(country, records, collections.Counter())[len(records):]
+    anew, _ = merged_lists(again, merge=False)              # as the editor shows them: persons_last has not run on the lists written again
+    now, _ = merged_lists(records, merge=False)
+    return sorted(rows({k: v for k, v in now.items() if k in anew}) - rows(anew))
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -543,6 +554,8 @@ def main():
         found["career rows at a club FM24 has under another id"].append(f"{name} ({old}) = {now} ({new})? {n} rows")
     for u, rows in career_gaps(country, [r + "\n\t\t</record>" for r in records]).items():
         found["season missing inside a career"].append(f"{who(u)} ({u}): {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+    for club, prop, u in relations_against_the_rule(country, [r + "\n\t\t</record>" for r in records]):
+        found["favourite / disliked person the rule leaves out"].append(f"club {int(club) & NONE32} {LISTS[prop]}: {who(u)}")
     for u, lacks in coaches_without_staff(country, persons).items():
         found["future coach without FM13's staff attributes"].append(f"{who(u)} ({u}): {len(lacks)} lacking")
     for u, seasons in lost_seasons_of(country, (r + "\n\t\t</record>" for r in records)).items():

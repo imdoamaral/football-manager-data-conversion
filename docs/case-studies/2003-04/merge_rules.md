@@ -118,6 +118,7 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
 - Club legends / icons: deleted when the person came to the club from 2003 on by FM24's career, else FM13's, whether or not he is in the file.
 - The club lists of persons (legends, icons, favourites, disliked) are written anew when any row changes: one clear, then the rows that stay,
   the persons found by id first, then by name. Coaches follow the same date rule (Cuca, 2011). A legend's namesake stays linked (user).
+- In these lists a player who is a non-player too (type 3, the future coaches) counts as a player (user, 2026-12-27; `persons.person_facts`).
 - A club list written anew drops the earlier records of the same list, and no row names a person the file deletes (2026-12-26).
 - Favourite / disliked clubs of a person the Empty Database deletes: the port's deletes are applied by club, not by row; favourite
   persons the port only deletes are one clear (2026-12-26). Exceptions that stay: `layer.base_lists.KEEP_CLUBS` (user 2026-12-26:

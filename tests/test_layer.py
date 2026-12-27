@@ -7,6 +7,7 @@ from unittest import mock
 
 from fmretro import db_profile as DB
 from retro2003.layer.affiliations import lost_links, reserve_team_links
+from retro2003.layer.club_lists import club_relation_records
 from retro2003.layer.clubs import drop_extinct_roster_clubs
 from retro2003.layer.fields import contract_ends, pa_below_ca
 from retro2003.layer.overlay import birth_dates, coach_group, fm08_fill, future_coaches
@@ -14,8 +15,9 @@ from retro2003.layer.persons import FM13_SHIFT
 from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
 from retro2003.layer.positions import editor_positions, positions_of_2003
-from retro2003.layer.lists import replay_history
+from retro2003.layer.lists import merged_lists, replay_history
 from retro2003.layer.records import port_history_to_fm24, shift_new_value_date, to_fm24
+from retro2003.silent_check import relations_against_the_rule
 from tests import records as S
 
 PERSON = 34317922574396408
@@ -93,6 +95,40 @@ class FutureCoaches(unittest.TestCase):
             records = future_coaches("spain", [], collections.Counter())
         got = {int(re.search(r'id="property" value="(\d+)"', r)[1]).to_bytes(4, "big").decode(): S.new_value(r) for r in records}
         self.assertEqual(got, {"Ptyp": "3", "NDat": "18", "NDmn": "15", "Ncra": "140", "Npta": "165", "PPmn": "20"})
+
+
+class ClubRelations(unittest.TestCase):
+    """Favourite / disliked persons of the clubs. Diego Simeone (707720), at Atletico (1687) in 2003/04, coach later: FM24 has him disliked at
+    Athletic (1664), where he never played, nor at a rival."""
+    SIMEONE, ATLETICO, ATHLETIC = 707720 * S.MULT, 1687, 1664
+    ROW = {"person": 707720, "leve": 75, "perm": False, "rrea": 0, "rnsp": False, "name": "Diego Simeone", "common": None, "birth_year": 1970}
+    SOURCES = {"spain_fm13_careers.json": {}, "spain_fm24_club_relations.json": {
+        "rows": [{**ROW, "club": ATHLETIC, "list": "Cdsp"}, {**ROW, "club": ATLETICO, "list": "Cfvp", "leve": 100}],
+        "rivals": {"1664": {"1688": 75, "1685": 85}, "1687": {"1736": 100}}, "seasons": {}}}
+
+    def person(self, ptyp):
+        return [S.number(self.SIMEONE, "Ptyp", ptyp), S.text(self.SIMEONE, "Pfna", "Diego"), S.text(self.SIMEONE, "Psna", "Simeone"),
+                S.changed(S.CONTRACT, self.SIMEONE, old='value="43204872"', new=f'value="{self.ATLETICO}"')]
+
+    def named(self, ptyp):
+        """The lists that name him after the rule: {(club, list)}."""
+        with S.SourceFolder(self.SOURCES):
+            lists, _ = merged_lists(club_relation_records("spain", self.person(ptyp), collections.Counter()))
+        return {(int(club) // S.MULT, prop) for (club, prop), rows in lists.items() for r in rows if r["person"] == self.SIMEONE}
+
+    def test_player_and_coach_is_a_player(self):
+        favourite, disliked = (self.ATLETICO, "Cfvp"), (self.ATHLETIC, "Cdsp")
+        self.assertEqual(self.named(2), {favourite})
+        self.assertEqual(self.named(3), {favourite})
+        self.assertEqual(self.named(1), {favourite, disliked})             # a coach keeps the row
+
+    def test_found_in_a_finished_file(self):
+        with S.SourceFolder(self.SOURCES):
+            finished = club_relation_records("spain", self.person(1), collections.Counter())
+            self.assertEqual(relations_against_the_rule("spain", finished), [])
+            finished[0] = S.number(self.SIMEONE, "Ptyp", 3)
+            found = relations_against_the_rule("spain", finished)
+        self.assertEqual([(int(club) // S.MULT, prop, u) for club, prop, u in found], [(self.ATHLETIC, "Cdsp", self.SIMEONE)])
 
 
 class Fm24Form(unittest.TestCase):
