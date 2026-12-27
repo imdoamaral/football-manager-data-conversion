@@ -41,6 +41,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
   clubs
     - a captain or vice-captain who is not at the club, or not in the file
     - a club of the rosters json with fewer than MIN_SQUAD players (Bury: the roster named a club none of them is at)
+    - a B team whose club has its affiliations cleared and not linked again: no main club in the game (Barcelona B)
     - a club no longer extinct whose affiliations are edited, without the record that marks it extinct first: the edits fail (Málaga B)
     - a club of the rosters json without a goalkeeper, or a player at the extinct club of the same name (Rushden)
 
@@ -62,6 +63,7 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import attributes
+from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
 from retro2003.layer.club_lists import LEGEND_SINCE
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
@@ -551,6 +553,9 @@ def main():
         for club, prop, u in game_lists(b, saved, intended):
             found["person missing from a club list in the game"].append(f"club {club} {LISTS[prop]}: {who(u)}")
 
+    for link in lost_links(country, records):
+        club, team = (roster["names"].get(str(link[k])) or link[k] for k in ("club", "team"))
+        found["B team without its main club (affiliations cleared)"].append(f"{team} ({link['team']}): {club} ({link['club']})")
     for club, n in affiliations_without_mark(records).items():
         found["affiliations edited without the extinct mark (the edits fail)"].append(f"club {club & NONE32}: {n} edits")
     for division, clubs in roster["target"].items():

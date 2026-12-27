@@ -109,7 +109,7 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
 - Career of CM 03/04 (`cm0304_history`, seasons before 2003, no competition) for a person the file creates whose history is empty. An existing
   history is never completed or changed. Pair proved by the id shared with FM 2008 / FM13, or by full name and birth date.
   With a career, the rule of the club legends (joined from 2000/01 on = deleted) reaches more persons; namesakes are told apart by the id.
-- Alternative stadiums (`Calt`) cleared where the file changes the club's stadium. Affiliations (`Cafl`) only where the original clears them.
+- Alternative stadiums (`Calt`) cleared where the file changes the club's stadium. Affiliations (`Cafl`) only where the original clears them; after our clear FM24's reserve teams are linked again (`layer/affiliations.py`).
 - Club legends / icons: deleted when the person came to the club from 2003 on by FM24's career, else FM13's, whether or not he is in the file.
 - The club lists of persons (legends, icons, favourites, disliked) are written anew when any row changes: one clear, then the rows that stay,
   the persons found by id first, then by name. Coaches follow the same date rule (Cuca, 2011). A legend's namesake stays linked (user).

@@ -21,6 +21,7 @@ Container as [FM21](fm21_save.md).
 | Inner file | Content |
 |---|---|
 | `table_3.dat` | clubs: same form. Favourite / disliked persons inside the club's record, 16 bytes a row: `[i32 person position, -1 = not linked][4 bytes][u8 reason][00][03][u8 1 favourite, 2 disliked][u8 level][u8 0x4f permanent, 0 not][u8 may name something][ff]`; rival clubs `[u32 club position][4 x 00][2 bytes][01][05][u8 level][2 bytes][ff]` (equal to the editor's 25 + 12 rows of Barcelona; unlinked rows are not shown) |
+| `club_links.dat` | affiliations: 8 bytes, `[u32 rows]`, then 47 bytes a row: `[u32 main club position][u8 type: 4 B team, 5 another reserve team][u32 options, one bit each][u32 affiliate position][2 x (u16 day, u16 year)]` (`retro2003/fm24_club_links.py`) |
 | `table_22.dat` | stadium moves and temporary grounds: 79 bytes each from byte 13, `[00][u32 team position][u32 stadium][u32 new stadium][2 x (u16 day, u16 year)]`, +25 type, +26 u32 temporary ground |
 | `table_24.dat` | teams: `[u32 position][u32 id][u32 id]` |
 | `table_9.dat` | nations; before the nation's trailer: `[u8 20][20 x u32 transfer values][u8 20][20 x u32 weekly wages]` by reputation band (NTRv / NWGv, the values an `olvl` must name) |

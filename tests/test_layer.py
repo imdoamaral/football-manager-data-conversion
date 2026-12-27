@@ -1,9 +1,11 @@
 """Rules of the FM24 layer (retro2003/fm24_layer.py). Each one comes from a case seen in the editor or in the game."""
 import collections
 import json
+import re
 import unittest
 
 from fmretro import db_profile as DB
+from retro2003.layer.affiliations import lost_links, reserve_team_links
 from retro2003.layer.clubs import drop_extinct_roster_clubs
 from retro2003.layer.fields import contract_ends, pa_below_ca
 from retro2003.layer.overlay import birth_dates, fm08_fill
@@ -20,6 +22,37 @@ PERSON = 34317922574396408
 
 def new_side(record):
     return record.split('<record id="olvl">')[0].split('<record id="odvl">')[0]
+
+
+class ReserveTeams(unittest.TestCase):
+    """Barcelona (1708) lost Barcelona B (1668) with the clear of its affiliations (user, 2026-12-27)."""
+    LINKS = [{"club": 1708, "team": 1668, "type": 4, "start": None, "options": ["frly", "perm"]},
+             {"club": 1708, "team": 67051280, "type": 5, "start": 2009, "options": []}]
+
+    def setUp(self):
+        clear = S.changed(S.SUSPENSIONS_CLEARED, 1708 * S.MULT, "Cafl", old='table_type" value="1"', new='table_type" value="3"')
+        self.source_clear = clear
+        self.our_clear = re.sub(r'id="version" value="\d+"', 'id="version" value="3569"', clear)
+
+    def run_on(self, function, *args):
+        with S.SourceFolder({"spain_fm24_club_links.json": self.LINKS}):
+            return function("spain", *args)
+
+    def test_linked_again_after_our_clear(self):
+        out = self.run_on(reserve_team_links, [self.our_clear], collections.Counter())
+        self.assertEqual(len(out), 1 + 5)                               # empty row, club, two options, type; the link of 2009 stays out
+        self.assertIn(f'<large id="Cclu" value="{1668 * S.MULT}"/>', new_side(out[2]))
+        self.assertIn('<null id="affl"/>', out[2])
+        self.assertIn('<integer id="value" value="4"/>', new_side(out[-1]))
+        self.assertIn('<boolean id="frly" value="true"/>', out[-1])
+        self.assertEqual(self.run_on(lost_links, out), [])
+
+    def test_clear_of_the_source_stays(self):
+        self.assertEqual(self.run_on(reserve_team_links, [self.source_clear], collections.Counter()), [self.source_clear])
+
+    def test_check_reports_the_lost_link(self):
+        self.assertEqual(self.run_on(lost_links, [self.our_clear]), self.LINKS[:1])
+        self.assertEqual(self.run_on(lost_links, []), [])
 
 
 class ExtinctClubs(unittest.TestCase):

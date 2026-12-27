@@ -1348,3 +1348,15 @@ FM 2008 row of the open items, as it was:
   (Málaga B, Lugo); Bury and Virtus Entella still lose it. New check in silent_check: 3 edits in this file, none in the file of 2026-12-24
   nor in Italy, Brazil and England.
 - Spain not built again: the fix goes into its next build.
+
+## 2026-12-27 - B teams without their main club (Spain)
+- User, in game: Barcelona B is not linked to Barcelona. The link is a row of the main club's affiliations (Cafl, type 4). The source deletes two old
+  partners of Barcelona; `deletes_only_lists_to_clear` (2026-12-12) made one clear of it, as if the source deleted every row, and the B team went too.
+- FM24's links read from its installed database (`club_links.dat`, new `retro2003/fm24_club_links.py`). Lost in the Spain file: 20 B teams (Castilla, Atlético
+  de Madrid B, Sevilla Atlético...). Italy, England and Brazil: none; their clubs have no link of type 4 or 5 in FM24.
+- New `layer/affiliations.py`: after our clear the reserve teams are linked again (type 4 and 5, 29 in Spain), without those linked after 2003 (Celta 2009,
+  Eibar 2015, Osasuna 2020). A list the source clears itself (Eibar) stays empty. The start date is not written (Basconia, 1977). silent_check reports a
+  B team lost this way. Tried on the current file in memory only: 270 records more, 0 lost. The form is the port's own for a new row.
+- Confirmed in the editor (user, 2026-12-27): `spain_barcelona_b_test_fm24.xml`, only Barcelona's 10 affiliation changes, all applied; Barcelona shows
+  in Barcelona B's affiliations, so the editor fills the B team's side itself. Still to be seen in game, after Spain's next build.
+- FM24 already links Málaga and Málaga B (type 4): the three failed edits of this import wrote a link that was there.

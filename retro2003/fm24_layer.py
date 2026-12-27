@@ -71,6 +71,7 @@ from retro2003.layer.clubs import (clear_finance_lists, club_history_records, cl
                                    division_records, drop_extinct_roster_clubs, rebuild_kits)
 from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
                                           ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets)
+from retro2003.layer.affiliations import reserve_team_links
 from retro2003.layer.base_lists import (days_in_nation_clears, deletes_only_lists_to_clear, drop_low_reputations, drop_ops_on_empty_lists,
                                         favourite_club_duplicates, fm24_list_clears, language_ops_after_clear, retired_number_deletes)
 from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, late_person_refs_last, nation_records,
@@ -187,6 +188,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = fix_person_refs(out, stats)
     out = drop_foreign_refs(out, stats)
     out = deletes_only_lists_to_clear(out, stats)
+    out = reserve_team_links(country, out, stats)
     # clear_emptied_lists (port deletes of Cafl / Coin / CSrs → one clear): REVERTED, user 2026-12-12 - row
     # deletes as the port writes them (the port never clears; failures of rows FM24 differs on stay)
     out += clear_finance_lists(country, out, stats)
