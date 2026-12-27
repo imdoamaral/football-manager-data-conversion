@@ -7,6 +7,7 @@ import unittest
 from retro2003 import fm24_awards as A
 from retro2003 import fm24_club_history as H
 from retro2003 import international as I
+from retro2003 import international_all as J
 
 M = 2 ** 32 + 1
 
@@ -92,6 +93,18 @@ class IndexTable(unittest.TestCase):
             x = b"\7" * 5 + bytes(zeros) + struct.pack("<III", 0, 5, 5) + b"\7" * 3 + struct.pack("<III", 1, 6, 6)
             self.assertEqual(H.index_table(x), {0: 5, 1: 6}, zeros)
 
+
+
+class OneFile(unittest.TestCase):
+    def test_join(self):
+        cup = I.title_delete(1301385, INSTALLED_2022)
+        other = I.title_delete(1301385, {**INSTALLED_2022, "year": 2018})
+        self.assertEqual([J.key(r) for r in J.join([cup], [other])], [J.key(cup), J.key(other)])
+
+    def test_same_change_in_both_stops(self):
+        cup = I.title_delete(1301385, INSTALLED_2022)
+        with self.assertRaises(SystemExit):
+            J.join([cup], [I.title_delete(1301385, INSTALLED_2022)])
 
 
 if __name__ == "__main__":

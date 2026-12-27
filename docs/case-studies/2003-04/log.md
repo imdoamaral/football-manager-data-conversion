@@ -1389,6 +1389,14 @@ FM 2008 row of the open items, as it was:
   Palmas; Italy 2: Pecchia at Latina, Vecchi at Pergolettese; Brazil none), nothing else changed. silent_check "favourite / disliked person the rule leaves out"
   applies the rule to the finished file. In the next builds of the four countries.
 
+## 2026-12-27 - the clubs' international competitions (`retro2003/international_clubs.py`)
+- Complement of `retro2003/international.py`: 184 editions of 10 club competitions (seasons starting in 2003 or later, the countries' rule) and 118 cleared
+  record fields (the port's for the Champions League, UEFA Cup, Super Cup and Euros; the World Cup's from the user's editor export). Imported in the joined file, 0 failures (section below).
+- World Cup test: the 5 deletes failed with season 2000, the value stored; the editor writes the year of the edition. Its export is
+  `reference/2003/comp_history/world_cup_editor.xml`; the 5 rows of `international_fm24.xml` are equal to it.
+- Not known: whether the editor takes a clear whose old value is the port's (FM23, dates shifted) and not FM24's; AFC 2023 has a flag (chtf 16) not decoded.
+- Rows of 2016 stored with season 2000 in 43127172 and 43127173: skipped by the filter of the countries' files, still to look at.
+
 ## 2026-12-27 - Titles of national teams and awards: a file of no country
 - User, in game (prints): Spain's honours still show World Cup 2010, Euro 2008 / 2012, youth titles and awards up to 2023. The splitter gives each record to a
   country, and the history of these competitions and the awards (62 lists the source clears or cuts from 2004 on) are of none.

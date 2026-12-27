@@ -26,6 +26,10 @@ FM24 database, 2022/23 included, so that neither a save nor the editor export is
 The national team's results after 2003 are read the same way, for every country and before the layer:
 `python -m retro2003.fm24_national_history <country>`.
 
+The titles of the national teams (World Cup, Euros, youth) and the awards belong to no country: `python -m retro2003.international_all`
+writes them, with the clubs' international competitions, to one file, `output/2003/fm24/international_all_fm24.xml`, imported ONCE for all
+countries (a second delete of the same row fails). Its two halves: `retro2003.international`, `retro2003.international_clubs`.
+
 ## Build
 
 `python -m retro2003.stale_data <country>` lists the steps below whose output is older than their data, in the order to run them; it only reads
