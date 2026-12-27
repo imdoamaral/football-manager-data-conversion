@@ -1,7 +1,7 @@
 """
 fm23_save_reader.py
 Person data from the port's own FM23 save (the 2003/04 world as the port's game has it), for:
-  - the base persons absent from FM24 that the file creates (fm24_layer.absent_person_fill): identity,
+  - the base persons absent from FM24 that the file creates (layer.identity.absent_person_fill): identity,
     height / weight, reputations, CA / PA, positions, attributes, personality, caps;
   - the squad check: persons under contract at a club of the country in the port's game that the file never
     names (the Empty Database deletes everyone the file does not name, so they would be missing).
@@ -11,7 +11,7 @@ Usage:
         reads DB.SAVE (FM23 day-one save) and output/2003/src/<country>.xml
         writes output/2003/src/<country>_fm23_persons.json   {id: decoded person}   (base persons of the file)
                output/2003/src/<country>_fm23_created_persons.json {file uid: decoded person} (port-created
-               persons, matched by surname + birth date; only fm24_layer.attribute_reset reads it)
+               persons, matched by surname + birth date; only layer.fields.attribute_reset reads it)
                output/2003/src/<country>_fm23_squad_check.json (contracted persons the file does not name)
 
 FM23 person layout (2026-12-12, voted on 1,255 players present in both the FM19 and the FM23 save):
@@ -136,7 +136,7 @@ def main():
     print(f"{country}: save person records {len(recs):,}; tables", {k: len(v) for k, v in tables.items() if v})
     out = {str(u // MULT): decode(b[s:e], names, tables) for u, (s, e) in recs.items() if u in vals and u % MULT == 0}
     # port-created persons (re-keyed in the save): by surname + birth date, one candidate on each side
-    # (2026-12-16, for fm24_layer.attribute_reset - Zotti, De Rossi, Aquilani...); key = the file's uid
+    # (2026-12-16, for layer.fields.attribute_reset - Zotti, De Rossi, Aquilani...); key = the file's uid
     want = collections.defaultdict(list)
     for u, v in vals.items():
         if u % MULT and v.get("Pdob") and (v.get("Psna") or v.get("Pcna")):

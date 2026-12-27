@@ -34,7 +34,7 @@ from retro2003 import cm0304_clubs as C
 from fmretro.readers import cm0304 as R
 from retro2003 import cm0304_reader as P
 from retro2003 import fm13_db_reader as X
-from retro2003.fm24_layer import revived_persons
+from retro2003.layer.port import revived_persons
 
 MULT, NONE = P.MULT, P.NONE
 MIN_CA, LAST_BIRTH_YEAR = 60, 1986

@@ -168,7 +168,8 @@ def main():
     for r in H.records(country_xml):
         if '<integer id="database_table_type" value="1"/>' in r[:120]:
             persons.add(re.search(r'db_unique_id" value="(\d+)"', r).group(1))
-    pairs = {int(u): int(match[u]["fm19"]) for u in persons if u in match}
+    # sorted: a set of texts has another order in each run, and the layer writes the persons in the order of the json
+    pairs = {int(u): int(match[u]["fm19"]) for u in sorted(persons, key=int) if u in match}
     print(f"{country}: {len(persons):,} persons, {len(pairs):,} with an FM19 counterpart")
 
     print("reading the country file (FM23 values)...")

@@ -2,7 +2,7 @@
 fm24_club_relations.py
 Favourite and disliked persons (Cfvp / Cdsp) and rival clubs of the roster clubs, read from FM24's installed database.
 The rows name FM24's persons, whom the Empty Database deletes and the retro often replaces with a person of its own
-(Iniesta 824041 → the created one): fm24_layer.club_relation_records links or deletes them.
+(Iniesta 824041 → the created one): layer.club_lists.club_relation_records links or deletes them.
 
 Where (docs/formats/fm24_save.md):
   - table_3.dat (clubs), inside the club's record, rows of 16 bytes: [i32 person position][4 bytes][u8 reason][00][03]

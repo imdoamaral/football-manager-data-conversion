@@ -1312,3 +1312,12 @@ FM 2008 row of the open items, as it was:
   other files and messages of the build. The scripts that import the moved functions (silent_check, readers) give the same results.
 - Seen on the way, there before: `fm19_lost_fields` writes its json in another order at each run (a Python set), so the records of a build after a new
   run of it can come in another order. Not changed.
+
+## 2026-12-26 - fm24_layer.py split by subject, the rest (parts 5 to 19)
+- First, on its own: `fm19_lost_fields` writes the persons in the order of their ids (they came in the order of a Python set, another one in each run).
+  The next run of it changes the order of the records of a build once, and never again (`tests/test_lost_fields.py`).
+- `fm24_layer.py`: 4,522 lines → 285: the steps of the build and the order of the rules. `retro2003/layer/`: 17 modules, 93 to 553 lines. The country is a
+  parameter (it was a global), and `main` is a list of steps; the rest was moved, not rewritten.
+- Each part built in memory for the four countries: the same bytes as before (60 of 60). `--layer-only` and `--club` compared for Brazil, and 11 scripts that
+  import the moved functions run before and after with the same results; `fm24_save_relations` and `editor_edits`, which need a file of the user, only imported.
+- Found by reading, before any build: a comment left behind by its constant (BIRTH_DATES) and a wrong name in the step that writes the single file.

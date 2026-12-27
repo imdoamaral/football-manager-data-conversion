@@ -1,0 +1,93 @@
+"""
+port.py
+The records of the port's country file: which are left out and which are put in FM24's form.
+"""
+import functools
+import json
+import os
+
+from fmretro import db_profile as DB
+from fmretro import fm21_club_history as H
+from retro2003.layer.records import (ADDR_ID, COPY_ID, DELE_ID, MULT, PACL_ID, PBNL_ID, PLHS_ID, PNRS_ID, PROP_RE, PWES_ID, RID_RE, UID_RE,
+                                     olvl_block, port_history_to_fm24, port_pnrs_to_fm24)
+
+# base persons the port deletes after duplicating them (property 'COPY' → a created uid): the copy is the player in the
+# port's game, but its data are the base person's records, which the delete would drop. Kept alive under the base id
+# instead (Spain 2026-12-22). Casillas 6700151 has a COPY too, but the port creates him again with full data
+COPIED_PERSONS = {1123}             # Luis Enrique (Barcelona) → copy 3104255797705221695
+
+
+@functools.lru_cache(maxsize=None)
+def revived_persons(country):
+    """Base persons with a delete in the file who are alive in the port's own game (person type 1-3 in the FM23 save;
+    a deleted one is type 16): an early layer of the port deleted them all, a later one brought them back with club,
+    contract and attributes (Pinna 3802891, Alberto Bernardi 14163, Geli 894; 2026-12-24). Their delete is dropped."""
+    path = DB.src(f"{country}_fm23_persons.json")
+    if not os.path.exists(path):
+        return frozenset()
+    return frozenset(int(k) for k, v in json.load(open(path, encoding="utf-8")).items() if v.get("rtype") in (1, 2, 3))
+
+
+def port_file(path):
+    """Records of the country file (split), without the deletes of COPIED_PERSONS and without the port's 'duplicate
+    person' operations (COPY): the FM24 editor runs them on import and makes a second person under a new id, from FM24's
+    data (Luis Enrique 2002043015, user 2026-12-23). The persons they were for have their own records in the file."""
+    revived = revived_persons(os.path.basename(path)[:-4])
+    for r in H.records(path):
+        if f'value="{COPY_ID}"' in r[:400]:
+            continue
+        if DELE_ID in r[:400] and any(f'value="{p * MULT}"' in r[:300] for p in COPIED_PERSONS):
+            continue
+        if DELE_ID in r[:400] and '<integer id="database_table_type" value="1"/>' in r[:120]:
+            u = int(UID_RE.search(r).group(1))
+            if u % MULT == 0 and u // MULT in revived:
+                continue
+        yield r
+
+
+def port_record(rec, olvl19, layer_cleared, stats, ach_cleared=frozenset(), deleted=frozenset()):
+    """A port record for the single file (None = dropped).
+    - list rows the port deletes / edits by their dates (achievements, contracts, loans...): the porter shifted
+      every date in the XML text, olvl included, so the old value names no FM24 row (Walter Samuel's Inter
+      titles: 22/05/2010 in the MadScientist's file, 2012 in the FM23 file; FM24 stores the real date -
+      "Entrada apagada" Não, 2026-12-06). The record keeps its db_random_id through the ports: the FM19
+      original's olvl is put back.
+    - history records of persons whose history the layer clears and rebuilds: dropped (their deletes failed
+      on FM24 rows that differ - Samuel - and the clear wipes those rows anyway); same for the achievements
+      of persons whose achievements the layer clears and rebuilds (ach_cleared).
+    - every other change of a person the file deletes (rule of the 2001/02 converter, where the deletes
+      worked): Italy 204 deleted persons carried 12,750 changes of earlier port layers and their deletes
+      failed ("Criado" Não - Marco Turati 830819, 2026-12-07); a person the port created and deletes loses
+      the creation and the delete too."""
+    rec = rec.rstrip("\n")
+    uids = [int(x) for x in UID_RE.findall(rec)]
+    if uids and uids[-1] in deleted and ('<integer id="database_table_type" value="1"/>' in rec[:120]
+                                         or f'value="{ADDR_ID}"' in rec):
+        if f'<unsigned id="property" value="{DELE_ID}"/>' not in rec or uids[-1] % MULT:
+            stats["port changes of deleted persons dropped"] += 1
+            return None
+    m = RID_RE.search(rec)
+    if m and m.group(1) in olvl19:
+        rec = rec.replace(olvl_block(rec), olvl19[m.group(1)], 1)
+        stats["port olvl dates restored from FM19"] += 1
+    mp = PROP_RE.search(rec)
+    if mp and mp.group(1) == PLHS_ID and int(UID_RE.search(rec).group(1)) in layer_cleared:
+        stats["port history records dropped (layer clears)"] += 1
+        return None
+    if mp and mp.group(1) == PACL_ID and int(UID_RE.search(rec).group(1)) in ach_cleared:
+        stats["port achievement records dropped (layer clears)"] += 1
+        return None
+    if mp and mp.group(1) == PBNL_ID and 'lsop" value="3"' in rec:
+        # suspensions cleared by the FM19 / FM20 layers: "Lista limpa" Não in FM24 (Comotto 829632, Narciso
+        # 3800030, Burzigotti 1408522 - 2026-12-07), most likely because the list is empty (no 2023 bans for
+        # persons of the 2003 database): dropped
+        stats["port suspension clears dropped"] += 1
+        return None
+    if mp and mp.group(1) == PWES_ID and '<integer id="new_value" value="0"/>' in rec:
+        # weight 0 written by the port (236 Italy records, odvl 55 / 120 / 0): the editor shows no weight
+        # (Kallon, Martins, Biabiany - user 2026-12-20); dropped, FM24's value stays
+        stats["port weight 0 dropped"] += 1
+        return None
+    if mp and mp.group(1) == PNRS_ID:
+        return port_pnrs_to_fm24(rec, stats)
+    return port_history_to_fm24(rec)

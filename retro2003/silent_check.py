@@ -55,7 +55,10 @@ from extras.player_balancing import balance as B
 from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
-from retro2003 import fm24_layer as L
+from retro2003 import attributes
+from retro2003.layer.fields import HEIGHTS, WEIGHTS
+from retro2003.layer.club_lists import LEGEND_SINCE
+from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
 from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
@@ -110,7 +113,7 @@ def value(record, pattern=r'id="new_value" value="([^"]*)"'):
 
 def alike(a, b):
     """Two full names with two words in common, or that differ by one letter (Torbinskiy / Torbinsky)."""
-    a, b = (L.norm(x) for x in (a, b))
+    a, b = (norm(x) for x in (a, b))
     if len({w for w in a.split() if len(w) > 3} & {w for w in b.split() if len(w) > 3}) >= 2:
         return True
     n = 0
@@ -170,7 +173,7 @@ def position_order(records):
 
 def injury_of_birth(country, persons):
     """[(uid, birth year in the file, value in the file, value of the rule)] of the persons FM13 and FM 2008 both give an injury
-    proneness (fm24_layer.fm08_fill). A manual edit of the user counts as right."""
+    proneness (layer.overlay.fm08_fill). A manual edit of the user counts as right."""
     sources = []
     for game in ("fm13", "fm08"):
         with open(DB.src(f"{country}_{game}.json"), encoding="utf-8") as f:
@@ -183,7 +186,7 @@ def injury_of_birth(country, persons):
         year, in_file = value(persons.get(u, {}).get("Pdob"), r'id="new_value"[^>]*year="(\d+)"'), value(persons.get(u, {}).get("PDij"))
         if not (fm13 and fm08 and year and in_file) or (u, in_file) in edited:
             continue
-        born = int(year) - L.FM13_SHIFT
+        born = int(year) - FM13_SHIFT
         rule = fm13 if born >= 1984 else fm08
         if int(in_file) != rule:
             res.append((u, born, int(in_file), rule))
@@ -315,7 +318,7 @@ def game_drops(b, saved, persons, wanted):
         p = persons[same[0]]
         keeper = int(value(p.get("Pgoa")) or 0) >= 15
         rows = [int(v) - r[at + FM24_SHIFT] / 5 for a, at in R.SHIFTED.items()
-                if (keeper or a not in L.attributes.FM13_GK_BYTES) and (v := value(p.get(a))) and int(v) > 0]
+                if (keeper or a not in attributes.FM13_GK_BYTES) and (v := value(p.get(a))) and int(v) > 0]
         if rows:
             res[same[0]] = (sum(rows) / len(rows), len(rows))
     return res
@@ -365,7 +368,7 @@ def main():
     captains, persons = read(records)
     lists, lost = merged_lists(records)
     intended, _ = merged_lists(records, merge=False)      # the lists as the editor shows them, before the merge
-    names, first = L.file_persons(records)
+    names, first = file_persons(records)
     deleted = deleted_persons(records)
     found = collections.defaultdict(list)
 
@@ -387,7 +390,7 @@ def main():
             if u in seen:
                 found["same person twice in a list"].append(f"{c} {LISTS[prop]}: {who(u, name)}")
             seen.add(u)
-            if prop in ("Clgl", "CIcl") and first.get((u, c), 0) >= L.LEGEND_SINCE:
+            if prop in ("Clgl", "CIcl") and first.get((u, c), 0) >= LEGEND_SINCE:
                 found["legend / icon who came later"].append(f"club {c}: {who(u, name)}, from {first[u, c]}")
     born, squad, keepers = collections.defaultdict(list), collections.Counter(), collections.Counter()
     same_day, squad_day = collections.defaultdict(list), collections.defaultdict(list)
@@ -411,7 +414,7 @@ def main():
             end = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pcex") or "")
             if end and (int(end[3]), int(end[2]), int(end[1])) < GAME_START:
                 found["contract ends before the game starts"].append(f"{who(u)}: {end[1]}/{end[2]}/{end[3]}")
-        for prop, (low, high), unit in (("Phes", L.HEIGHTS, "cm"), ("Pwes", L.WEIGHTS, "kg")):
+        for prop, (low, high), unit in (("Phes", HEIGHTS, "cm"), ("Pwes", WEIGHTS, "kg")):
             x = value(p.get(prop))
             if x is not None and not low <= int(x) <= high:
                 found["height or weight out of range"].append(f"{who(u)}: {x} {unit}")

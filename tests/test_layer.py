@@ -4,7 +4,10 @@ import json
 import unittest
 
 from fmretro import db_profile as DB
-from retro2003 import fm24_layer as L
+from retro2003.layer.fields import contract_ends, pa_below_ca
+from retro2003.layer.overlay import birth_dates, fm08_fill
+from retro2003.layer.persons import FM13_SHIFT
+from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
 from retro2003.layer.positions import editor_positions, positions_of_2003
 from retro2003.layer.lists import replay_history
@@ -57,7 +60,7 @@ class Dates(unittest.TestCase):
 
     def test_contract_that_ends_before_the_game_starts(self):
         """Paul Groves, Grimsby: without a club on the first day."""
-        out = L.contract_ends([S.date(PERSON, "Pcex", 2023, 5, 31), S.date(PERSON, "Pcex", 2023, 7, 1)], collections.Counter())
+        out = contract_ends([S.date(PERSON, "Pcex", 2023, 5, 31), S.date(PERSON, "Pcex", 2023, 7, 1)], collections.Counter())
         self.assertIn('day="31" month="5" year="2024"', out[0])
         self.assertIn('day="1" month="7" year="2023"', out[1])
 
@@ -65,7 +68,7 @@ class Dates(unittest.TestCase):
 class PortRecords(unittest.TestCase):
     def port(self, record, **more):
         self.stats = collections.Counter()
-        return L.port_record(record, {}, set(), self.stats, **more)
+        return port_record(record, {}, set(), self.stats, **more)
 
     def test_dropped(self):
         """A weight of 0 (Kallon, Martins) and the clear of an empty suspension list (Comotto)."""
@@ -99,7 +102,7 @@ class PortRecords(unittest.TestCase):
 
 class Values(unittest.TestCase):
     def pa(self, ca, pa):
-        out = L.pa_below_ca([S.number(PERSON, "PCAB", ca), S.number(PERSON, "PPAB", pa)], collections.Counter())
+        out = pa_below_ca([S.number(PERSON, "PCAB", ca), S.number(PERSON, "PPAB", pa)], collections.Counter())
         return S.new_value(out[1])
 
     def test_pa_below_ca(self):
@@ -112,8 +115,8 @@ class Values(unittest.TestCase):
 
     def test_birth_date_by_hand(self):
         davies = 21874309008622156
-        out = L.birth_dates([S.date(davies, "Pdob", 1999, 12, 17), S.date(PERSON, "Pdob", 1999, 12, 17)], collections.Counter())
-        self.assertIn(f'day="17" month="12" year="{1984 + L.FM13_SHIFT}"', out[0])
+        out = birth_dates([S.date(davies, "Pdob", 1999, 12, 17), S.date(PERSON, "Pdob", 1999, 12, 17)], collections.Counter())
+        self.assertIn(f'day="17" month="12" year="{1984 + FM13_SHIFT}"', out[0])
         self.assertIn('year="1999"', out[1])
 
 
@@ -124,7 +127,7 @@ class InjuryProneness(unittest.TestCase):
         data = {key: {"dob": born, "match": match, "hidden": {"PDij": fm13, "PDcy": 10}}}
         other = {key: {"dob": confirmed, "dob_confirmed": bool(confirmed), "hidden": {"PDij": fm08}}}
         with S.SourceFolder({"italy_fm08.json": other, "italy.xml": ""}):
-            return L.fm08_fill("italy", data, collections.Counter(), [])[key]["hidden"]["PDij"]
+            return fm08_fill("italy", data, collections.Counter(), [])[key]["hidden"]["PDij"]
 
     def test_veteran(self):
         self.assertEqual(self.value("1", "1978-01-28", 17, 10), 10)                      # Buffon

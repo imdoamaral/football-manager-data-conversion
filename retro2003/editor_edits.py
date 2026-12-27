@@ -4,7 +4,7 @@ The user imports <country>_fm24_final.xml over the default FM24 database, edits 
 calibration, positions...) and saves the database as XML. The editor writes back EVERY record of the file
 (some re-serialised: extra <unsigned id="id"> tags) plus one record per edit; persons the file creates are
 renumbered (same high 32 bits of the uid, new entity id). This script finds the edits and stores them in
-reference/2003/manual_edits/<country>.csv; fm24_layer.manual_edits applies them LAST, after every overlay
+reference/2003/manual_edits/<country>.csv; layer.checks.manual_edits applies them LAST, after every overlay
 (the user's value wins over FM13 / FM19 / the port), as a replace: the file's records of that property for the
 person are dropped and one set record with the user's value is written - no extra change in the database.
 
