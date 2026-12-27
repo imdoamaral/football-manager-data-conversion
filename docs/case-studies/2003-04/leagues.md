@@ -1,6 +1,7 @@
 # Leagues of each version of the 2003/04 database, and of Championship Manager 03/04
 
-**Goal (user, 2026-12-27):** the FM24 version should have every country and league of the original Championship Manager 03/04.
+**Goal (user, 2026-12-27):** the FM24 version should have every country and league of the original Championship Manager 03/04,
+one file per country. Ids still to confirm: [ids_to_confirm.md](ids_to_confirm.md).
 
 Three things that are not the same:
 - **playable league**: the author gives it rules, so a game can be started in it. Columns FM19 to FM23: number of divisions, from the authors' pages.

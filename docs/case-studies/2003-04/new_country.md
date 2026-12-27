@@ -9,7 +9,7 @@ not depend on each other and can run in parallel.
 
 | What | Where | Without it |
 |---|---|---|
-| Competition and nation ids, confirmed in the editor | `COMP_NATION` / `NNAT_NATION` in `fmretro/split_fm_xml.py`; [ids_confirmed.md](ids_confirmed.md) | the split cannot run |
+| Competition and nation ids, confirmed in the editor | `COMP_NATION` / `NNAT_NATION` in `fmretro/nations.py`; [ids_confirmed.md](ids_confirmed.md); candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) | the split cannot run |
 | Club list per division (`fm24`, `target`, `dropped`, `names`...) | `reference/2003/rosters/<country>.json` | divisions are not reconciled and several readers stop |
 | The nation's id, its reputation when it is to change | `reference/2003/nations/<country>.json` | the build stops |
 | 2022/23 competition history exported from the editor | `reference/2003/comp_history/<country>_2022-23.xml` | not needed with `retro2003.fm24_comp_history` (below); else the last season's rows stay, to delete by hand |

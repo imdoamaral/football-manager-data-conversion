@@ -11,6 +11,7 @@ from unittest import mock
 
 from fmretro import db_profile as DB
 from fmretro.club_country import club_country
+from fmretro.nations import CM0304_COUNTRIES, NNAT_NATION, REGIONS
 from tests import records as S
 
 ROMA, BARCELONA = 1100, 1708                 # clubs of reference/2003/rosters/italy.json and spain.json
@@ -129,6 +130,15 @@ class Ownership(unittest.TestCase):
     def test_one_wrong_career_row_does_not_move_a_club(self):
         """Spartak Moscow was in Spain's file by one 1988 season in the Spanish first division."""
         self.assertNotIn(FOREIGNER, self.italy + self.spain)
+
+
+class Nations(unittest.TestCase):
+    def test_every_country_of_cm0304_can_have_a_file(self):
+        """The aim is a file for each (user, 2026-12-27): a region or a missing nation id would keep one out."""
+        in_a_region = {n for names in REGIONS.values() for n in names}
+        self.assertEqual(len(set(CM0304_COUNTRIES)), 43)
+        self.assertEqual(set(CM0304_COUNTRIES) & in_a_region, set())
+        self.assertEqual(set(CM0304_COUNTRIES) - set(NNAT_NATION.values()), set())
 
 
 class ClubCountry(unittest.TestCase):

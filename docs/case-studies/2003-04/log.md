@@ -1330,15 +1330,6 @@ FM 2008 row of the open items, as it was:
 - Brazil run again in a copy, most of the steps listed: the content is the same (the XMLs differ in `db_random_id` only), so its warnings are about dates
   only. Not checked: `fm24_db_persons.json` (the copy had only Brazil's built file), the scripts that need the FM24 save, and the other countries.
 
-## 2026-12-27 - Spain and England built; a person in two files
-- Built with FM13 read again (and FM 2008, CM 03/04, FM24's relations and database after it). Spain 58 records more: favourite / disliked clubs, and Juan
-  José Cañas (1401), now with FM24's relations. England 659,197 records: 33 more, and Paul Gallagher's injury proneness 2 → 6. Checks 0.
-- Joãozinho (19010554), a young player added to Brazil, was deleted by Spain's file, where the source has his old club: the splitter left the added
-  players out of their own country's file only. Now out of every file (`tests/test_split.py`), and silent_check looks for a person in the built files
-  of two countries: he was the only one of the four. Already in the files of 2026-12-26.
-- Spain split, read and built again: 386,719 records, 3 fewer, all his. Kept as `spain_fm24_delivered_2026-12-27_v2.xml` (the one without `_v2` still has
-  him) and `england_fm24_next_import_2026-12-27.xml`. Not imported yet.
-
 ## 2026-12-27 - Who owns a person: the club's own nation, FM24's nationality
 - Asked by the user: Marques (Nagoya Grampus) is in Brazil's file, is Guardiola in Spain's? He was in none: a base person at a club of Qatar, and the
   port writes no nationality of his. `retro2003.fm24_nations` reads it from FM24's installed database (3,644 of 3,644 persons as in the FM24 save),
@@ -1351,4 +1342,15 @@ FM 2008 row of the open items, as it was:
   Hierro (11949). No file split or built yet: all four have to be split, read and built again before the next import.
 - `silent_check` looks for the squad of a club of another country; `tests/test_split.py` has the cases.
 - Goal (user): every country and league of the original CM 03/04 (43 countries). The FM23 port has 35 of them playable; per version: [leagues.md](leagues.md).
-  The splitter's REGIONS still keeps most of them out of a file of their own.
+  Each of the 43 gets a file of its own (user): none is in a region any more, and the file comes when its competition ids are in `fmretro/nations.py`
+  (the tables left the splitter). Colombia had them: 744 persons, 4 of them from Brazil and 7 from Argentina. The other 29 wait for their ids
+  ([ids_to_confirm.md](ids_to_confirm.md), read by `retro2003.competition_ids`); until then their persons go by nationality (Marques stays in Brazil's file).
+
+## 2026-12-27 - Spain and England built; a person in two files
+- Built with FM13 read again (and FM 2008, CM 03/04, FM24's relations and database after it). Spain 58 records more: favourite / disliked clubs, and Juan
+  José Cañas (1401), now with FM24's relations. England 659,197 records: 33 more, and Paul Gallagher's injury proneness 2 → 6. Checks 0.
+- Joãozinho (19010554), a young player added to Brazil, was deleted by Spain's file, where the source has his old club: the splitter left the added
+  players out of their own country's file only. Now out of every file (`tests/test_split.py`), and silent_check looks for a person in the built files
+  of two countries: he was the only one of the four. Already in the files of 2026-12-26.
+- Spain split, read and built again: 386,719 records, 3 fewer, all his. Kept as `spain_fm24_delivered_2026-12-27_v2.xml` (the one without `_v2` still has
+  him) and `england_fm24_next_import_2026-12-27.xml`. Not imported yet.
