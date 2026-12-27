@@ -1338,3 +1338,13 @@ FM 2008 row of the open items, as it was:
   of two countries: he was the only one of the four. Already in the files of 2026-12-26.
 - Spain split, read and built again: 386,719 records, 3 fewer, all his. Kept as `spain_fm24_delivered_2026-12-27_v2.xml` (the one without `_v2` still has
   him) and `england_fm24_next_import_2026-12-27.xml`. Not imported yet.
+
+## 2026-12-27 - Spain imported: affiliations of Málaga
+- The file `_v2` (387,165 changes in the editor). User's prints: failures only in Málaga (6 of 222) and Málaga B / Malagueño (1 of 34); no other club or
+  person was reported.
+- Málaga 4: its known old affiliation deletes (since 2026-12-22, no effect).
+- Málaga 2 + Málaga B 1, new: the port marks Málaga B extinct, takes the mark back and writes the affiliation of the two clubs again. Since 2026-12-26
+  `drop_extinct_roster_clubs` left the mark out, so the edits had nothing to write again. Now the mark stays where the port takes it back itself
+  (Málaga B, Lugo); Bury and Virtus Entella still lose it. New check in silent_check: 3 edits in this file, none in the file of 2026-12-24
+  nor in Italy, Brazil and England.
+- Spain not built again: the fix goes into its next build.

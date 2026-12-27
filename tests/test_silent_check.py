@@ -49,6 +49,11 @@ class Checks(unittest.TestCase):
             self.assertEqual(Q.other_files("spain", [PERSON]), {PERSON: ["brazil"]})
             self.assertEqual(Q.other_files("italy", [103 * S.MULT]), {})
 
+    def test_affiliations_of_a_club_no_longer_extinct(self):
+        edits = [S.NOT_EXTINCT, S.AFFILIATION_EDITED]
+        self.assertEqual(Q.affiliations_without_mark(edits), {4212268 * S.MULT: 1})
+        self.assertEqual(Q.affiliations_without_mark([S.EXTINCT] + edits), {})
+
     def test_names_alike(self):
         self.assertTrue(Q.alike("Dmitriy Torbinskiy", "Dmitriy Torbinsky"))
         self.assertFalse(Q.alike("Paul Gallagher", "Paul Robinson"))

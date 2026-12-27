@@ -4,6 +4,7 @@ import json
 import unittest
 
 from fmretro import db_profile as DB
+from retro2003.layer.clubs import drop_extinct_roster_clubs
 from retro2003.layer.fields import contract_ends, pa_below_ca
 from retro2003.layer.overlay import birth_dates, fm08_fill
 from retro2003.layer.persons import FM13_SHIFT
@@ -19,6 +20,17 @@ PERSON = 34317922574396408
 
 def new_side(record):
     return record.split('<record id="olvl">')[0].split('<record id="odvl">')[0]
+
+
+class ExtinctClubs(unittest.TestCase):
+    """Clubs of Spain's divisions (reference/2003/rosters/spain.json) the port marks extinct."""
+
+    def test_mark_dropped(self):
+        self.assertEqual(drop_extinct_roster_clubs("spain", [S.EXTINCT], collections.Counter()), [])
+
+    def test_mark_the_port_takes_back_stays(self):
+        records = [S.EXTINCT, S.NOT_EXTINCT, S.AFFILIATION_EDITED]
+        self.assertEqual(drop_extinct_roster_clubs("spain", records, collections.Counter()), records)
 
 
 class Fm24Form(unittest.TestCase):

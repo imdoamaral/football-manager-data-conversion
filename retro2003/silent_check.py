@@ -41,6 +41,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
   clubs
     - a captain or vice-captain who is not at the club, or not in the file
     - a club of the rosters json with fewer than MIN_SQUAD players (Bury: the roster named a club none of them is at)
+    - a club no longer extinct whose affiliations are edited, without the record that marks it extinct first: the edits fail (Málaga B)
     - a club of the rosters json without a goalkeeper, or a player at the extinct club of the same name (Rushden)
 
 Usage:
@@ -77,6 +78,7 @@ LAST_SEASON = 2003
 MAX_DROP = 0.5
 EXTRACT_CLUBS = "output/extract/fm13/clubs.json"          # names of clubs FM24 no longer has (fmretro/readers/fm13.py)
 COMMON_WORDS = {"calcio", "club", "nuova", "aquila", "sporting", "football", "united", "city", "town", "clube", "esporte", "deportivo", "real", "atletico"}
+CLUB_RECORD = re.compile(r'database_table_type" value="3"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
 PERSON_UID = re.compile(rb'database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"')
 FM24_SHIFT = 4          # a player record of an FM24 save: the FM19 / FM21 offsets + 4
 NONE32 = 0xFFFFFFFF
@@ -375,6 +377,25 @@ def other_files(country: str, uids: typing.Iterable[int]) -> dict[int, list[str]
     return res
 
 
+def affiliations_without_mark(records: list[str]) -> dict[int, int]:
+    """{club: affiliation edits after its record "not extinct", with no "extinct" before it}. The mark removes the club's
+    affiliations and the port writes them again; if they were not removed, the edits find no row or a club already there."""
+    marked, revived, res = set(), set(), collections.Counter()
+    for r in records:
+        m = CLUB_RECORD.search(r[:400])
+        if not m:
+            continue
+        club, prop = int(m[1]), code(m[2])
+        if prop == "Cext":
+            if 'id="new_value" value="true"' in r:
+                marked.add(club)
+            elif club not in marked:
+                revived.add(club)
+        elif prop == "Cafl" and revived and re.search(r'id="lsop" value="1"', r):
+            res.update(revived & ({club} | {int(c) if int(c) > NONE32 else int(c) * MULT for c in re.findall(r'id="Cclu" value="(\d+)"', r)}))
+    return dict(res)
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -530,6 +551,8 @@ def main():
         for club, prop, u in game_lists(b, saved, intended):
             found["person missing from a club list in the game"].append(f"club {club} {LISTS[prop]}: {who(u)}")
 
+    for club, n in affiliations_without_mark(records).items():
+        found["affiliations edited without the extinct mark (the edits fail)"].append(f"club {club & NONE32}: {n} edits")
     for division, clubs in roster["target"].items():
         for c in map(int, clubs):
             if squad[c] and not keepers[c]:
