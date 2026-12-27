@@ -38,11 +38,7 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
    proved to be someone else: Brazil, log 2026-12-24; leave out profiles with fewer than 20 attributes in all sources) → copy the rows wanted to `reference/2003/cm0304_players/<country>.csv` →
    `python -m retro2003.cm0304_reader <country>`, then from step 1 again
    (players taken off the list: delete them from `<country>_fm13.json`, `_fm08.json` and `_fm24_relations.json` too, or they come back)
-   Young players of later versions no retro database has: list them in `reference/2003/young_players/<country>.csv` (FM13 id, first club known from 2003 on,
-   CA = PA - the age's gap) → `python -m retro2003.young_reader <country>`, then from step 1 again
-   Young players who were not yet professionals in 2003 and no retro database has (Smalling): born 1981-07-02 to 1989-12-31, PA 140+ in
-   FM13 only (user 2026-12-26: FM17 adds little), a negative PA counts as the middle of its draw; CA = PA - the age's gap; club of
-   2003/04 checked in public sources → `reference/2003/young_players/<country>.csv` → `python -m retro2003.young_reader <country>`.
+   The missing young players are a step of every country, not an option: see "Extra step, every country: missing young players" below.
 1. `python -m fmretro.split_fm_xml <country>` (again whenever the rosters json, the CM 03/04 or young players or the splitter's rules change)
 2. `python -m retro2003.fm19_match` (needs `fm19_save_persons.json`, written once by `retro2003.fm19_save_reader`)
 3. `python -m retro2003.fm19_lost_fields <country>` · `python -m retro2003.fm24_identity "<FM24 save>" <country>` ·
@@ -77,6 +73,23 @@ The port empties captains for some clubs only. Research the 2003/04 captain (and
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
 without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil (Spain 8 clubs, Brazil 2: the only ones with a source; lineups of finals also mark the captain).
+
+## Extra step, every country: missing young players
+
+High potentials of later versions whom no retro database has, many of them not yet professionals in 2003 (Smalling, Azpilicueta). After the
+first build (step 5), before the final one:
+
+1. `python -m retro2003.young_find <country>` (reads FM13: `python -m fmretro.readers.fm13` once) proposes them:
+   - born 1981-07-02 to 1989-12-31, PA 140+ in FM13 only (user 2026-12-26: FM17 adds little); a negative PA counts as the middle of its draw;
+   - CA = PA - the age's gap; club = the first one from 2003 on that FM24 has, loans not counted;
+   - `output/2003/fm24/<country>_young_missing.csv` = proposed; `listed` names the country whose list has him already;
+   - `<country>_young_doubtful.csv` = left out, with the person who may be him, or without attributes in FM13. Read it too: some are missing.
+2. Check the club of 2003/04 in public sources, above all where `basis` gives a year after 2004; correct `club`, `club_name` and `basis`.
+3. The user chooses; the rows go to `reference/2003/young_players/<country>.csv` (the first eight columns). Nobody goes in two lists: not in
+   `cm0304_players` too, nor in another country's.
+4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
+
+Done: Italy 13, Spain 37, Brazil 97, England 15. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 

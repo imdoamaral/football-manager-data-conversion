@@ -1388,3 +1388,16 @@ FM 2008 row of the open items, as it was:
   player, so the rules for players skipped who is player and coach. Type 3 counts now: 29 rows fewer (England 25, Spain 2: Simeone at Athletic, Paco Jémez at Las
   Palmas; Italy 2: Pecchia at Latina, Vecchi at Pergolettese; Brazil none), nothing else changed. silent_check "favourite / disliked person the rule leaves out"
   applies the rule to the finished file. In the next builds of the four countries.
+
+- Search for the missing young players as a command (user, 2026-12-27): `retro2003/young_find.py`; section "Extra step, every country" in `new_country.md`. It
+  proposes only; no list and no XML changed. Against the four lists: all the listed with PA 140+ in FM13 are found (Italy 12, England 15, Spain 31, Brazil 58
+  proposed, and 3 of Brazil among the doubtful); the others came from FM17's PA. Not listed yet, for the user to decide: Italy 1 (Casarini), Spain 1 (Raúl
+  Baena), Brazil 11 (Ganso, Leandro Damião, Réver, Marcos Rocha, Guilherme, Lucas, Ernando, David Braz, Leandro Almeida, Wallyson, Leandro Donizete).
+  - The name rule of `cm0304_find` does not serve FM13's persons (Pedro Botelho = Zé Roberto, "certain"): `who_is` asks for more of the name the less of
+    the date agrees. The nation of a club comes from FM13 (`fmretro.readers.fm13.club_nations`).
+  - FM13 has another nation for 13 of the 662 clubs of the rosters (Goiás under Iraq, Vitória under Bulgaria): the rosters json comes first now. Two more
+    players of Brazil found: Ânderson Martins (2114099) and the left back Márcio (311916, 6 attributes).
+  - 14 added to the lists (user, 2026-12-27; no XML built): Brazil 12, Italy 1, Spain 1. Club of 2003/04 confirmed by public sources for 9 (David Braz:
+    Palmeiras, not FM13's Mirassol); first club known for 5 (Leandro Damião, Marcos Rocha, Lucas, Leandro Almeida, Wallyson). Márcio left out. Casarini
+    keeps FM13's birth date (7 August 1989; public sources say 7 September). Next: `young_reader` for the three countries, then the build from step 1.
+  - Deola (316612) is in two lists of Brazil, `cm0304_players` and `young_players`, with two birth dates; the file has one person. Not changed.

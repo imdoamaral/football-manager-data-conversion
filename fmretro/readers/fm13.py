@@ -508,6 +508,15 @@ def clubs(db):
     return table_names(sv, club_table(sv))
 
 
+def club_nations(db: str) -> dict[int, int]:
+    """{club id: nation id}: the nation's table position is the u32 at +21 of the club's trailer (2026-12-27; 43,406 of 44,134
+    clubs as in the club table of an FM21 save, 18 without a nation)."""
+    sv, nation_at = load(db, "server_db.dat"), nations(db)[1]
+    out = {struct.unpack_from("<I", sv, pos + 4)[0]: nation_at.get(struct.unpack_from("<I", sv, pos + 21)[0])
+           for pos in club_table(sv).values()}
+    return {club: nation for club, nation in out.items() if nation}
+
+
 def teams(db, index):
     """{team position: team id}; a first team's id is its club's. index = Roma's team position (Totti's contract)."""
     sv = load(db, "server_db.dat")
