@@ -3,12 +3,13 @@ import collections
 import json
 import re
 import unittest
+from unittest import mock
 
 from fmretro import db_profile as DB
 from retro2003.layer.affiliations import lost_links, reserve_team_links
 from retro2003.layer.clubs import drop_extinct_roster_clubs
 from retro2003.layer.fields import contract_ends, pa_below_ca
-from retro2003.layer.overlay import birth_dates, fm08_fill
+from retro2003.layer.overlay import birth_dates, coach_group, fm08_fill, future_coaches
 from retro2003.layer.persons import FM13_SHIFT
 from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
@@ -64,6 +65,34 @@ class ExtinctClubs(unittest.TestCase):
     def test_mark_the_port_takes_back_stays(self):
         records = [S.EXTINCT, S.NOT_EXTINCT, S.AFFILIATION_EDITED]
         self.assertEqual(drop_extinct_roster_clubs("spain", records, collections.Counter()), records)
+
+
+class FutureCoaches(unittest.TestCase):
+    """Players of 2003/04 who coach later. Luis Enrique (1123): no job in FM13, manager in FM24, 29 staff attributes in FM13."""
+    MANAGER, SCOUT = 16, 14
+    LUIS_ENRIQUE = {"dob": "1970-05-08", "staff": {"NDat": 18, "NDmn": 15, "Ncra": 140, "Npta": 165}}
+
+    def group(self, job24, **changes):
+        return coach_group({**self.LUIS_ENRIQUE, **changes}, job24)[0]
+
+    def test_job_of_fm24(self):
+        self.assertEqual(self.group(self.MANAGER), "A")
+        self.assertEqual(self.group(self.MANAGER, dob="1974-01-01"), "B")
+        self.assertEqual(self.group(self.MANAGER, staff={"NDat": 18}), "B")
+        self.assertEqual(self.group(self.SCOUT), "C")
+        self.assertIsNone(self.group(None))
+
+    def test_job_of_fm13_first(self):
+        self.assertEqual(self.group(self.SCOUT, job=self.MANAGER), "A")
+        self.assertEqual(self.group(self.MANAGER, job=self.SCOUT), "C")
+        self.assertEqual(self.group(self.MANAGER, job=1), "A")            # 1 = player: no job yet
+
+    def test_records(self):
+        sources = {"spain_fm13.json": {"1123": self.LUIS_ENRIQUE}, "spain_fm24_jobs.json": {"1123": {"job": self.MANAGER}}}
+        with S.SourceFolder(sources), mock.patch("retro2003.layer.overlay.save_type", return_value=2):
+            records = future_coaches("spain", [], collections.Counter())
+        got = {int(re.search(r'id="property" value="(\d+)"', r)[1]).to_bytes(4, "big").decode(): S.new_value(r) for r in records}
+        self.assertEqual(got, {"Ptyp": "3", "NDat": "18", "NDmn": "15", "Ncra": "140", "Npta": "165", "PPmn": "20"})
 
 
 class Fm24Form(unittest.TestCase):

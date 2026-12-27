@@ -22,6 +22,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
     - a season the port writes for a person it creates and the file does not have (Carboni, Roma 1990-1996; layer.port_history)
     - a season missing inside a career that FM13 or CM 03/04 give for sure (Paolo Maldini 1984/85; layer.career_gaps)
+    - a player of 2003/04 who coaches later without FM13's staff attributes (Luis Enrique; layer.overlay.players_who_coach)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
@@ -71,6 +72,7 @@ from retro2003.layer.club_lists import LEGEND_SINCE
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
+from retro2003.layer.overlay import players_who_coach
 from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
@@ -402,6 +404,17 @@ def affiliations_without_mark(records: list[str]) -> dict[int, int]:
     return dict(res)
 
 
+def coaches_without_staff(country: str, persons: dict[int, dict[str, str]]) -> dict[int, list[str]]:
+    """{person: what the file lacks} of the players who coach later: type 3 (player and non-player) and FM13's staff values."""
+    res = {}
+    for u, staff in players_who_coach(country).items():
+        if u in persons:
+            lacks = [k for k in staff if value(persons[u].get(k)) is None] + ["type 3"] * (value(persons[u].get("Ptyp")) != "3")
+            if lacks:
+                res[u] = lacks
+    return res
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -530,6 +543,8 @@ def main():
         found["career rows at a club FM24 has under another id"].append(f"{name} ({old}) = {now} ({new})? {n} rows")
     for u, rows in career_gaps(country, [r + "\n\t\t</record>" for r in records]).items():
         found["season missing inside a career"].append(f"{who(u)} ({u}): {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+    for u, lacks in coaches_without_staff(country, persons).items():
+        found["future coach without FM13's staff attributes"].append(f"{who(u)} ({u}): {len(lacks)} lacking")
     for u, seasons in lost_seasons_of(country, (r + "\n\t\t</record>" for r in records)).items():
         found["season of the port lost"].append(f"{who(u)} ({u}): {', '.join(f'{year} (club {club})' for year, club in seasons)}")
     for u, year in after_last_season(records).items():

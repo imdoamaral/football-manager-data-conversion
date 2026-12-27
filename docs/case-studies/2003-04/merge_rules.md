@@ -43,7 +43,7 @@ FM13 decisions (user, 2026-12-13): (a) FM13 REPLACES in every REPLACE field abov
 | Achievements up to 2002/03 (user 2026-12-06, option 2) | FM19 save REPLACES (clear + rebuild) for FM23-base persons the port edits; ADDED for port-created persons; FM24-only pre-2003 rows lost |
 | Player (preferred moves, feet, positions, hidden attributes) | FM19 → FM24 (FM17 later pass) |
 | Real world (personality, relations, favourite clubs) | FM24 → FM19 (personality included: user 2026-12-06) |
-| Future career (job preference, future coach) | FM24 → FM19 |
+| Future career (job preference, future coach) | FM13's job (2012), else FM24's (2023). A player of 2003/04 born up to 1973 with a coaching job in either: player and non-player, with FM13's staff attributes and staff CA / PA when FM13 has the CA / PA (`layer.overlay.future_coaches`; the FM24 job counts since 2026-12-27, Luis Enrique). Others: the job preference only |
 Base persons the layer does not touch keep FM24's values automatically.
 The user's manual edits in the FM24 editor (reference/2003/manual_edits/<country>.csv, retro2003.editor_edits) are applied
 LAST and win over every source (user 2026-12-16).
