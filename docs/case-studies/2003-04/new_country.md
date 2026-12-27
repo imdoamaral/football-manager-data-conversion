@@ -9,7 +9,7 @@ not depend on each other and can run in parallel.
 
 | What | Where | Without it |
 |---|---|---|
-| Competition and nation ids, confirmed in the editor | `COMP_NATION` / `NNAT_NATION` in `fmretro/split_fm_xml.py`; [ids_confirmed.md](ids_confirmed.md) | the split cannot run |
+| Competition and nation ids, confirmed in the editor | `COMP_NATION` / `NNAT_NATION` in `fmretro/nations.py`; [ids_confirmed.md](ids_confirmed.md); candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) | the split cannot run |
 | Club list per division (`fm24`, `target`, `dropped`, `names`...) | `reference/2003/rosters/<country>.json` | divisions are not reconciled and several readers stop |
 | The nation's id, its reputation when it is to change | `reference/2003/nations/<country>.json` | the build stops |
 | 2022/23 competition history exported from the editor | `reference/2003/comp_history/<country>_2022-23.xml` | not needed with `retro2003.fm24_comp_history` (below); else the last season's rows stay, to delete by hand |
@@ -43,8 +43,10 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
    Young players who were not yet professionals in 2003 and no retro database has (Smalling): born 1981-07-02 to 1989-12-31, PA 140+ in
    FM13 only (user 2026-12-26: FM17 adds little), a negative PA counts as the middle of its draw; CA = PA - the age's gap; club of
    2003/04 checked in public sources → `reference/2003/young_players/<country>.csv` → `python -m retro2003.young_reader <country>`.
-1. `python -m fmretro.split_fm_xml <country>` (again whenever the rosters json, the CM 03/04 or young players or the splitter's rules change)
-2. `python -m retro2003.fm19_match` (needs `fm19_save_persons.json`, written once by `retro2003.fm19_save_reader`)
+1. Once for all the countries: `python -m retro2003.fm19_save_reader`, then `python -m retro2003.fm24_nations` (nation of each club, nationality
+   of each base person; without them a squad can go to the wrong country and players abroad to no file).
+   `python -m fmretro.split_fm_xml <country>` (again whenever the rosters json, the CM 03/04 or young players or the splitter's rules change)
+2. `python -m retro2003.fm19_match` (needs `fm19_save_persons.json`, step 1)
 3. `python -m retro2003.fm19_lost_fields <country>` · `python -m retro2003.fm24_identity "<FM24 save>" <country>` ·
    `python -m retro2003.fm24_identity --fm23-names <country>` · `python -m retro2003.fm24_club_history <country>` ·
    `python -m retro2003.fm24_club_records <country>`, `python -m retro2003.fm24_club_relations "<FM24 save.fm>" <country>` (in this order)

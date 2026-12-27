@@ -1330,6 +1330,22 @@ FM 2008 row of the open items, as it was:
 - Brazil run again in a copy, most of the steps listed: the content is the same (the XMLs differ in `db_random_id` only), so its warnings are about dates
   only. Not checked: `fm24_db_persons.json` (the copy had only Brazil's built file), the scripts that need the FM24 save, and the other countries.
 
+## 2026-12-27 - Who owns a person: the club's own nation, FM24's nationality
+- Asked by the user: Marques (Nagoya Grampus) is in Brazil's file, is Guardiola in Spain's? He was in none: a base person at a club of Qatar, and the
+  port writes no nationality of his. `retro2003.fm24_nations` reads it from FM24's installed database (3,644 of 3,644 persons as in the FM24 save),
+  else from the FM19 save. Only persons with a club or a CA in the source: the others (a date, a former contract, type 5) stay out.
+- The country of a club came from the career rows of its players: one wrong row each took Spartak Moscow to Spain (1988), Mattersburg to Italy (1996)
+  and Hapoel Petach-Tikva to England (1992); 55 clubs in all. Now: rosters json, the club's own record (662 of 662 right), a career row last.
+- Clubs of a country with its own file that no career row named are recognised too, so their foreigners go there.
+- A club of a country without a file decides nothing: nationality (Marques, Batistuta → Argentina), as in practice until now.
+- Persons, compared on the whole source (in / out): Italy 59 / 27, Spain 8 / 58, Brazil 58 / 38, England 553 / 34. Spain's 8 include Guardiola and
+  Hierro (11949). No file split or built yet: all four have to be split, read and built again before the next import.
+- `silent_check` looks for the squad of a club of another country; `tests/test_split.py` has the cases.
+- Goal (user): every country and league of the original CM 03/04 (43 countries). The FM23 port has 35 of them playable; per version: [leagues.md](leagues.md).
+  Each of the 43 gets a file of its own (user): none is in a region any more, and the file comes when its competition ids are in `fmretro/nations.py`
+  (the tables left the splitter). Colombia had them: 744 persons, 4 of them from Brazil and 7 from Argentina. The other 29 wait for their ids
+  ([ids_to_confirm.md](ids_to_confirm.md), read by `retro2003.competition_ids`); until then their persons go by nationality (Marques stays in Brazil's file).
+
 ## 2026-12-27 - Spain and England built; a person in two files
 - Built with FM13 read again (and FM 2008, CM 03/04, FM24's relations and database after it). Spain 58 records more: favourite / disliked clubs, and Juan
   José Cañas (1401), now with FM24's relations. England 659,197 records: 33 more, and Paul Gallagher's injury proneness 2 → 6. Checks 0.

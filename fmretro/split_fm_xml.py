@@ -12,10 +12,14 @@ Which records belong to a country: "Files and person ownership" and is_target be
 Output: output/<profile>/src/<country>.xml
 """
 
+import json
 import re
 import glob
 import os
 from fmretro import db_profile as DB
+from fmretro import save_club_nations
+from fmretro.club_country import club_country
+from fmretro.nations import CM0304_COUNTRIES, COMP_NATION, NNAT_NATION, REGIONS
 import sys
 import random
 
@@ -70,414 +74,20 @@ CLHS_PROP       = "1131178099"   # club league history season  → competition +
 CLDI_PROP       = "1131177065"   # club last division          → competition
 SEASON_END_YEAR = DB.SEASON_END_YEAR   # 2003/04 → 2004
 
-# ── Nation mapping tables ─────────────────────────────────────────
-# IDs confirmed in the FM 2021 editor.
-#
-# MINIMUM STANDARD before generating the XML for any new nation:
-#   REQUIRED     — nation (NNAT_NATION) + divisions 1, 2, 3 + main national cup
-#   RECOMMENDED  — division 4 + all variants/groups of levels 3 and 4 + super cup
-#   UNNECESSARY  — division 5+ (semi-professional/amateur, rarely in retro patch)
-# NEVER guess IDs — always confirm in the FM 2021 editor.
-COMP_NATION = {
-    # Italy (IDs confirmed in the editor)
-    32: "italy",        # Serie A
-    33: "italy",        # Serie B
-    34: "italy",        # Serie C1/A
-    35: "italy",        # Serie C1/B
-    36: "italy",        # Serie C2/A
-    37: "italy",        # Serie C2/B
-    38: "italy",        # Serie C2/C
-    39: "italy",        # Serie C1/C
-    145429: "italy",    # Serie C1
-    145430: "italy",    # Serie C2
-    1301412: "italy",   # Coppa Italia
-    1301414: "italy",   # Supercoppa Italiana
-    43127172: "italy",  # Serie C/A (v1) - was 23127172, an id that exists nowhere (MASTER, both saves); 43127172 is in both saves
-    43121712: "italy",  # Serie C/A (v2)
-    43121713: "italy",  # Serie C/B (v1)
-    43127173: "italy",  # Serie C/B (v2)
-    43127171: "italy",  # Serie C
-    43127174: "italy",  # Serie C/C
-    # Spain (IDs confirmed in the editor)
-    67: "spain",          # Primera División
-    68: "spain",          # Segunda División
-    69: "spain",          # Segunda B1
-    70: "spain",          # Segunda B2
-    71: "spain",          # Segunda B3
-    72: "spain",          # Segunda B4
-    121091: "spain",      # Segunda B (generic)
-    1301422: "spain",     # Copa del Rey
-    1301423: "spain",     # Supercopa de España
-    2000032789: "spain", # Segunda B5
-    2000048840: "spain", # Second Division Pro
-    2000048844: "spain", # Second Division Pro A
-    2000048846: "spain", # Second Division Pro B
-    2000099903: "spain", # Segunda Federación Grupo I (FM24 editor, user 2026-12-22)
-    2000099904: "spain", # Segunda Federación Grupo II (FM24 editor, user 2026-12-22)
-    2000099905: "spain", # Segunda Federación Grupo III (FM24 editor, user 2026-12-22)
-    2000099906: "spain", # Segunda Federación Grupo IV (FM24 editor, user 2026-12-22)
-    2000099907: "spain", # Segunda Federación Grupo V (FM24 editor, user 2026-12-22)
-    # England (IDs confirmed in the editor)
-    11: "england",        # Premier League
-    12: "england",        # Sky Bet Championship
-    13: "england",        # Sky Bet League One
-    14: "england",        # Sky Bet League Two
-    109201: "england",    # Vanarama National League
-    109202: "england",    # FA Trophy
-    5123054: "england",   # National League North (editor, user 2026-12-25)
-    5123055: "england",   # National League South (editor, user 2026-12-25)
-    1301426: "england",   # FA Cup
-    1301427: "england",   # Carabao Cup
-    1301428: "england",   # FA Community Shield
-    1301429: "england",   # Papa John's Trophy
-    # Germany (IDs confirmed in the editor)
-    22: "germany",        # Bundesliga
-    23: "germany",        # 2. Bundesliga
-    26: "germany",        # Regionalliga North
-    27: "germany",        # Regionalliga Southeast
-    146957: "germany",    # Regionalliga (generic)
-    35010926: "germany",  # 3. Liga
-    1301410: "germany",   # DFB-Pokal
-    91107110: "germany",  # Regionalliga Northeast
-    91107111: "germany",  # Regionalliga Southwest
-    92030194: "germany",  # DFL-Supercup
-    # Scotland (IDs confirmed in the editor)
-    45: "scotland",       # Scottish Premiership      (level 1)
-    46: "scotland",       # Scottish Championship     (level 2)
-    47: "scotland",       # Scottish League One       (level 3)
-    48: "scotland",       # Scottish League Two       (level 4)
-    120798: "scotland",   # SPFL Trust Trophy
-    1301430: "scotland",  # Scottish Cup
-    1301431: "scotland",  # Betfred Cup
-    # France (IDs confirmed in the editor)
-    16: "france",         # Ligue 1                  (level 1)
-    17: "france",         # Ligue 2                  (level 2)
-    18: "france",         # Championnat National     (level 3)
-    19: "france",         # National 2 - A           (level 4)
-    145438: "france",     # National 2 (generic)     (level 4)
-    914522: "france",     # National 2 - B           (level 4)
-    914523: "france",     # National 2 - C           (level 4)
-    914524: "france",     # National 2 - D           (level 4)
-    109288: "france",     # Trophée des Champions
-    1301407: "france",    # Coupe de France
-    1301408: "france",    # Coupe de la Ligue BKT
-    # Portugal (IDs confirmed in the editor)
-    60: "portugal",         # Primeira Liga             (level 1)
-    61: "portugal",         # Segunda Liga              (level 2)
-    2000015975: "portugal", # 3rd Division              (level 3)
-    1301421: "portugal",    # Taça de Portugal
-    55006606: "portugal",   # Taça da Liga
-    11505: "portugal",      # Supertaça Cândido de Oliveira
-    # Netherlands (IDs confirmed in the editor)
-    29: "netherlands",        # Eredivisie                      (level 1)
-    30: "netherlands",        # Keuken Kampioen Divisie         (level 2)
-    37059991: "netherlands",  # Tweede Divisie                  (level 3)
-    37059992: "netherlands",  # Derde Divisie - Saturday        (level 4)
-    37059993: "netherlands",  # Derde Divisie - Sunday          (level 4)
-    1301411: "netherlands",   # KNVB Cup
-    120861: "netherlands",    # Johan Cruyff Shield
-    # Turkey (IDs confirmed in the editor)
-    130286: "turkey",     # Süper Lig                        (level 1)
-    463479: "turkey",     # PTT 1. League                    (level 2)
-    463481: "turkey",     # Spor Toto 2. League (generic)    (level 3)
-    463485: "turkey",     # Spor Toto 2. League Group 1      (level 3)
-    463486: "turkey",     # Spor Toto 2. League Group 2      (level 3)
-    130284: "turkey",     # Ziraat Turkish Cup
-    155007: "turkey",     # TFF Super Cup
-    # TFF 3. Lig (level 4) not confirmed — recommended, not required
-    # Denmark (IDs confirmed in the editor)
-    6: "denmark",           # SAS Ligaen                      (level 1)
-    7: "denmark",           # 1. Division                     (level 2)
-    8: "denmark",           # 2. Division                     (level 3)
-    2000016262: "denmark",  # 3rd Division                    (level 4)
-    1301406: "denmark",     # DBU Pokalen
-    920953: "denmark",      # Danish Super Cup (defunct in database — included for historical records)
-    # Greece (IDs confirmed in the editor)
-    129650: "greece",     # Super League Greece              (level 1)
-    129651: "greece",     # Football League (2nd div)        (level 2)
-    690094: "greece",     # Gamma Ethniki (generic)          (level 3)
-    694365: "greece",     # Gamma Ethniki - South            (level 3)
-    129649: "greece",     # Greek Cup
-    # TODO: confirm in the editor — Gamma Ethniki - North (level 3), if it exists in the database
-    # Super cup and level 4 not confirmed — recommended, not required
-    # Brazil (IDs confirmed in the editor)
-    102423: "brazil",     # Brasileirão Série A              (level 1)
-    107191: "brazil",     # Brasileirão Série B              (level 2)
-    107192: "brazil",     # Brasileirão Série C              (level 3)
-    19127222: "brazil",   # Brasileirão Série D              (level 4)
-    102427: "brazil",     # Copa do Brasil
-    19106793: "brazil",   # Supercopa do Brasil
-    102426: "brazil",     # Campeonato Paulista
-    102424: "brazil",     # Campeonato Carioca
-    309682: "brazil",     # Campeonato Mineiro
-    302205: "brazil",     # Campeonato Gaúcho
-    309678: "brazil",     # Campeonato Baiano
-    309688: "brazil",     # Campeonato Catarinense
-    309697: "brazil",     # Copa do Nordeste
-    # Uruguay (IDs confirmed in the editor)
-    80: "uruguay",          # D1 (variant)             (level 1)
-    81: "uruguay",          # D1 (variant)             (level 1)
-    215831: "uruguay",      # D1 (variant)             (level 1)
-    5512770: "uruguay",     # D1 (variant)             (level 1)
-    5512771: "uruguay",     # D2                       (level 2)
-    78102476: "uruguay",    # Copa Uruguay
-    # Chile (IDs confirmed in the editor)
-    83: "chile",            # D1 (variant)             (level 1)
-    217965: "chile",        # D1 (variant)             (level 1)
-    82: "chile",            # D1 (variant)             (level 1)
-    5250792: "chile",       # D1 (generic)             (level 1)
-    5250793: "chile",       # D2                       (level 2)
-    5251645: "chile",       # Copa Chile
-    # Colombia (IDs confirmed in the editor)
-    77: "colombia",         # D1 (variant)             (level 1)
-    76: "colombia",         # D1 (variant)             (level 1)
-    5260948: "colombia",    # D1 (generic)             (level 1)
-    79: "colombia",         # D2 (variant)             (level 2)
-    5260950: "colombia",    # D2 (generic)             (level 2)
-    157425: "colombia",     # Copa Colombia
-    # Paraguay (IDs confirmed in the editor)
-    79010950: "paraguay",   # D1                       (level 1)
-    79010962: "paraguay",   # D2                       (level 2)
-    79032895: "paraguay",   # Copa Paraguay
-    # Peru (IDs confirmed in the editor)
-    5290551: "peru",        # D1 (generic)             (level 1)
-    215854: "peru",         # D1 (variant)             (level 1)
-    215853: "peru",         # D1 (variant)             (level 1)
-    215852: "peru",         # D1 (variant)             (level 1)
-    5290553: "peru",        # D2                       (level 2)
-    77062856: "peru",       # Copa Perú
-    # Bolivia (IDs confirmed in the editor)
-    86000000: "bolivia",    # D1                       (level 1)
-    86009019: "bolivia",    # D2                       (level 2)
-    86019125: "bolivia",    # Copa Bolivia
-    # Ecuador (IDs confirmed in the editor)
-    80000566: "ecuador",    # D1                       (level 1)
-    80000567: "ecuador",    # D2                       (level 2)
-    2000015109: "ecuador",  # Copa Ecuador
-    # Venezuela (IDs confirmed in the editor)
-    86000001: "venezuela",  # D1                       (level 1)
-    86000002: "venezuela",  # D2                       (level 2)
-    19166135: "venezuela",  # Copa Venezuela
-    # Argentina (IDs confirmed in the editor)
-    102421: "argentina",  # Primera División (generic)        (level 1)
-    74: "argentina",      # Primera División - Apertura       (level 1)
-    75: "argentina",      # Primera División - Clausura       (level 1)
-    102422: "argentina",  # Segunda División                  (level 2)
-    108508: "argentina",  # Liga Metropolitana B              (level 3)
-    108573: "argentina",  # Third Division (generic)          (level 3)
-    108509: "argentina",  # Liga Interior A                   (level 3/4 regional)
-    14037261: "argentina",# Liga Interior B                   (level 4 regional)
-    14043892: "argentina",# Copa Argentina
-    223470: "argentina",  # Copa de la Superliga
-    216347: "argentina",  # Pre-Libertadores Argentina
-    14063636: "argentina",# Supercopa Argentina
-    # ── UNCONFIRMED IDs — commented out until validated in the editor ──────
-    # Netherlands level 5+ discarded by default (semi-professional)
-    # Belgium:    40
-    # Switzerland:      50
-}
-
-# Nation IDs confirmed in the FM 2021 editor.
-# NEVER guess — always confirm in the editor before adding.
-NNAT_NATION = {
-    764: "denmark",      # confirmed in the editor
-    772: "greece",       # confirmed in the editor
-    776: "italy",        # confirmed in the editor
-    # confirmed in this session:
-    119: "kazakhstan",
-    752: "albania",
-    753: "andorra",
-    754: "armenia",
-    755: "austria",
-    756: "azerbaijan",
-    757: "belgium",
-    758: "belarus",
-    759: "bosnia",
-    760: "bulgaria",
-    761: "croatia",
-    762: "cyprus",
-    763: "czech_republic",
-    765: "england",
-    766: "estonia",
-    767: "faroe_islands",
-    768: "finland",
-    769: "france",           # confirmed in the editor
-    770: "georgia",
-    771: "germany",
-    773: "hungary",
-    774: "iceland",
-    775: "israel",
-    777: "latvia",
-    778: "liechtenstein",
-    779: "lithuania",
-    780: "luxembourg",
-    781: "macedonia",        # confirmed in the editor (was "ireland" — incorrect)
-    782: "malta",
-    783: "moldova",
-    784: "netherlands",      # confirmed in the editor
-    785: "northern_ireland", # confirmed in the editor (was "norway" — incorrect; Norway = 786)
-    786: "norway",           # confirmed in the editor
-    787: "poland",
-    788: "portugal",         # confirmed in the editor
-    789: "ireland",          # confirmed in the editor (was "scotland" — incorrect; Scotland = 793)
-    790: "romania",
-    791: "russia",
-    792: "san_marino",
-    793: "scotland",         # confirmed in the editor
-    794: "slovakia",
-    795: "slovenia",
-    796: "spain",
-    797: "sweden",
-    798: "switzerland",
-    799: "turkey",           # confirmed in the editor
-    800: "ukraine",
-    801: "wales",
-    802: "serbia",
-    62002127: "montenegro",
-    214394: "gibraltar",
-    215446: "crimea",
-    217945: "kosovo",
-    # Africa (IDs confirmed in the editor)
-    5: "algeria",
-    6: "angola",
-    9: "burkina_faso",
-    11: "cameroon",
-    16: "egypt",
-    21: "ghana",
-    24: "ivory_coast",
-    31: "mali",
-    34: "morocco",
-    38: "nigeria",
-    41: "senegal",
-    45: "south_africa",
-    49: "congo",
-    51: "tunisia",
-    53: "dr_congo",
-    54: "zambia",
-    # Asia (IDs confirmed in the editor)
-    106: "afghanistan",
-    107: "bahrain",
-    108: "bangladesh",
-    109: "brunei",
-    110: "china",
-    111: "hong_kong",
-    112: "india",
-    113: "indonesia",
-    114: "iran",
-    115: "iraq",
-    116: "japan",
-    117: "jordan",
-    118: "cambodia",
-    120: "kuwait",
-    121: "kyrgyzstan",
-    123: "lebanon",
-    124: "macau",
-    125: "malaysia",
-    126: "maldives",
-    127: "myanmar",
-    128: "nepal",
-    129: "north_korea",
-    130: "oman",
-    131: "pakistan",
-    132: "qatar",
-    133: "saudi_arabia",
-    134: "singapore",
-    135: "south_korea",
-    136: "sri_lanka",
-    137: "syria",
-    138: "chinese_taipei",
-    139: "tajikistan",
-    140: "thailand",
-    141: "philippines",
-    142: "turkmenistan",
-    143: "uae",
-    144: "uzbekistan",
-    145: "vietnam",
-    146: "yemen",
-    1435: "australia",
-    1662: "palestine",
-    5626837: "timor_leste",
-    129505: "mongolia",
-    129508: "guam",
-    131012: "bhutan",
-    23008660: "northern_mariana_islands",
-    156: "peru",            # confirmed in the editor
-    1649: "argentina",      # confirmed in the editor
-    1650: "bolivia",        # confirmed in the editor
-    1651: "brazil",         # confirmed in the editor
-    1652: "chile",          # confirmed in the editor
-    1653: "colombia",       # confirmed in the editor
-    1654: "ecuador",        # confirmed in the editor
-    1655: "paraguay",       # confirmed in the editor (was "uruguay" — incorrect)
-    1657: "uruguay",        # confirmed in the editor
-    1658: "venezuela",      # confirmed in the editor
-    364: "canada",          # confirmed in the editor
-    366: "costa_rica",      # confirmed in the editor
-    375: "haiti",           # confirmed in the editor
-    376: "honduras",        # confirmed in the editor
-    377: "jamaica",         # confirmed in the editor
-    379: "mexico",          # confirmed in the editor
-    382: "panama",          # confirmed in the editor
-    389: "trinidad_tobago", # confirmed in the editor
-    390: "usa",             # confirmed in the editor
-}
-
-# ── Regions ───────────────────────────────────────────────────────
-# Brazil and Argentina are excluded — generated separately as individual countries.
-# To add a new region: list nation names exactly as they appear in COMP_NATION / NNAT_NATION.
-REGIONS = {
-    "south_america": [
-        "chile", "colombia", "uruguay", "paraguay",
-        "peru", "bolivia", "ecuador", "venezuela",
-    ],
-    "north_america": [
-        "mexico", "usa", "canada", "costa_rica",
-        "honduras", "panama", "jamaica", "haiti", "trinidad_tobago",
-    ],
-    "africa": [
-        "ivory_coast", "algeria", "ghana", "cameroon", "tunisia",
-        "egypt", "nigeria", "south_africa", "morocco", "zambia",
-        "senegal", "burkina_faso", "mali", "dr_congo", "congo", "angola",
-    ],
-    "asia": [
-        "japan", "south_korea", "australia", "iran", "saudi_arabia",
-        "syria", "uzbekistan", "uae", "kuwait", "china",
-        "iraq", "jordan", "thailand", "oman", "north_korea",
-        "bahrain", "lebanon", "turkmenistan", "kyrgyzstan", "indonesia",
-        "philippines", "vietnam", "malaysia", "palestine", "yemen",
-        "hong_kong", "myanmar", "guam", "tajikistan", "india",
-        "singapore", "maldives", "qatar", "afghanistan", "bangladesh",
-        "chinese_taipei", "pakistan", "sri_lanka", "nepal", "mongolia",
-        "cambodia", "timor_leste", "brunei", "macau", "bhutan",
-        "northern_mariana_islands",
-    ],
-    # Excluded: italy, spain, england, germany, scotland, france, portugal,
-    #           netherlands, turkey, denmark, greece — generated individually
-    "europe_other": [
-        "ireland", "northern_ireland", "wales",
-        "norway", "sweden", "finland", "iceland", "faroe_islands",
-        "belgium", "switzerland", "austria", "luxembourg", "liechtenstein",
-        "russia", "ukraine", "belarus", "moldova",
-        "poland", "czech_republic", "slovakia", "hungary", "romania", "bulgaria",
-        "croatia", "serbia", "slovenia", "bosnia", "montenegro",
-        "macedonia", "albania", "kosovo", "cyprus", "malta", "gibraltar",
-        "georgia", "armenia", "azerbaijan", "kazakhstan",
-        "estonia", "latvia", "lithuania",
-        "israel", "andorra", "san_marino", "crimea",
-    ],
-}
-
 # ── Files and person ownership (user, 2026-12-05) ─────────────────
 # Every person the mod changes belongs to exactly ONE file: a country with its own file (a configured
 # competition and not in REGIONS) or "rest_of_world" (every other nation, regions included). Owner = nation
-# of the retro season's club (configured competitions first, else the FM21 save's club table,
-# save_club_nations.py); no club → nationality (patch, else the FM21 save). No departure rule: the old club
+# of the retro season's club (club_country.py); no club, or a club of a nation without its own file →
+# nationality (the source's, else FM24's: retro2003/fm24_nations.py). No departure rule: the old club
 # never decides (re-created persons were created twice - Ribéry in Italy, 9 persons in Italy and Spain).
 # rest_of_world takes persons only (no clubs / competitions / nation records: those leagues are not playable).
 REST = "rest_of_world"
 REGION_NATIONS = frozenset(n for ns in REGIONS.values() for n in ns)
 OWN_COUNTRIES = frozenset(n for n in COMP_NATION.values() if n not in REGION_NATIONS)
 if TARGET != REST and TARGET not in OWN_COUNTRIES:
+    if TARGET in CM0304_COUNTRIES:
+        sys.exit(f"'{TARGET}' has no competition ids in fmretro/nations.py: confirm them in the editor first "
+                 f"(docs/case-studies/2003-04/ids_to_confirm.md; python -m retro2003.competition_ids {TARGET})")
     sys.exit(f"'{TARGET}' is not a file: use one of {sorted(OWN_COUNTRIES)} or {REST} "
              f"(regions are merged into {REST})")
 TARGET_NATIONS = frozenset() if TARGET == REST else frozenset([TARGET])
@@ -545,6 +155,11 @@ club_clhs_entries = {}   # club uid → {year: comp_id}        (from Clhs)
 
 person_changed    = set()  # person uids with a record other than a delete
 person_deleted    = set()  # person uids with DELE true
+person_ability    = set()  # person uids with a CA, as player or staff
+person_type       = {}     # uid str → last person type
+PERSON_TYPE_RE    = re.compile(r'<integer id="new_value" value="(\d+)"/>')
+REMOVED_TYPE      = "5"    # the FM19 mod's way of removing a person (layer/port_base.py, persons_of_type_5)
+PTYP_PROP, PCAB_PROP, NCRA_PROP = (str(int.from_bytes(p, "big")) for p in (b"Ptyp", b"PCAB", b"Ncra"))
 DELE_PROP_P1      = str(int.from_bytes(b"DELE", "big"))
 
 n = 0
@@ -561,6 +176,10 @@ for rtype, prop, uid, blob in stream_records(filepath):
             person_changed.add(uid)
         elif uid and '<boolean id="new_value" value="true"/>' in blob:
             person_deleted.add(uid)
+        if uid and prop in (PCAB_PROP, NCRA_PROP):
+            person_ability.add(uid)
+        elif uid and prop == PTYP_PROP and (m := PERSON_TYPE_RE.search(blob)):
+            person_type[uid] = m.group(1)
         if prop == PCTI_PROP:
             if uid:
                 # Parse new_value and odvl separately so <null id="new_value"/> cases
@@ -617,32 +236,38 @@ print(f"  club_uid_nation: {len(club_uid_nation):,}")
 # Resolve uid → nation
 uid_nation = {}
 
-# Primary: the retro season's club - configured competitions (Plhs), else the FM21 save's club table
-from fmretro import save_club_nations
-SAVE_CLUB_NATION = save_club_nations.load()
-if not SAVE_CLUB_NATION:
-    print("  WARNING: save_club_nations.json missing (python -m fmretro.save_club_nations): persons at clubs "
-          "of nations without a configured competition fall back to their nationality")
+# Primary: the retro season's club (club_country.py: division lists, the club's own record, a player's career row).
+# A club of a nation without its own file decides nothing: its persons go by nationality (Marques, at Nagoya Grampus, is in Brazil's file;
+# user, 2026-12-27) and only those without a file of their own nationality stay for rest_of_world.
+CLUB_NATION = {str(club): NNAT_NATION.get(nation, nation) for club, nation in save_club_nations.load().items()}
+if not CLUB_NATION:
+    print("  WARNING: save_club_nations.json missing (python -m retro2003.fm24_nations): the country of a club comes from the career "
+          "rows of its players, and one wrong row takes the whole squad to another country")
 # 2003/04: the club ids of the country's division lists too (Ttea = club id) - a club with no history row in a
 # configured competition gave its foreign players to their nationality, i.e. to no built file (Spain 2026-12-22:
 # Garaycochea, Cociancich, Arias, Toro Delgado)
+ROSTER_NATION = {}
 if DB.NAME == "2003":
-    import json
     for path in glob.glob(DB.ref("rosters", "*.json")):
-        for clubs in (json.load(open(path, encoding="utf-8")).get("target") or {}).values():
-            for club in clubs:
-                ttea_nation.setdefault(str(club), os.path.basename(path)[:-5])
-by_club = by_save_club = 0
+        with open(path, encoding="utf-8") as f:
+            for clubs in (json.load(f).get("target") or {}).values():
+                for club in clubs:
+                    ROSTER_NATION.setdefault(str(club), os.path.basename(path)[:-5])
+known_clubs = set(ttea_nation) | set(ROSTER_NATION)      # the clubs whose own records and deleted persons a file takes
+moved = {t: nat for t, nat in ttea_nation.items() if club_country(t, ROSTER_NATION, CLUB_NATION, ttea_nation) != nat}
+if moved:
+    print(f"  {len(moved):,} clubs with a career row of another country's competition: the club's own nation kept")
+ttea_nation = {t: club_country(t, ROSTER_NATION, CLUB_NATION, ttea_nation) for t in known_clubs | set(uid_ttea.values())}
+by_club = by_rest_club = 0
+rest_club_persons = set()
 for uid, ttea in uid_ttea.items():
     nat = ttea_nation.get(ttea)
-    if nat:
+    if nat in OWN_COUNTRIES:
+        uid_nation[uid] = nat
         by_club += 1
-    elif int(ttea) in SAVE_CLUB_NATION:
-        nid = SAVE_CLUB_NATION[int(ttea)]
-        nat = NNAT_NATION.get(nid, nid)       # unknown nation id → rest_of_world
-        by_save_club += 1
-    if nat:
-        uid_nation[uid] = owner_of(nat)
+    elif nat:
+        rest_club_persons.add(uid)
+        by_rest_club += 1
 
 # Deleted persons without a new club: the FM21-base club (Pcti odvl) - the delete removes that old person,
 # so the country of its old club owns it (Italy: Magnanelli and the other modern players the mod deletes).
@@ -653,7 +278,7 @@ for uid in person_deleted:
     prev = uid_prev_ttea.get(uid)
     if uid in uid_nation or not prev:
         continue
-    nat = ttea_nation.get(prev)
+    nat = ttea_nation.get(prev) if prev in known_clubs else None
     if nat:
         uid_nation[uid] = owner_of(nat)
         by_old_club += 1
@@ -663,33 +288,35 @@ for uid, nnat in uid_nnat.items():
     if uid not in uid_nation:
         uid_nation[uid] = owner_of(NNAT_NATION.get(nnat, nnat))
 
-# Fallback 2: nationality in the FM21 save, for base persons the patch gives neither a club nor a nationality
-# (Italy: Spalletti, Sarri, Marotta… - the mod only shifts their age; without this they land in no file and
-# keep their modern age in FM24). Written by `fm21_save_reader.py <save> <country> --uids-file
-# output/<profile>/src/unassigned_persons.txt` from the list this script writes below.
+# Fallback 2: FM24's own nationality (else the FM19 save's), for base persons the source gives neither a club of a country with a file nor a
+# nationality: Guardiola (1120), at a club of Qatar, was in no file and the Empty Database deletes him (user, 2026-12-27).
+# Only those the source gives a club or a CA: of the others it changes a date or a former contract, or removes them (type 5), and a file
+# with their records would bring modern persons back after the merge (Italy: 231 of 274)
 SAVE_NAT_PATH = os.path.join(output_dir, "save_nationality.json")
-unassigned = sorted(u for u in person_changed if u not in uid_nation and u not in person_deleted
-                    and int(u) % MULT == 0)
-with open(os.path.join(output_dir, "unassigned_persons.txt"), "w", encoding="utf-8") as f:
-    f.write("\n".join(unassigned))
+by_save_nationality = 0
 if os.path.exists(SAVE_NAT_PATH):
-    import json
-    save_nat = json.load(open(SAVE_NAT_PATH, encoding="utf-8"))
-    added = 0
-    for uid in unassigned:
-        nid = save_nat.get(uid)
+    with open(SAVE_NAT_PATH, encoding="utf-8") as f:
+        save_nationality = json.load(f)
+    in_the_season = {u for u in person_ability | set(uid_ttea) if person_type.get(u) != REMOVED_TYPE}
+    for uid in (person_changed & in_the_season) - person_deleted - set(uid_nation):
+        nid = save_nationality.get(uid)
         if nid:
             uid_nation[uid] = owner_of(NNAT_NATION.get(nid, nid))
-            added += 1
-    print(f"  save nationality fallback: {added:,} of {len(unassigned):,} unassigned persons")
+            by_save_nationality += 1
 else:
-    print(f"  {len(unassigned):,} base persons with changes but no club/nationality in the patch: run "
-          f"fm21_save_reader.py --uids-file output/<profile>/src/unassigned_persons.txt, then split again")
+    print("  WARNING: save_nationality.json missing (python -m retro2003.fm24_nations): base persons without a nationality in the source "
+          "may be in no file")
+for uid in rest_club_persons - person_deleted:
+    uid_nation.setdefault(uid, REST)
+unassigned = sorted(u for u in person_changed if u not in uid_nation and u not in person_deleted and int(u) % MULT == 0)
+with open(os.path.join(output_dir, "unassigned_persons.txt"), "w", encoding="utf-8") as f:
+    f.write("\n".join(unassigned))
 
 target_person_uids = frozenset(u for u, owner in uid_nation.items() if owner == TARGET)
 unowned = [u for u in person_changed if u not in uid_nation and u not in person_deleted]
-print(f"  owners: {by_club:,} by club (configured competition), {by_save_club:,} by club (FM21 save table), "
-      f"{by_old_club:,} deleted persons by their FM21-base club, rest by nationality; {len(unowned):,} persons with changes and no owner (in no file)")
+print(f"  owners: {by_club:,} by club, {by_old_club:,} deleted persons by their old club, {by_save_nationality:,} by FM24's nationality, rest "
+      f"by the source's nationality ({by_rest_club:,} are at clubs of nations without a file); {len(unowned):,} persons with changes and no "
+      f"owner (in no file)")
 
 
 # Fix 1 — extend target_club_uids with Ttea-derived UIDs so we capture
@@ -697,7 +324,8 @@ print(f"  owners: {by_club:,} by club (configured competition), {by_save_club:,}
 # have no Cdvi record in the patch (they were already in the correct division
 # in FM 2021 base, so the patch records no change).
 cdvi_club_uids = frozenset(u for u, nat in club_uid_nation.items() if nat in TARGET_NATIONS)
-for ttea_str, nat in ttea_nation.items():
+for ttea_str in known_clubs:
+    nat = ttea_nation[ttea_str]
     ttea_uid = str(int(ttea_str) * MULT)
     if ttea_uid not in club_uid_nation:
         club_uid_nation[ttea_uid] = nat
@@ -712,7 +340,6 @@ target_club_uids = frozenset(u for u, nat in club_uid_nation.items() if nat in T
 _rosters = DB.ref("rosters", f"{TARGET}.json")
 roster_club_uids = frozenset()
 if os.path.exists(_rosters):
-    import json
     roster_club_uids = frozenset(str(c * MULT) for clubs in (json.load(open(_rosters)).get("fm21") or {}).values()
                                  for c in clubs)
     target_club_uids = target_club_uids | roster_club_uids

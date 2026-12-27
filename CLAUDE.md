@@ -12,7 +12,7 @@ The approach comes first; the converted databases are its examples. Write public
 
 ## Project structure
 - Code runs from the repo root as modules, `python -m <package>.<script>`, with `PYTHONIOENCODING=utf-8`:
-  `fmretro/` shared library (db_profile, split_fm_xml, save readers, person_builder), `retro2003/`.
+  `fmretro/` shared library (db_profile, split_fm_xml, nations = the ids and which countries get a file, save readers, person_builder), `retro2003/`.
   `fmretro/readers/` = readers of a game's own files, no country and no case (FM13, FM 2008, CM 03/04; output `output/extract/`).
   The main goal is to extract and to convert; correcting or balancing from another FM is optional (user, 2026-12-25). Usage in each script's
   docstring. Outputs in `output/2003/{src,fm24}`, code paths only through `db_profile`.
@@ -69,7 +69,7 @@ in the blob (the `odvl` one). `NEWVAL_TTEA_RE` and `ODVL_TTEA_RE` parse them sep
 as the new club. Never use `TTEA_RE.findall(blob)` length to distinguish these cases.
 
 **Person ownership (user, 2026-12-05):** every person belongs to exactly ONE file — a country with its own file (configured
-competition, not in REGIONS) or `rest_of_world`. Owner = nation of the club in the retro season; no club → nationality;
+competition, not in REGIONS) or `rest_of_world`. Owner = nation of the club in the retro season (the club's own record, not a career row); no club, or a club of a country without a file → nationality;
 deleted persons without a new club → their old club, only clubs of the configured competitions.
 Players added by a country's list (`cm0304_players`, `young_players`) belong to that country: the source's records of them are in no file.
 

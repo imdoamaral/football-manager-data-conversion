@@ -1,0 +1,410 @@
+"""
+nations.py
+Ids of competitions and nations, and which countries get a file of their own in the split (split_fm_xml.py).
+
+A country has its own file when its competitions are in COMP_NATION and it is in no region of REGIONS. The aim is a file for each country of
+Championship Manager 03/04 (user, 2026-12-27; docs/case-studies/2003-04/leagues.md): the ones without ids here get theirs when
+the ids are confirmed (`python -m retro2003.competition_ids <country>` lists them from the data). Until then their persons go by nationality.
+"""
+
+CM0304_COUNTRIES = (
+    "argentina", "australia", "austria", "belgium", "brazil", "china", "colombia", "croatia", "czech_republic", "denmark", "england",
+    "finland", "france", "germany", "greece", "hong_kong", "hungary", "india", "indonesia", "ireland", "israel", "italy", "japan",
+    "malaysia", "mexico", "netherlands", "northern_ireland", "norway", "poland", "portugal", "russia", "scotland", "serbia",
+    "singapore", "slovakia", "south_africa", "south_korea", "spain", "sweden", "switzerland", "thailand", "turkey", "ukraine",
+)
+
+# ── Nation mapping tables ─────────────────────────────────────────
+# IDs confirmed in the FM 2021 editor.
+#
+# MINIMUM STANDARD before generating the XML for any new nation:
+#   REQUIRED     — nation (NNAT_NATION) + divisions 1, 2, 3 + main national cup
+#   RECOMMENDED  — division 4 + all variants/groups of levels 3 and 4 + super cup
+#   UNNECESSARY  — division 5+ (semi-professional/amateur, rarely in retro patch)
+# NEVER guess IDs — always confirm in the FM 2021 editor.
+COMP_NATION = {
+    # Italy (IDs confirmed in the editor)
+    32: "italy",        # Serie A
+    33: "italy",        # Serie B
+    34: "italy",        # Serie C1/A
+    35: "italy",        # Serie C1/B
+    36: "italy",        # Serie C2/A
+    37: "italy",        # Serie C2/B
+    38: "italy",        # Serie C2/C
+    39: "italy",        # Serie C1/C
+    145429: "italy",    # Serie C1
+    145430: "italy",    # Serie C2
+    1301412: "italy",   # Coppa Italia
+    1301414: "italy",   # Supercoppa Italiana
+    43127172: "italy",  # Serie C/A (v1) - was 23127172, an id that exists nowhere (MASTER, both saves); 43127172 is in both saves
+    43121712: "italy",  # Serie C/A (v2)
+    43121713: "italy",  # Serie C/B (v1)
+    43127173: "italy",  # Serie C/B (v2)
+    43127171: "italy",  # Serie C
+    43127174: "italy",  # Serie C/C
+    # Spain (IDs confirmed in the editor)
+    67: "spain",          # Primera División
+    68: "spain",          # Segunda División
+    69: "spain",          # Segunda B1
+    70: "spain",          # Segunda B2
+    71: "spain",          # Segunda B3
+    72: "spain",          # Segunda B4
+    121091: "spain",      # Segunda B (generic)
+    1301422: "spain",     # Copa del Rey
+    1301423: "spain",     # Supercopa de España
+    2000032789: "spain", # Segunda B5
+    2000048840: "spain", # Second Division Pro
+    2000048844: "spain", # Second Division Pro A
+    2000048846: "spain", # Second Division Pro B
+    2000099903: "spain", # Segunda Federación Grupo I (FM24 editor, user 2026-12-22)
+    2000099904: "spain", # Segunda Federación Grupo II (FM24 editor, user 2026-12-22)
+    2000099905: "spain", # Segunda Federación Grupo III (FM24 editor, user 2026-12-22)
+    2000099906: "spain", # Segunda Federación Grupo IV (FM24 editor, user 2026-12-22)
+    2000099907: "spain", # Segunda Federación Grupo V (FM24 editor, user 2026-12-22)
+    # England (IDs confirmed in the editor)
+    11: "england",        # Premier League
+    12: "england",        # Sky Bet Championship
+    13: "england",        # Sky Bet League One
+    14: "england",        # Sky Bet League Two
+    109201: "england",    # Vanarama National League
+    109202: "england",    # FA Trophy
+    5123054: "england",   # National League North (editor, user 2026-12-25)
+    5123055: "england",   # National League South (editor, user 2026-12-25)
+    1301426: "england",   # FA Cup
+    1301427: "england",   # Carabao Cup
+    1301428: "england",   # FA Community Shield
+    1301429: "england",   # Papa John's Trophy
+    # Germany (IDs confirmed in the editor)
+    22: "germany",        # Bundesliga
+    23: "germany",        # 2. Bundesliga
+    26: "germany",        # Regionalliga North
+    27: "germany",        # Regionalliga Southeast
+    146957: "germany",    # Regionalliga (generic)
+    35010926: "germany",  # 3. Liga
+    1301410: "germany",   # DFB-Pokal
+    91107110: "germany",  # Regionalliga Northeast
+    91107111: "germany",  # Regionalliga Southwest
+    92030194: "germany",  # DFL-Supercup
+    # Scotland (IDs confirmed in the editor)
+    45: "scotland",       # Scottish Premiership      (level 1)
+    46: "scotland",       # Scottish Championship     (level 2)
+    47: "scotland",       # Scottish League One       (level 3)
+    48: "scotland",       # Scottish League Two       (level 4)
+    120798: "scotland",   # SPFL Trust Trophy
+    1301430: "scotland",  # Scottish Cup
+    1301431: "scotland",  # Betfred Cup
+    # France (IDs confirmed in the editor)
+    16: "france",         # Ligue 1                  (level 1)
+    17: "france",         # Ligue 2                  (level 2)
+    18: "france",         # Championnat National     (level 3)
+    19: "france",         # National 2 - A           (level 4)
+    145438: "france",     # National 2 (generic)     (level 4)
+    914522: "france",     # National 2 - B           (level 4)
+    914523: "france",     # National 2 - C           (level 4)
+    914524: "france",     # National 2 - D           (level 4)
+    109288: "france",     # Trophée des Champions
+    1301407: "france",    # Coupe de France
+    1301408: "france",    # Coupe de la Ligue BKT
+    # Portugal (IDs confirmed in the editor)
+    60: "portugal",         # Primeira Liga             (level 1)
+    61: "portugal",         # Segunda Liga              (level 2)
+    2000015975: "portugal", # 3rd Division              (level 3)
+    1301421: "portugal",    # Taça de Portugal
+    55006606: "portugal",   # Taça da Liga
+    11505: "portugal",      # Supertaça Cândido de Oliveira
+    # Netherlands (IDs confirmed in the editor)
+    29: "netherlands",        # Eredivisie                      (level 1)
+    30: "netherlands",        # Keuken Kampioen Divisie         (level 2)
+    37059991: "netherlands",  # Tweede Divisie                  (level 3)
+    37059992: "netherlands",  # Derde Divisie - Saturday        (level 4)
+    37059993: "netherlands",  # Derde Divisie - Sunday          (level 4)
+    1301411: "netherlands",   # KNVB Cup
+    120861: "netherlands",    # Johan Cruyff Shield
+    # Turkey (IDs confirmed in the editor)
+    130286: "turkey",     # Süper Lig                        (level 1)
+    463479: "turkey",     # PTT 1. League                    (level 2)
+    463481: "turkey",     # Spor Toto 2. League (generic)    (level 3)
+    463485: "turkey",     # Spor Toto 2. League Group 1      (level 3)
+    463486: "turkey",     # Spor Toto 2. League Group 2      (level 3)
+    130284: "turkey",     # Ziraat Turkish Cup
+    155007: "turkey",     # TFF Super Cup
+    # TFF 3. Lig (level 4) not confirmed — recommended, not required
+    # Denmark (IDs confirmed in the editor)
+    6: "denmark",           # SAS Ligaen                      (level 1)
+    7: "denmark",           # 1. Division                     (level 2)
+    8: "denmark",           # 2. Division                     (level 3)
+    2000016262: "denmark",  # 3rd Division                    (level 4)
+    1301406: "denmark",     # DBU Pokalen
+    920953: "denmark",      # Danish Super Cup (defunct in database — included for historical records)
+    # Greece (IDs confirmed in the editor)
+    129650: "greece",     # Super League Greece              (level 1)
+    129651: "greece",     # Football League (2nd div)        (level 2)
+    690094: "greece",     # Gamma Ethniki (generic)          (level 3)
+    694365: "greece",     # Gamma Ethniki - South            (level 3)
+    129649: "greece",     # Greek Cup
+    # TODO: confirm in the editor — Gamma Ethniki - North (level 3), if it exists in the database
+    # Super cup and level 4 not confirmed — recommended, not required
+    # Brazil (IDs confirmed in the editor)
+    102423: "brazil",     # Brasileirão Série A              (level 1)
+    107191: "brazil",     # Brasileirão Série B              (level 2)
+    107192: "brazil",     # Brasileirão Série C              (level 3)
+    19127222: "brazil",   # Brasileirão Série D              (level 4)
+    102427: "brazil",     # Copa do Brasil
+    19106793: "brazil",   # Supercopa do Brasil
+    102426: "brazil",     # Campeonato Paulista
+    102424: "brazil",     # Campeonato Carioca
+    309682: "brazil",     # Campeonato Mineiro
+    302205: "brazil",     # Campeonato Gaúcho
+    309678: "brazil",     # Campeonato Baiano
+    309688: "brazil",     # Campeonato Catarinense
+    309697: "brazil",     # Copa do Nordeste
+    # Uruguay (IDs confirmed in the editor)
+    80: "uruguay",          # D1 (variant)             (level 1)
+    81: "uruguay",          # D1 (variant)             (level 1)
+    215831: "uruguay",      # D1 (variant)             (level 1)
+    5512770: "uruguay",     # D1 (variant)             (level 1)
+    5512771: "uruguay",     # D2                       (level 2)
+    78102476: "uruguay",    # Copa Uruguay
+    # Chile (IDs confirmed in the editor)
+    83: "chile",            # D1 (variant)             (level 1)
+    217965: "chile",        # D1 (variant)             (level 1)
+    82: "chile",            # D1 (variant)             (level 1)
+    5250792: "chile",       # D1 (generic)             (level 1)
+    5250793: "chile",       # D2                       (level 2)
+    5251645: "chile",       # Copa Chile
+    # Colombia (IDs confirmed in the editor)
+    77: "colombia",         # D1 (variant)             (level 1)
+    76: "colombia",         # D1 (variant)             (level 1)
+    5260948: "colombia",    # D1 (generic)             (level 1)
+    79: "colombia",         # D2 (variant)             (level 2)
+    5260950: "colombia",    # D2 (generic)             (level 2)
+    157425: "colombia",     # Copa Colombia
+    # Paraguay (IDs confirmed in the editor)
+    79010950: "paraguay",   # D1                       (level 1)
+    79010962: "paraguay",   # D2                       (level 2)
+    79032895: "paraguay",   # Copa Paraguay
+    # Peru (IDs confirmed in the editor)
+    5290551: "peru",        # D1 (generic)             (level 1)
+    215854: "peru",         # D1 (variant)             (level 1)
+    215853: "peru",         # D1 (variant)             (level 1)
+    215852: "peru",         # D1 (variant)             (level 1)
+    5290553: "peru",        # D2                       (level 2)
+    77062856: "peru",       # Copa Perú
+    # Bolivia (IDs confirmed in the editor)
+    86000000: "bolivia",    # D1                       (level 1)
+    86009019: "bolivia",    # D2                       (level 2)
+    86019125: "bolivia",    # Copa Bolivia
+    # Ecuador (IDs confirmed in the editor)
+    80000566: "ecuador",    # D1                       (level 1)
+    80000567: "ecuador",    # D2                       (level 2)
+    2000015109: "ecuador",  # Copa Ecuador
+    # Venezuela (IDs confirmed in the editor)
+    86000001: "venezuela",  # D1                       (level 1)
+    86000002: "venezuela",  # D2                       (level 2)
+    19166135: "venezuela",  # Copa Venezuela
+    # Argentina (IDs confirmed in the editor)
+    102421: "argentina",  # Primera División (generic)        (level 1)
+    74: "argentina",      # Primera División - Apertura       (level 1)
+    75: "argentina",      # Primera División - Clausura       (level 1)
+    102422: "argentina",  # Segunda División                  (level 2)
+    108508: "argentina",  # Liga Metropolitana B              (level 3)
+    108573: "argentina",  # Third Division (generic)          (level 3)
+    108509: "argentina",  # Liga Interior A                   (level 3/4 regional)
+    14037261: "argentina",# Liga Interior B                   (level 4 regional)
+    14043892: "argentina",# Copa Argentina
+    223470: "argentina",  # Copa de la Superliga
+    216347: "argentina",  # Pre-Libertadores Argentina
+    14063636: "argentina",# Supercopa Argentina
+    # ── UNCONFIRMED IDs — commented out until validated in the editor ──────
+    # Netherlands level 5+ discarded by default (semi-professional)
+    # Belgium:    40
+    # Switzerland:      50
+}
+
+# Nation IDs confirmed in the FM 2021 editor.
+# NEVER guess — always confirm in the editor before adding.
+NNAT_NATION = {
+    764: "denmark",      # confirmed in the editor
+    772: "greece",       # confirmed in the editor
+    776: "italy",        # confirmed in the editor
+    # confirmed in this session:
+    119: "kazakhstan",
+    752: "albania",
+    753: "andorra",
+    754: "armenia",
+    755: "austria",
+    756: "azerbaijan",
+    757: "belgium",
+    758: "belarus",
+    759: "bosnia",
+    760: "bulgaria",
+    761: "croatia",
+    762: "cyprus",
+    763: "czech_republic",
+    765: "england",
+    766: "estonia",
+    767: "faroe_islands",
+    768: "finland",
+    769: "france",           # confirmed in the editor
+    770: "georgia",
+    771: "germany",
+    773: "hungary",
+    774: "iceland",
+    775: "israel",
+    777: "latvia",
+    778: "liechtenstein",
+    779: "lithuania",
+    780: "luxembourg",
+    781: "macedonia",        # confirmed in the editor (was "ireland" — incorrect)
+    782: "malta",
+    783: "moldova",
+    784: "netherlands",      # confirmed in the editor
+    785: "northern_ireland", # confirmed in the editor (was "norway" — incorrect; Norway = 786)
+    786: "norway",           # confirmed in the editor
+    787: "poland",
+    788: "portugal",         # confirmed in the editor
+    789: "ireland",          # confirmed in the editor (was "scotland" — incorrect; Scotland = 793)
+    790: "romania",
+    791: "russia",
+    792: "san_marino",
+    793: "scotland",         # confirmed in the editor
+    794: "slovakia",
+    795: "slovenia",
+    796: "spain",
+    797: "sweden",
+    798: "switzerland",
+    799: "turkey",           # confirmed in the editor
+    800: "ukraine",
+    801: "wales",
+    802: "serbia",
+    62002127: "montenegro",
+    214394: "gibraltar",
+    215446: "crimea",
+    217945: "kosovo",
+    # Africa (IDs confirmed in the editor)
+    5: "algeria",
+    6: "angola",
+    9: "burkina_faso",
+    11: "cameroon",
+    16: "egypt",
+    21: "ghana",
+    24: "ivory_coast",
+    31: "mali",
+    34: "morocco",
+    38: "nigeria",
+    41: "senegal",
+    45: "south_africa",
+    49: "congo",
+    51: "tunisia",
+    53: "dr_congo",
+    54: "zambia",
+    # Asia (IDs confirmed in the editor)
+    106: "afghanistan",
+    107: "bahrain",
+    108: "bangladesh",
+    109: "brunei",
+    110: "china",
+    111: "hong_kong",
+    112: "india",
+    113: "indonesia",
+    114: "iran",
+    115: "iraq",
+    116: "japan",
+    117: "jordan",
+    118: "cambodia",
+    120: "kuwait",
+    121: "kyrgyzstan",
+    123: "lebanon",
+    124: "macau",
+    125: "malaysia",
+    126: "maldives",
+    127: "myanmar",
+    128: "nepal",
+    129: "north_korea",
+    130: "oman",
+    131: "pakistan",
+    132: "qatar",
+    133: "saudi_arabia",
+    134: "singapore",
+    135: "south_korea",
+    136: "sri_lanka",
+    137: "syria",
+    138: "chinese_taipei",
+    139: "tajikistan",
+    140: "thailand",
+    141: "philippines",
+    142: "turkmenistan",
+    143: "uae",
+    144: "uzbekistan",
+    145: "vietnam",
+    146: "yemen",
+    1435: "australia",
+    1662: "palestine",
+    5626837: "timor_leste",
+    129505: "mongolia",
+    129508: "guam",
+    131012: "bhutan",
+    23008660: "northern_mariana_islands",
+    156: "peru",            # confirmed in the editor
+    1649: "argentina",      # confirmed in the editor
+    1650: "bolivia",        # confirmed in the editor
+    1651: "brazil",         # confirmed in the editor
+    1652: "chile",          # confirmed in the editor
+    1653: "colombia",       # confirmed in the editor
+    1654: "ecuador",        # confirmed in the editor
+    1655: "paraguay",       # confirmed in the editor (was "uruguay" — incorrect)
+    1657: "uruguay",        # confirmed in the editor
+    1658: "venezuela",      # confirmed in the editor
+    364: "canada",          # confirmed in the editor
+    366: "costa_rica",      # confirmed in the editor
+    375: "haiti",           # confirmed in the editor
+    376: "honduras",        # confirmed in the editor
+    377: "jamaica",         # confirmed in the editor
+    379: "mexico",          # confirmed in the editor
+    382: "panama",          # confirmed in the editor
+    389: "trinidad_tobago", # confirmed in the editor
+    390: "usa",             # confirmed in the editor
+}
+
+# ── Regions ───────────────────────────────────────────────────────
+# To add a new region: list nation names exactly as they appear in COMP_NATION / NNAT_NATION.
+REGIONS = {
+    "south_america": [
+        "chile", "uruguay", "paraguay",
+        "peru", "bolivia", "ecuador", "venezuela",
+    ],
+    "north_america": [
+        "usa", "canada", "costa_rica",
+        "honduras", "panama", "jamaica", "haiti", "trinidad_tobago",
+    ],
+    "africa": [
+        "ivory_coast", "algeria", "ghana", "cameroon", "tunisia",
+        "egypt", "nigeria", "morocco", "zambia",
+        "senegal", "burkina_faso", "mali", "dr_congo", "congo", "angola",
+    ],
+    "asia": [
+        "iran", "saudi_arabia",
+        "syria", "uzbekistan", "uae", "kuwait",
+        "iraq", "jordan", "oman", "north_korea",
+        "bahrain", "lebanon", "turkmenistan", "kyrgyzstan",
+        "philippines", "vietnam", "palestine", "yemen",
+        "myanmar", "guam", "tajikistan",
+        "maldives", "qatar", "afghanistan", "bangladesh",
+        "chinese_taipei", "pakistan", "sri_lanka", "nepal", "mongolia",
+        "cambodia", "timor_leste", "brunei", "macau", "bhutan",
+        "northern_mariana_islands",
+    ],
+    # the countries of CM0304_COUNTRIES are in no region: each gets a file of its own
+    "europe_other": [
+        "wales",
+        "iceland", "faroe_islands",
+        "luxembourg", "liechtenstein",
+        "belarus", "moldova",
+        "romania", "bulgaria",
+        "slovenia", "bosnia", "montenegro",
+        "macedonia", "albania", "kosovo", "cyprus", "malta", "gibraltar",
+        "georgia", "armenia", "azerbaijan", "kazakhstan",
+        "estonia", "latvia", "lithuania",
+        "andorra", "san_marino", "crimea",
+    ],
+}

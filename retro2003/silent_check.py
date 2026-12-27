@@ -39,6 +39,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player of a division the game loaded who is not there (Bury, whose players were at a club FM24 lacks)
     (without a save: such a player whose positions in the file are not those the rule gave him, FM13's left over)
   clubs
+    - FOREIGN_SQUAD players or more at a club of another country: a whole squad in the wrong file (Spartak Moscow in Spain's)
     - a captain or vice-captain who is not at the club, or not in the file
     - a club of the rosters json with fewer than MIN_SQUAD players (Bury: the roster named a club none of them is at)
     - a club of the rosters json without a goalkeeper, or a player at the extinct club of the same name (Rushden)
@@ -72,6 +73,7 @@ from retro2003.fm24_club_relations import ROW
 
 MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
 MIN_SQUAD = 18
+FOREIGN_SQUAD = 11       # the country's own players abroad are fewer at one club: 4 at most in the four files
 GAME_START = (2023, 7, 1)
 LAST_SEASON = 2003
 MAX_DROP = 0.5
@@ -361,6 +363,19 @@ def game_lists(b, saved, lists):
     return res
 
 
+def foreign_squads(country: str, squad: typing.Mapping[int, int]) -> dict[int, int]:
+    """{club: players} of the clubs of another nation (retro2003.fm24_nations) with FOREIGN_SQUAD players or more in the file."""
+    with open(DB.ref("nations", f"{country}.json"), encoding="utf-8") as f:
+        nation = json.load(f)["nation"]
+    try:
+        with open(DB.src("save_club_nations.json"), encoding="utf-8") as f:
+            nations = json.load(f)
+    except FileNotFoundError:
+        print("  not checked, squads of another country: save_club_nations.json missing (python -m retro2003.fm24_nations)")
+        return {}
+    return {club: n for club, n in squad.items() if n >= FOREIGN_SQUAD and nations.get(str(club), nation) != nation}
+
+
 def other_files(country: str, uids: typing.Iterable[int]) -> dict[int, list[str]]:
     """{person: the other countries whose built file has records of his}."""
     uids, res = set(uids), collections.defaultdict(list)
@@ -537,6 +552,8 @@ def main():
             if squad[c] < MIN_SQUAD:
                 found[f"club with fewer than {MIN_SQUAD} players"].append(f"{roster['names'].get(str(c), c)} ({division}): {squad[c]}")
 
+    for c, n in foreign_squads(country, squad).items():
+        found["squad of a club of another country"].append(f"club {c}: {n} players")
     for (club, prop), u in captains.items():
         at = value(persons.get(u, {}).get("Pcti"), r'id="Ttea" value="(\d+)"')
         if u and (not at or int(at) & NONE32 != club & NONE32):

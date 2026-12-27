@@ -5,7 +5,7 @@ Read this before generating or regenerating any country.
 
 ## Minimum ID standard per nation (required before generating any new XML)
 
-Every item below must be covered (configured in `fmretro/split_fm_xml.py`, or explained) before splitting. The 2001/02 work had an
+Every item below must be covered (configured in `fmretro/nations.py`, or explained) before splitting. The 2001/02 work had an
 automated check of the configured ids against the source and a save (`check_country_ids.py`, tag `retro2001-final`).
 
 ### REQUIRED
@@ -34,6 +34,7 @@ automated check of the configured ids against the source and a save (`check_coun
 |---|---|
 | Greece | 3rd Division - North (level 3) — confirm whether it exists in the database |
 | Italy | Serie C/A = **43127172** (2026-12-05: 23127172 was a typo — absent from the MASTER and from both saves' competition tables; 43127172 is in both and in 153 MASTER rows) |
+| Other countries of CM 03/04 | Candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) |
 | Other countries | All IDs — no new nation should be generated without confirming the minimum required |
 
 ---

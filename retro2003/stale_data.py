@@ -69,13 +69,15 @@ CM_PLAYERS, YOUNG = "ref/cm0304_players/{c}.csv", "ref/young_players/{c}.csv"
 EDITOR_HISTORY = "ref/comp_history/{c}_2022-23.xml"
 # written by every country's fm24_save_relations from the same save: the same ids, a new date
 CLUB_IDS = "src/fm24_club_ids.json"
+CLUB_NATIONS, NATIONALITIES = "src/save_club_nations.json", "src/save_nationality.json"
 DOB = "src/{c}_original_dob.json"         # written by the build for the readers of the built file
 
 STEPS = (
     Step("retro2003.cm0304_reader", "{c}", (CM_PLAYERS, NATION), ("src/{c}_cm0304.xml",), only_with=CM_PLAYERS),
     Step("retro2003.young_reader", "{c}", (YOUNG, NATION), ("src/{c}_young.xml",), unjudged=(CLUB_IDS,), only_with=YOUNG),
-    Step("fmretro.split_fm_xml", "{c}", ("MASTER", ROSTER), (XML,), optional=("ref/rosters/*.json", "src/*_cm0304.xml", "src/*_young.xml")),
     Step("retro2003.fm19_save_reader", "", ("VALIDATION_SAVE", "VALIDATION_XML"), (FM19, "src/fm19_history_blocks.json")),
+    Step("retro2003.fm24_nations", "", (FM19,), (CLUB_NATIONS, NATIONALITIES)),
+    Step("fmretro.split_fm_xml", "{c}", ("MASTER", ROSTER, CLUB_NATIONS, NATIONALITIES), (XML,), optional=("ref/rosters/*.json", "src/*_cm0304.xml", "src/*_young.xml")),
     Step("retro2003.fm19_match", "", (FM19, "VALIDATION_XML", "MASTER", "SAVE"), ("src/fm19_fm23_match.json",), unjudged=(XML, FINAL)),
     Step("retro2003.fm19_lost_fields", "{c}", (XML, FM19, "src/fm19_fm23_match.json", "VALIDATION_XML"), ("src/{c}_fm19_compare.json",)),
     Step("retro2003.fm24_identity", FM24_SAVE + " {c}", (XML,), (IDENTITY,), optional=("src/empty_db_deleted.json",)),
@@ -112,7 +114,7 @@ STEPS = (
          # the nation tables are a cache of the FM19 file, for one nation id; the other two the build writes itself
          unjudged=(CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
          code=("retro2003/layer/*.py", "retro2003/attributes.py", "retro2003/cm0304_clubs.py")),
-    Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, FM13, FM08, "src/{c}_positions_2003.json"), ("out/{c}_silent_check.md",),
+    Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08, "src/{c}_positions_2003.json"), ("out/{c}_silent_check.md",),
          optional=(CLUBS,), unjudged=(CLUB_IDS,)),
 )
 
