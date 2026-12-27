@@ -78,9 +78,13 @@ Every script explains its use at the top of the file. They run from the reposito
 
 ```
 $env:PYTHONIOENCODING = "utf-8"
+python -m retro2003.fm19_save_reader     # once for all the countries
+python -m retro2003.fm24_nations         # once: nation of each club and person, which the split needs
 python -m fmretro.split_fm_xml italy
 python -m retro2003.fm24_layer italy
 ```
+
+The readers a country needs between the split and the build are in [new_country.md](docs/case-studies/2003-04/new_country.md).
 
 The tests need none of the games' files (`python -m unittest`); the ones that read extracted games are skipped without them.
 

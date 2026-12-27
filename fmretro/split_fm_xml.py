@@ -12,10 +12,13 @@ Which records belong to a country: "Files and person ownership" and is_target be
 Output: output/<profile>/src/<country>.xml
 """
 
+import json
 import re
 import glob
 import os
 from fmretro import db_profile as DB
+from fmretro import save_club_nations
+from fmretro.club_country import club_country
 import sys
 import random
 
@@ -470,8 +473,8 @@ REGIONS = {
 # ── Files and person ownership (user, 2026-12-05) ─────────────────
 # Every person the mod changes belongs to exactly ONE file: a country with its own file (a configured
 # competition and not in REGIONS) or "rest_of_world" (every other nation, regions included). Owner = nation
-# of the retro season's club (configured competitions first, else the FM21 save's club table,
-# save_club_nations.py); no club → nationality (patch, else the FM21 save). No departure rule: the old club
+# of the retro season's club (club_country.py); no club, or a club of a nation without its own file →
+# nationality (the source's, else FM24's: retro2003/fm24_nations.py). No departure rule: the old club
 # never decides (re-created persons were created twice - Ribéry in Italy, 9 persons in Italy and Spain).
 # rest_of_world takes persons only (no clubs / competitions / nation records: those leagues are not playable).
 REST = "rest_of_world"
@@ -545,6 +548,11 @@ club_clhs_entries = {}   # club uid → {year: comp_id}        (from Clhs)
 
 person_changed    = set()  # person uids with a record other than a delete
 person_deleted    = set()  # person uids with DELE true
+person_ability    = set()  # person uids with a CA, as player or staff
+person_type       = {}     # uid str → last person type
+PERSON_TYPE_RE    = re.compile(r'<integer id="new_value" value="(\d+)"/>')
+REMOVED_TYPE      = "5"    # the FM19 mod's way of removing a person (layer/port_base.py, persons_of_type_5)
+PTYP_PROP, PCAB_PROP, NCRA_PROP = (str(int.from_bytes(p, "big")) for p in (b"Ptyp", b"PCAB", b"Ncra"))
 DELE_PROP_P1      = str(int.from_bytes(b"DELE", "big"))
 
 n = 0
@@ -561,6 +569,10 @@ for rtype, prop, uid, blob in stream_records(filepath):
             person_changed.add(uid)
         elif uid and '<boolean id="new_value" value="true"/>' in blob:
             person_deleted.add(uid)
+        if uid and prop in (PCAB_PROP, NCRA_PROP):
+            person_ability.add(uid)
+        elif uid and prop == PTYP_PROP and (m := PERSON_TYPE_RE.search(blob)):
+            person_type[uid] = m.group(1)
         if prop == PCTI_PROP:
             if uid:
                 # Parse new_value and odvl separately so <null id="new_value"/> cases
@@ -617,32 +629,38 @@ print(f"  club_uid_nation: {len(club_uid_nation):,}")
 # Resolve uid → nation
 uid_nation = {}
 
-# Primary: the retro season's club - configured competitions (Plhs), else the FM21 save's club table
-from fmretro import save_club_nations
-SAVE_CLUB_NATION = save_club_nations.load()
-if not SAVE_CLUB_NATION:
-    print("  WARNING: save_club_nations.json missing (python -m fmretro.save_club_nations): persons at clubs "
-          "of nations without a configured competition fall back to their nationality")
+# Primary: the retro season's club (club_country.py: division lists, the club's own record, a player's career row).
+# A club of a nation without its own file decides nothing: its persons go by nationality (Marques, at Nagoya Grampus, is in Brazil's file;
+# user, 2026-12-27) and only those without a file of their own nationality stay for rest_of_world.
+CLUB_NATION = {str(club): NNAT_NATION.get(nation, nation) for club, nation in save_club_nations.load().items()}
+if not CLUB_NATION:
+    print("  WARNING: save_club_nations.json missing (python -m retro2003.fm24_nations): the country of a club comes from the career "
+          "rows of its players, and one wrong row takes the whole squad to another country")
 # 2003/04: the club ids of the country's division lists too (Ttea = club id) - a club with no history row in a
 # configured competition gave its foreign players to their nationality, i.e. to no built file (Spain 2026-12-22:
 # Garaycochea, Cociancich, Arias, Toro Delgado)
+ROSTER_NATION = {}
 if DB.NAME == "2003":
-    import json
     for path in glob.glob(DB.ref("rosters", "*.json")):
-        for clubs in (json.load(open(path, encoding="utf-8")).get("target") or {}).values():
-            for club in clubs:
-                ttea_nation.setdefault(str(club), os.path.basename(path)[:-5])
-by_club = by_save_club = 0
+        with open(path, encoding="utf-8") as f:
+            for clubs in (json.load(f).get("target") or {}).values():
+                for club in clubs:
+                    ROSTER_NATION.setdefault(str(club), os.path.basename(path)[:-5])
+known_clubs = set(ttea_nation) | set(ROSTER_NATION)      # the clubs whose own records and deleted persons a file takes
+moved = {t: nat for t, nat in ttea_nation.items() if club_country(t, ROSTER_NATION, CLUB_NATION, ttea_nation) != nat}
+if moved:
+    print(f"  {len(moved):,} clubs with a career row of another country's competition: the club's own nation kept")
+ttea_nation = {t: club_country(t, ROSTER_NATION, CLUB_NATION, ttea_nation) for t in known_clubs | set(uid_ttea.values())}
+by_club = by_rest_club = 0
+rest_club_persons = set()
 for uid, ttea in uid_ttea.items():
     nat = ttea_nation.get(ttea)
-    if nat:
+    if nat in OWN_COUNTRIES:
+        uid_nation[uid] = nat
         by_club += 1
-    elif int(ttea) in SAVE_CLUB_NATION:
-        nid = SAVE_CLUB_NATION[int(ttea)]
-        nat = NNAT_NATION.get(nid, nid)       # unknown nation id → rest_of_world
-        by_save_club += 1
-    if nat:
-        uid_nation[uid] = owner_of(nat)
+    elif nat:
+        rest_club_persons.add(uid)
+        by_rest_club += 1
 
 # Deleted persons without a new club: the FM21-base club (Pcti odvl) - the delete removes that old person,
 # so the country of its old club owns it (Italy: Magnanelli and the other modern players the mod deletes).
@@ -653,7 +671,7 @@ for uid in person_deleted:
     prev = uid_prev_ttea.get(uid)
     if uid in uid_nation or not prev:
         continue
-    nat = ttea_nation.get(prev)
+    nat = ttea_nation.get(prev) if prev in known_clubs else None
     if nat:
         uid_nation[uid] = owner_of(nat)
         by_old_club += 1
@@ -663,33 +681,35 @@ for uid, nnat in uid_nnat.items():
     if uid not in uid_nation:
         uid_nation[uid] = owner_of(NNAT_NATION.get(nnat, nnat))
 
-# Fallback 2: nationality in the FM21 save, for base persons the patch gives neither a club nor a nationality
-# (Italy: Spalletti, Sarri, Marotta… - the mod only shifts their age; without this they land in no file and
-# keep their modern age in FM24). Written by `fm21_save_reader.py <save> <country> --uids-file
-# output/<profile>/src/unassigned_persons.txt` from the list this script writes below.
+# Fallback 2: FM24's own nationality (else the FM19 save's), for base persons the source gives neither a club of a country with a file nor a
+# nationality: Guardiola (1120), at a club of Qatar, was in no file and the Empty Database deletes him (user, 2026-12-27).
+# Only those the source gives a club or a CA: of the others it changes a date or a former contract, or removes them (type 5), and a file
+# with their records would bring modern persons back after the merge (Italy: 231 of 274)
 SAVE_NAT_PATH = os.path.join(output_dir, "save_nationality.json")
-unassigned = sorted(u for u in person_changed if u not in uid_nation and u not in person_deleted
-                    and int(u) % MULT == 0)
-with open(os.path.join(output_dir, "unassigned_persons.txt"), "w", encoding="utf-8") as f:
-    f.write("\n".join(unassigned))
+by_save_nationality = 0
 if os.path.exists(SAVE_NAT_PATH):
-    import json
-    save_nat = json.load(open(SAVE_NAT_PATH, encoding="utf-8"))
-    added = 0
-    for uid in unassigned:
-        nid = save_nat.get(uid)
+    with open(SAVE_NAT_PATH, encoding="utf-8") as f:
+        save_nationality = json.load(f)
+    in_the_season = {u for u in person_ability | set(uid_ttea) if person_type.get(u) != REMOVED_TYPE}
+    for uid in (person_changed & in_the_season) - person_deleted - set(uid_nation):
+        nid = save_nationality.get(uid)
         if nid:
             uid_nation[uid] = owner_of(NNAT_NATION.get(nid, nid))
-            added += 1
-    print(f"  save nationality fallback: {added:,} of {len(unassigned):,} unassigned persons")
+            by_save_nationality += 1
 else:
-    print(f"  {len(unassigned):,} base persons with changes but no club/nationality in the patch: run "
-          f"fm21_save_reader.py --uids-file output/<profile>/src/unassigned_persons.txt, then split again")
+    print("  WARNING: save_nationality.json missing (python -m retro2003.fm24_nations): base persons without a nationality in the source "
+          "may be in no file")
+for uid in rest_club_persons - person_deleted:
+    uid_nation.setdefault(uid, REST)
+unassigned = sorted(u for u in person_changed if u not in uid_nation and u not in person_deleted and int(u) % MULT == 0)
+with open(os.path.join(output_dir, "unassigned_persons.txt"), "w", encoding="utf-8") as f:
+    f.write("\n".join(unassigned))
 
 target_person_uids = frozenset(u for u, owner in uid_nation.items() if owner == TARGET)
 unowned = [u for u in person_changed if u not in uid_nation and u not in person_deleted]
-print(f"  owners: {by_club:,} by club (configured competition), {by_save_club:,} by club (FM21 save table), "
-      f"{by_old_club:,} deleted persons by their FM21-base club, rest by nationality; {len(unowned):,} persons with changes and no owner (in no file)")
+print(f"  owners: {by_club:,} by club, {by_old_club:,} deleted persons by their old club, {by_save_nationality:,} by FM24's nationality, rest "
+      f"by the source's nationality ({by_rest_club:,} are at clubs of nations without a file); {len(unowned):,} persons with changes and no "
+      f"owner (in no file)")
 
 
 # Fix 1 — extend target_club_uids with Ttea-derived UIDs so we capture
@@ -697,7 +717,8 @@ print(f"  owners: {by_club:,} by club (configured competition), {by_save_club:,}
 # have no Cdvi record in the patch (they were already in the correct division
 # in FM 2021 base, so the patch records no change).
 cdvi_club_uids = frozenset(u for u, nat in club_uid_nation.items() if nat in TARGET_NATIONS)
-for ttea_str, nat in ttea_nation.items():
+for ttea_str in known_clubs:
+    nat = ttea_nation[ttea_str]
     ttea_uid = str(int(ttea_str) * MULT)
     if ttea_uid not in club_uid_nation:
         club_uid_nation[ttea_uid] = nat
@@ -712,7 +733,6 @@ target_club_uids = frozenset(u for u, nat in club_uid_nation.items() if nat in T
 _rosters = DB.ref("rosters", f"{TARGET}.json")
 roster_club_uids = frozenset()
 if os.path.exists(_rosters):
-    import json
     roster_club_uids = frozenset(str(c * MULT) for clubs in (json.load(open(_rosters)).get("fm21") or {}).values()
                                  for c in clubs)
     target_club_uids = target_club_uids | roster_club_uids

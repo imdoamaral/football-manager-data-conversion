@@ -49,6 +49,12 @@ class Checks(unittest.TestCase):
             self.assertEqual(Q.other_files("spain", [PERSON]), {PERSON: ["brazil"]})
             self.assertEqual(Q.other_files("italy", [103 * S.MULT]), {})
 
+    def test_squad_of_a_club_of_another_country(self):
+        """Spartak Moscow (1529) in Spain's file; a few Spaniards at a club abroad are right."""
+        squads = {1708: 25, 1529: 26, 135410: 3, 999: 30}
+        with S.SourceFolder({"save_club_nations.json": {"1708": 796, "1529": 1, "135410": 2}}):
+            self.assertEqual(Q.foreign_squads("spain", squads), {1529: 26})
+
     def test_names_alike(self):
         self.assertTrue(Q.alike("Dmitriy Torbinskiy", "Dmitriy Torbinsky"))
         self.assertFalse(Q.alike("Paul Gallagher", "Paul Robinson"))

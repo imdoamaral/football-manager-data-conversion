@@ -5,7 +5,8 @@
 ## Writing
 
 - **Split by country.** One file per country is small enough to open, and each person belongs to exactly one file. Decide the
-  owner by a rule (club of the retro season, then nationality).
+  owner by a rule (club of the retro season, then nationality). Take the club's country from the club's own record: a wrong row in one
+  player's career moved whole squads. The source may not state the nationality of a person the base already has: read it from the base.
 - **Order matters.** Create before you change; create a person before another one names them; clear a list before you
   rebuild it.
 - **Lists are operations, not values:** add a row, set a column, delete a row, clear the list. A delete works only when it repeats the stored row exactly.

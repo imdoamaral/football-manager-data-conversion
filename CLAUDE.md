@@ -69,7 +69,7 @@ in the blob (the `odvl` one). `NEWVAL_TTEA_RE` and `ODVL_TTEA_RE` parse them sep
 as the new club. Never use `TTEA_RE.findall(blob)` length to distinguish these cases.
 
 **Person ownership (user, 2026-12-05):** every person belongs to exactly ONE file — a country with its own file (configured
-competition, not in REGIONS) or `rest_of_world`. Owner = nation of the club in the retro season; no club → nationality;
+competition, not in REGIONS) or `rest_of_world`. Owner = nation of the club in the retro season (the club's own record, not a career row); no club, or a club of a country without a file → nationality;
 deleted persons without a new club → their old club, only clubs of the configured competitions.
 Players added by a country's list (`cm0304_players`, `young_players`) belong to that country: the source's records of them are in no file.
 

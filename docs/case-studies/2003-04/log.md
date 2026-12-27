@@ -1338,3 +1338,15 @@ FM 2008 row of the open items, as it was:
   of two countries: he was the only one of the four. Already in the files of 2026-12-26.
 - Spain split, read and built again: 386,719 records, 3 fewer, all his. Kept as `spain_fm24_delivered_2026-12-27_v2.xml` (the one without `_v2` still has
   him) and `england_fm24_next_import_2026-12-27.xml`. Not imported yet.
+
+## 2026-12-27 - Who owns a person: the club's own nation, FM24's nationality
+- Asked by the user: Marques (Nagoya Grampus) is in Brazil's file, is Guardiola in Spain's? He was in none: a base person at a club of Qatar, and the
+  port writes no nationality of his. `retro2003.fm24_nations` reads it from FM24's installed database (3,644 of 3,644 persons as in the FM24 save),
+  else from the FM19 save. Only persons with a club or a CA in the source: the others (a date, a former contract, type 5) stay out.
+- The country of a club came from the career rows of its players: one wrong row each took Spartak Moscow to Spain (1988), Mattersburg to Italy (1996)
+  and Hapoel Petach-Tikva to England (1992); 55 clubs in all. Now: rosters json, the club's own record (662 of 662 right), a career row last.
+- Clubs of a country with its own file that no career row named are recognised too, so their foreigners go there.
+- A club of a country without a file decides nothing: nationality (Marques, Batistuta → Argentina), as in practice until now.
+- Persons, compared on the whole source (in / out): Italy 59 / 27, Spain 8 / 58, Brazil 58 / 38, England 553 / 34. Spain's 8 include Guardiola and
+  Hierro (11949). No file split or built yet: all four have to be split, read and built again before the next import.
+- `silent_check` looks for the squad of a club of another country; `tests/test_split.py` has the cases.

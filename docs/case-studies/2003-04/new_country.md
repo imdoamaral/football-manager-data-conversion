@@ -43,8 +43,10 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
    Young players who were not yet professionals in 2003 and no retro database has (Smalling): born 1981-07-02 to 1989-12-31, PA 140+ in
    FM13 only (user 2026-12-26: FM17 adds little), a negative PA counts as the middle of its draw; CA = PA - the age's gap; club of
    2003/04 checked in public sources → `reference/2003/young_players/<country>.csv` → `python -m retro2003.young_reader <country>`.
-1. `python -m fmretro.split_fm_xml <country>` (again whenever the rosters json, the CM 03/04 or young players or the splitter's rules change)
-2. `python -m retro2003.fm19_match` (needs `fm19_save_persons.json`, written once by `retro2003.fm19_save_reader`)
+1. Once for all the countries: `python -m retro2003.fm19_save_reader`, then `python -m retro2003.fm24_nations` (nation of each club, nationality
+   of each base person; without them a squad can go to the wrong country and players abroad to no file).
+   `python -m fmretro.split_fm_xml <country>` (again whenever the rosters json, the CM 03/04 or young players or the splitter's rules change)
+2. `python -m retro2003.fm19_match` (needs `fm19_save_persons.json`, step 1)
 3. `python -m retro2003.fm19_lost_fields <country>` · `python -m retro2003.fm24_identity "<FM24 save>" <country>` ·
    `python -m retro2003.fm24_identity --fm23-names <country>` · `python -m retro2003.fm24_club_history <country>` ·
    `python -m retro2003.fm24_club_records <country>`, `python -m retro2003.fm24_club_relations "<FM24 save.fm>" <country>` (in this order)
