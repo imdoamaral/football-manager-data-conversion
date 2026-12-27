@@ -1354,3 +1354,53 @@ FM 2008 row of the open items, as it was:
   of two countries: he was the only one of the four. Already in the files of 2026-12-26.
 - Spain split, read and built again: 386,719 records, 3 fewer, all his. Kept as `spain_fm24_delivered_2026-12-27_v2.xml` (the one without `_v2` still has
   him) and `england_fm24_next_import_2026-12-27.xml`. Not imported yet.
+
+## 2026-12-27 - Spain imported: affiliations of Málaga
+- The file `_v2` (387,165 changes in the editor). User's prints: failures only in Málaga (6 of 222) and Málaga B / Malagueño (1 of 34); no other club or
+  person was reported.
+- Málaga 4: its known old affiliation deletes (since 2026-12-22, no effect).
+- Málaga 2 + Málaga B 1, new: the port marks Málaga B extinct, takes the mark back and writes the affiliation of the two clubs again. Since 2026-12-26
+  `drop_extinct_roster_clubs` left the mark out, so the edits had nothing to write again. Now the mark stays where the port takes it back itself
+  (Málaga B, Lugo); Bury and Virtus Entella still lose it. New check in silent_check: 3 edits in this file, none in the file of 2026-12-24
+  nor in Italy, Brazil and England.
+- Spain not built again: the fix goes into its next build.
+
+## 2026-12-27 - B teams without their main club (Spain)
+- User, in game: Barcelona B is not linked to Barcelona. The link is a row of the main club's affiliations (Cafl, type 4). The source deletes two old
+  partners of Barcelona; `deletes_only_lists_to_clear` (2026-12-12) made one clear of it, as if the source deleted every row, and the B team went too.
+- FM24's links read from its installed database (`club_links.dat`, new `retro2003/fm24_club_links.py`). Lost in the Spain file: 20 B teams (Castilla, Atlético
+  de Madrid B, Sevilla Atlético...). Italy, England and Brazil: none; their clubs have no link of type 4 or 5 in FM24.
+- New `layer/affiliations.py`: after our clear the reserve teams are linked again (type 4 and 5, 29 in Spain), without those linked after 2003 (Celta 2009,
+  Eibar 2015, Osasuna 2020). A list the source clears itself (Eibar) stays empty. The start date is not written (Basconia, 1977). silent_check reports a
+  B team lost this way. Tried on the current file in memory only: 270 records more, 0 lost. The form is the port's own for a new row.
+- Confirmed in the editor (user, 2026-12-27): `spain_barcelona_b_test_fm24.xml`, only Barcelona's 10 affiliation changes, all applied; Barcelona shows
+  in Barcelona B's affiliations, so the editor fills the B team's side itself. Still to be seen in game, after Spain's next build.
+- FM24 already links Málaga and Málaga B (type 4): the three failed edits of this import wrote a link that was there.
+
+## 2026-12-27 - Seasons lost in the careers of created persons
+- User, in game: Amedeo Carboni (Valencia) without 1990/91-1996/97. The source has them (Roma). Also lost: Fernando 1995-1996, Marchegiani 1986-1990 and
+  1992. One cause: some of the port's operations have the cell `hsfl` as text in the old row and the rows of the list have it as a number. They named no row
+  for the port's author either, who did the edit again right after; the FM24 form writes both alike, so here they counted.
+- `layer/port_history.py`: such operations are left out of a career when more of its other operations then find their row. Scored in the four countries:
+  without them nothing is left over in any of the 29 careers concerned. Built in a separate folder with and without the rule: only career records change, the
+  three careers get their seasons back; England 4 careers change in one row (3 nearer to CM 03/04, 1575600194583167811 loses one goal).
+- silent_check: a season the port writes for a created person and the file lacks. Current files: these 3 persons only; after the rule 0 in the four countries.
+- Seasons the source itself lacks inside a career, FM13 or CM 03/04 having them: 187 persons, 275 seasons, listed for the user in
+  `output/2003/fm24/career_gaps_to_check.md`; NOT applied. Of them 12 are no gap: the season stands under another year with the same games and goals
+  (Marchegiani, Seaman, José Mari, Yordi), and filling it would write it twice; 28 name a club FM24 lacks.
+- No country built again: the rule goes into the next builds (Spain, Italy, England).
+
+- User, same day: apply group A of the list only (131 persons, 189 seasons: Italy 102 / 137, Spain 6 / 6, Brazil 4 / 5, England 19 / 41). New
+  `layer/career_gaps.py`, by the list's criteria and not by a list of names. Built in a separate folder: the same persons and seasons as the list, the 56 of
+  groups B, C and D untouched, no failing edit, checks 0. silent_check reports a sure season still missing. In the next builds of the four countries.
+
+## 2026-12-27 - Future coaches and the clubs' lists
+- Future coaches without staff attributes (user, 2026-12-27; found with Luis Enrique 1123): without a club in FM13's 2012 database, he took his job from FM24
+  and with it only the job preference, although FM13 has his 29 staff attributes and staff CA / PA 140 / 165. The FM24 job now counts like FM13's for
+  group A (born up to 1973, coaching job, staff CA / PA in FM13): 29 persons more (Italy 19, Spain 4, Brazil 1, England 5), the others unchanged.
+  `layer.overlay.coach_group`; silent_check "future coach without FM13's staff attributes". In the next builds of the four countries.
+
+- Club favourites / disliked (user, 2026-12-27; found with Alex Rae, who stayed disliked at Derby once he had type 3): `person_facts` counted only type 2 as a
+  player, so the rules for players skipped who is player and coach. Type 3 counts now: 29 rows fewer (England 25, Spain 2: Simeone at Athletic, Paco Jémez at Las
+  Palmas; Italy 2: Pecchia at Latina, Vecchi at Pergolettese; Brazil none), nothing else changed. silent_check "favourite / disliked person the rule leaves out"
+  applies the rule to the finished file. In the next builds of the four countries.

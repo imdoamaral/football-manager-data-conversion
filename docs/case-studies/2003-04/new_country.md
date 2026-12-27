@@ -49,7 +49,7 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
 2. `python -m retro2003.fm19_match` (needs `fm19_save_persons.json`, step 1)
 3. `python -m retro2003.fm19_lost_fields <country>` · `python -m retro2003.fm24_identity "<FM24 save>" <country>` ·
    `python -m retro2003.fm24_identity --fm23-names <country>` · `python -m retro2003.fm24_club_history <country>` ·
-   `python -m retro2003.fm24_club_records <country>`, `python -m retro2003.fm24_club_relations "<FM24 save.fm>" <country>` (in this order)
+   `python -m retro2003.fm24_club_links <country>`, `python -m retro2003.fm24_club_records <country>`, `python -m retro2003.fm24_club_relations "<FM24 save.fm>" <country>` (in this order)
 4. `python -m retro2003.fm23_save_reader <country>`
 5. A new country first needs `python -m retro2003.fm24_club_relations --fm13 <country>` (the build stops without its json).
    `python -m retro2003.fm24_layer <country>` (first build: the readers below read it)

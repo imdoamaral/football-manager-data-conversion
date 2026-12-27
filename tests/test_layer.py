@@ -1,17 +1,23 @@
 """Rules of the FM24 layer (retro2003/fm24_layer.py). Each one comes from a case seen in the editor or in the game."""
 import collections
 import json
+import re
 import unittest
+from unittest import mock
 
 from fmretro import db_profile as DB
+from retro2003.layer.affiliations import lost_links, reserve_team_links
+from retro2003.layer.club_lists import club_relation_records
+from retro2003.layer.clubs import drop_extinct_roster_clubs
 from retro2003.layer.fields import contract_ends, pa_below_ca
-from retro2003.layer.overlay import birth_dates, fm08_fill
+from retro2003.layer.overlay import birth_dates, coach_group, fm08_fill, future_coaches
 from retro2003.layer.persons import FM13_SHIFT
 from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
 from retro2003.layer.positions import editor_positions, positions_of_2003
-from retro2003.layer.lists import replay_history
+from retro2003.layer.lists import merged_lists, replay_history
 from retro2003.layer.records import port_history_to_fm24, shift_new_value_date, to_fm24
+from retro2003.silent_check import relations_against_the_rule
 from tests import records as S
 
 PERSON = 34317922574396408
@@ -19,6 +25,110 @@ PERSON = 34317922574396408
 
 def new_side(record):
     return record.split('<record id="olvl">')[0].split('<record id="odvl">')[0]
+
+
+class ReserveTeams(unittest.TestCase):
+    """Barcelona (1708) lost Barcelona B (1668) with the clear of its affiliations (user, 2026-12-27)."""
+    LINKS = [{"club": 1708, "team": 1668, "type": 4, "start": None, "options": ["frly", "perm"]},
+             {"club": 1708, "team": 67051280, "type": 5, "start": 2009, "options": []}]
+
+    def setUp(self):
+        clear = S.changed(S.SUSPENSIONS_CLEARED, 1708 * S.MULT, "Cafl", old='table_type" value="1"', new='table_type" value="3"')
+        self.source_clear = clear
+        self.our_clear = re.sub(r'id="version" value="\d+"', 'id="version" value="3569"', clear)
+
+    def run_on(self, function, *args):
+        with S.SourceFolder({"spain_fm24_club_links.json": self.LINKS}):
+            return function("spain", *args)
+
+    def test_linked_again_after_our_clear(self):
+        out = self.run_on(reserve_team_links, [self.our_clear], collections.Counter())
+        self.assertEqual(len(out), 1 + 5)                               # empty row, club, two options, type; the link of 2009 stays out
+        self.assertIn(f'<large id="Cclu" value="{1668 * S.MULT}"/>', new_side(out[2]))
+        self.assertIn('<null id="affl"/>', out[2])
+        self.assertIn('<integer id="value" value="4"/>', new_side(out[-1]))
+        self.assertIn('<boolean id="frly" value="true"/>', out[-1])
+        self.assertEqual(self.run_on(lost_links, out), [])
+
+    def test_clear_of_the_source_stays(self):
+        self.assertEqual(self.run_on(reserve_team_links, [self.source_clear], collections.Counter()), [self.source_clear])
+
+    def test_check_reports_the_lost_link(self):
+        self.assertEqual(self.run_on(lost_links, [self.our_clear]), self.LINKS[:1])
+        self.assertEqual(self.run_on(lost_links, []), [])
+
+
+class ExtinctClubs(unittest.TestCase):
+    """Clubs of Spain's divisions (reference/2003/rosters/spain.json) the port marks extinct."""
+
+    def test_mark_dropped(self):
+        self.assertEqual(drop_extinct_roster_clubs("spain", [S.EXTINCT], collections.Counter()), [])
+
+    def test_mark_the_port_takes_back_stays(self):
+        records = [S.EXTINCT, S.NOT_EXTINCT, S.AFFILIATION_EDITED]
+        self.assertEqual(drop_extinct_roster_clubs("spain", records, collections.Counter()), records)
+
+
+class FutureCoaches(unittest.TestCase):
+    """Players of 2003/04 who coach later. Luis Enrique (1123): no job in FM13, manager in FM24, 29 staff attributes in FM13."""
+    MANAGER, SCOUT = 16, 14
+    LUIS_ENRIQUE = {"dob": "1970-05-08", "staff": {"NDat": 18, "NDmn": 15, "Ncra": 140, "Npta": 165}}
+
+    def group(self, job24, **changes):
+        return coach_group({**self.LUIS_ENRIQUE, **changes}, job24)[0]
+
+    def test_job_of_fm24(self):
+        self.assertEqual(self.group(self.MANAGER), "A")
+        self.assertEqual(self.group(self.MANAGER, dob="1974-01-01"), "B")
+        self.assertEqual(self.group(self.MANAGER, staff={"NDat": 18}), "B")
+        self.assertEqual(self.group(self.SCOUT), "C")
+        self.assertIsNone(self.group(None))
+
+    def test_job_of_fm13_first(self):
+        self.assertEqual(self.group(self.SCOUT, job=self.MANAGER), "A")
+        self.assertEqual(self.group(self.MANAGER, job=self.SCOUT), "C")
+        self.assertEqual(self.group(self.MANAGER, job=1), "A")            # 1 = player: no job yet
+
+    def test_records(self):
+        sources = {"spain_fm13.json": {"1123": self.LUIS_ENRIQUE}, "spain_fm24_jobs.json": {"1123": {"job": self.MANAGER}}}
+        with S.SourceFolder(sources), mock.patch("retro2003.layer.overlay.save_type", return_value=2):
+            records = future_coaches("spain", [], collections.Counter())
+        got = {int(re.search(r'id="property" value="(\d+)"', r)[1]).to_bytes(4, "big").decode(): S.new_value(r) for r in records}
+        self.assertEqual(got, {"Ptyp": "3", "NDat": "18", "NDmn": "15", "Ncra": "140", "Npta": "165", "PPmn": "20"})
+
+
+class ClubRelations(unittest.TestCase):
+    """Favourite / disliked persons of the clubs. Diego Simeone (707720), at Atletico (1687) in 2003/04, coach later: FM24 has him disliked at
+    Athletic (1664), where he never played, nor at a rival."""
+    SIMEONE, ATLETICO, ATHLETIC = 707720 * S.MULT, 1687, 1664
+    ROW = {"person": 707720, "leve": 75, "perm": False, "rrea": 0, "rnsp": False, "name": "Diego Simeone", "common": None, "birth_year": 1970}
+    SOURCES = {"spain_fm13_careers.json": {}, "spain_fm24_club_relations.json": {
+        "rows": [{**ROW, "club": ATHLETIC, "list": "Cdsp"}, {**ROW, "club": ATLETICO, "list": "Cfvp", "leve": 100}],
+        "rivals": {"1664": {"1688": 75, "1685": 85}, "1687": {"1736": 100}}, "seasons": {}}}
+
+    def person(self, ptyp):
+        return [S.number(self.SIMEONE, "Ptyp", ptyp), S.text(self.SIMEONE, "Pfna", "Diego"), S.text(self.SIMEONE, "Psna", "Simeone"),
+                S.changed(S.CONTRACT, self.SIMEONE, old='value="43204872"', new=f'value="{self.ATLETICO}"')]
+
+    def named(self, ptyp):
+        """The lists that name him after the rule: {(club, list)}."""
+        with S.SourceFolder(self.SOURCES):
+            lists, _ = merged_lists(club_relation_records("spain", self.person(ptyp), collections.Counter()))
+        return {(int(club) // S.MULT, prop) for (club, prop), rows in lists.items() for r in rows if r["person"] == self.SIMEONE}
+
+    def test_player_and_coach_is_a_player(self):
+        favourite, disliked = (self.ATLETICO, "Cfvp"), (self.ATHLETIC, "Cdsp")
+        self.assertEqual(self.named(2), {favourite})
+        self.assertEqual(self.named(3), {favourite})
+        self.assertEqual(self.named(1), {favourite, disliked})             # a coach keeps the row
+
+    def test_found_in_a_finished_file(self):
+        with S.SourceFolder(self.SOURCES):
+            finished = club_relation_records("spain", self.person(1), collections.Counter())
+            self.assertEqual(relations_against_the_rule("spain", finished), [])
+            finished[0] = S.number(self.SIMEONE, "Ptyp", 3)
+            found = relations_against_the_rule("spain", finished)
+        self.assertEqual([(int(club) // S.MULT, prop, u) for club, prop, u in found], [(self.ATHLETIC, "Cdsp", self.SIMEONE)])
 
 
 class Fm24Form(unittest.TestCase):

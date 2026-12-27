@@ -60,6 +60,7 @@ from retro2003.layer.port_base import (Port, achievements, careers_the_port_dele
 from retro2003.layer.records import ADDR_ID, FOOTER, HEADER, MULT, PLHS_ID, UID_RE, from_template, prop_id
 from retro2003.layer.lists import persons_last
 from retro2003.layer.positions import natural_position_first
+from retro2003.layer.career_gaps import fill_career_gaps
 from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late
 from retro2003.layer.port import port_file, port_record
 from retro2003.layer.persons import ORPHAN_ABSENT
@@ -71,6 +72,7 @@ from retro2003.layer.clubs import (clear_finance_lists, club_history_records, cl
                                    division_records, drop_extinct_roster_clubs, rebuild_kits)
 from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
                                           ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets)
+from retro2003.layer.affiliations import reserve_team_links
 from retro2003.layer.base_lists import (days_in_nation_clears, deletes_only_lists_to_clear, drop_low_reputations, drop_ops_on_empty_lists,
                                         favourite_club_duplicates, fm24_list_clears, language_ops_after_clear, retired_number_deletes)
 from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, late_person_refs_last, nation_records,
@@ -187,6 +189,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = fix_person_refs(out, stats)
     out = drop_foreign_refs(out, stats)
     out = deletes_only_lists_to_clear(out, stats)
+    out = reserve_team_links(country, out, stats)
     # clear_emptied_lists (port deletes of Cafl / Coin / CSrs → one clear): REVERTED, user 2026-12-12 - row
     # deletes as the port writes them (the port never clears; failures of rows FM24 differs on stay)
     out += clear_finance_lists(country, out, stats)
@@ -235,6 +238,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = drop_rewritten(out, anew, stats) + anew                         # last: they name the persons of the file
     # after the clubs' lists: youth rows without a game would make a legend of who came later as a player (Iniesta, 1996)
     out += fm13_careers_of_late(country, out, stats)
+    out += fill_career_gaps(country, out, stats)
     out = persons_last(out, stats)
     out = retired_number_deletes(country, stats) + out                   # first: before any person record
     return out

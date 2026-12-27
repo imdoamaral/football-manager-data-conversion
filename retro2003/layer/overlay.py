@@ -284,63 +284,77 @@ def fm13_records(country, out, stats):
     return kept
 
 
+PLAYER_MANAGER = 17
 FUTURE_COACH_CUT_2003 = 1973      # real birth year: 30+ in 2003/04 (user 2026-12-15; 2001/02 work: 1971)
+
+
+def coach_group(v: dict, job24: int | None) -> tuple[str | None, int | None, bool]:
+    """(group, job, job from FM24) of a player of 2003/04, as future_coaches describes them; v = his FM13 data, job24 = his job in FM24."""
+    from fmretro import person_builder as PB
+    job13 = v.get("job") if v.get("job") not in (None, 1) else None
+    job = job24 if job13 is None else job13
+    if job not in PB.JOB_PREFERENCE and job != PLAYER_MANAGER:
+        return None, None, False
+    if job not in PB.COACHING_JOBS and job != PLAYER_MANAGER:
+        return "C", job, job13 is None
+    born = int(v["dob"][:4]) if v.get("dob") else 9999
+    staff = born <= FUTURE_COACH_CUT_2003 and "Ncra" in (v.get("staff") or {})     # CA / PA required (user 2026-12-16)
+    return "A" if staff else "B", job, job13 is None
+
+
+def _coach_data(country: str) -> tuple[dict, dict]:
+    """FM13's persons and the FM24 jobs of the country, by the person's id as text."""
+    p13, jp = DB.src(f"{country}_fm13.json"), DB.src(f"{country}_fm24_jobs.json")
+    if not os.path.exists(p13):        # a new country's first build: fm13_db_reader matches against its output
+        return {}, {}
+    with open(p13, encoding="utf-8") as f:
+        data = json.load(f)
+    if not os.path.exists(jp):
+        return data, {}
+    with open(jp, encoding="utf-8") as f:
+        return data, {k: j.get("job") for k, j in json.load(f).items()}
+
+
+def players_who_coach(country: str) -> dict[int, dict]:
+    """{uid: FM13's staff attributes} of group A, for silent_check."""
+    data, jobs24 = _coach_data(country)
+    return {int(k) * MULT if int(k) < 2 ** 32 else int(k): v["staff"] for k, v in data.items()
+            if save_type(country, int(k)) == 2 and coach_group(v, jobs24.get(k))[0] == "A"}
 
 
 def future_coaches(country, out, stats):
     """Future coaches / directors (user 2026-12-15, the 2001/02 rule on FM13 + FM24): persons who are players in
-    2003/04 (the port's / FM19's game type 2) with a club job other than player
-      - in FM13 (2012, fm13_db_reader 'job'): coaching job and born <= 1973 → group A: player AND non-player
-        (Ptyp 3) with FM13's staff attributes and staff CA / PA, + job preference 20 - only when FM13 has the staff
-        CA / PA (user 2026-12-16: Davids had 3 attributes and no CA / PA; without it → B); younger → B: job
-        preference 20 only; other job (director, scout, youth director) → C: job preference 20
-      - no job in FM13 (player or none in 2012): the FM24 job (2023, fm24_save_relations.py) → B / C, job
-        preference only (Pirlo, Nesta, Gattuso)
+    2003/04 (the port's / FM19's game type 2) with a club job other than player, in FM13 (2012, fm13_db_reader 'job') or,
+    when FM13 gives no job (player or none in 2012), in FM24 (2023, fm24_save_relations.py):
+      - coaching job and born <= 1973 → group A: player AND non-player (Ptyp 3) with FM13's staff attributes and staff
+        CA / PA, + job preference 20 - only when FM13 has the staff CA / PA (user 2026-12-16: Davids had 3 attributes and no
+        CA / PA; without it → B). With an FM24 job too since 2026-12-27 (user: Luis Enrique 1123, without a club in 2012, had
+        only the preference although FM13 has his 29 staff attributes)
+      - coaching job, younger → B: job preference 20 only (Pirlo, Nesta, Gattuso)
+      - other job (director, scout, youth director) → C: job preference 20
     and 2003/04 non-players (type 1) with an FM13 job → S: that job's preference 20. Job codes 21 and 5 (unknown;
-    Rizzo / Lang, Kallon) left out; 17 (Davids, player-manager at Barnet in 2012) = manager. FM13 players with a
-    staff record but no club in 2012 left out (job unknown)."""
+    Rizzo / Lang, Kallon) left out; 17 (Davids, player-manager at Barnet in 2012) = manager."""
     from fmretro import person_builder as PB
-    pref = {**PB.JOB_PREFERENCE, 17: "PPmn"}
-    coaching = PB.COACHING_JOBS | {17}
-    p13 = DB.src(f"{country}_fm13.json")
-    if not os.path.exists(p13):        # a new country's first build: fm13_db_reader matches against its output
-        return []
-    data = json.load(open(p13, encoding="utf-8"))
-    jp = DB.src(f"{country}_fm24_jobs.json")
-    jobs24 = json.load(open(jp, encoding="utf-8")) if os.path.exists(jp) else {}
+    pref = {**PB.JOB_PREFERENCE, PLAYER_MANAGER: "PPmn"}
+    data, jobs24 = _coach_data(country)
     res = []
     for k, v in data.items():
         u = int(k) * MULT if int(k) < 2 ** 32 else int(k)
         t = save_type(country, int(k))
-        j13 = v.get("job") if v.get("job") not in (None, 1) else None
         b = PB.Builder(u)
-        if t == 1:
-            if j13 in pref:
-                b.integer(pref[j13], 20, 0)
-                stats["future coaches: S (2003/04 non-player, FM13 job preference)"] += 1
+        if t == 1 and v.get("job") != 1 and v.get("job") in pref:
+            b.integer(pref[v["job"]], 20, 0)
+            stats["future coaches: S (2003/04 non-player, FM13 job preference)"] += 1
         elif t == 2:
-            if j13 in coaching:
-                born = int(v["dob"][:4]) if v.get("dob") else 9999
-                if born <= FUTURE_COACH_CUT_2003 and "Ncra" in (v.get("staff") or {}):   # CA / PA required (user 2026-12-16)
-                    b.integer("Ptyp", 3, 2)
-                    for prop, x in v["staff"].items():
-                        b.integer(prop, x, 0)
-                    group = "A"
-                else:
-                    group = "B"
-                b.integer(pref[j13], 20, 0)
-            elif j13 in pref:
-                b.integer(pref[j13], 20, 0)
-                group = "C"
-            elif j13 is None and jobs24.get(k, {}).get("job") in pref:
-                j = jobs24[k]["job"]
-                b.integer(pref[j], 20, 0)
-                group = "B" if j in coaching else "C"
-                stats["future coaches: job from FM24 (2023)"] += 1
-            else:
-                group = None
+            group, job, from_fm24 = coach_group(v, jobs24.get(k))
+            if group == "A":
+                b.integer("Ptyp", 3, 2)
+                for prop, x in v["staff"].items():
+                    b.integer(prop, x, 0)
             if group:
+                b.integer(pref[job], 20, 0)
                 stats[f"future coaches: group {group}"] += 1
+                stats["future coaches: job from FM24 (2023)"] += from_fm24
         res += [to_fm24(r) for r in b.out]
     return res
 

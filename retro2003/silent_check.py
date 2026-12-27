@@ -20,6 +20,10 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player at a club with no name, or whose contract ends before the game starts
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
+    - a season the port writes for a person it creates and the file does not have (Carboni, Roma 1990-1996; layer.port_history)
+    - a season missing inside a career that FM13 or CM 03/04 give for sure (Paolo Maldini 1984/85; layer.career_gaps)
+    - a person in a club's favourites / disliked whom the rule leaves out (Simeone, player and coach, disliked at Athletic)
+    - a player of 2003/04 who coaches later without FM13's staff attributes (Luis Enrique; layer.overlay.players_who_coach)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
@@ -42,6 +46,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - FOREIGN_SQUAD players or more at a club of another country: a whole squad in the wrong file (Spartak Moscow in Spain's)
     - a captain or vice-captain who is not at the club, or not in the file
     - a club of the rosters json with fewer than MIN_SQUAD players (Bury: the roster named a club none of them is at)
+    - a B team whose club has its affiliations cleared and not linked again: no main club in the game (Barcelona B)
+    - a club no longer extinct whose affiliations are edited, without the record that marks it extinct first: the edits fail (Málaga B)
     - a club of the rosters json without a goalkeeper, or a player at the extinct club of the same name (Rushden)
 
 Usage:
@@ -62,10 +68,14 @@ from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits
 from retro2003 import attributes
+from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
-from retro2003.layer.club_lists import LEGEND_SINCE
+from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
+from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
+from retro2003.layer.overlay import players_who_coach
+from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.records import deleted_persons
@@ -79,6 +89,7 @@ LAST_SEASON = 2003
 MAX_DROP = 0.5
 EXTRACT_CLUBS = "output/extract/fm13/clubs.json"          # names of clubs FM24 no longer has (fmretro/readers/fm13.py)
 COMMON_WORDS = {"calcio", "club", "nuova", "aquila", "sporting", "football", "united", "city", "town", "clube", "esporte", "deportivo", "real", "atletico"}
+CLUB_RECORD = re.compile(r'database_table_type" value="3"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
 PERSON_UID = re.compile(rb'database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"')
 FM24_SHIFT = 4          # a player record of an FM24 save: the FM19 / FM21 offsets + 4
 NONE32 = 0xFFFFFFFF
@@ -390,6 +401,46 @@ def other_files(country: str, uids: typing.Iterable[int]) -> dict[int, list[str]
     return res
 
 
+def affiliations_without_mark(records: list[str]) -> dict[int, int]:
+    """{club: affiliation edits after its record "not extinct", with no "extinct" before it}. The mark removes the club's
+    affiliations and the port writes them again; if they were not removed, the edits find no row or a club already there."""
+    marked, revived, res = set(), set(), collections.Counter()
+    for r in records:
+        m = CLUB_RECORD.search(r[:400])
+        if not m:
+            continue
+        club, prop = int(m[1]), code(m[2])
+        if prop == "Cext":
+            if 'id="new_value" value="true"' in r:
+                marked.add(club)
+            elif club not in marked:
+                revived.add(club)
+        elif prop == "Cafl" and revived and re.search(r'id="lsop" value="1"', r):
+            res.update(revived & ({club} | {int(c) if int(c) > NONE32 else int(c) * MULT for c in re.findall(r'id="Cclu" value="(\d+)"', r)}))
+    return dict(res)
+
+
+def coaches_without_staff(country: str, persons: dict[int, dict[str, str]]) -> dict[int, list[str]]:
+    """{person: what the file lacks} of the players who coach later: type 3 (player and non-player) and FM13's staff values."""
+    res = {}
+    for u, staff in players_who_coach(country).items():
+        if u in persons:
+            lacks = [k for k in staff if value(persons[u].get(k)) is None] + ["type 3"] * (value(persons[u].get("Ptyp")) != "3")
+            if lacks:
+                res[u] = lacks
+    return res
+
+
+def relations_against_the_rule(country: str, records: list[str]) -> list[tuple[int, str, int]]:
+    """(club, list, person) of the favourites / disliked in the file whom the rule of the lists, applied to the finished file, leaves out."""
+    def rows(lists):
+        return {(uid, prop, row["person"]) for (uid, prop), group in lists.items() if prop in ("Cfvp", "Cdsp") for row in group if row["person"]}
+    again = club_relation_records(country, records, collections.Counter())[len(records):]
+    anew, _ = merged_lists(again, merge=False)              # as the editor shows them: persons_last has not run on the lists written again
+    now, _ = merged_lists(records, merge=False)
+    return sorted(rows({k: v for k, v in now.items() if k in anew}) - rows(anew))
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -516,6 +567,14 @@ def main():
             found["created player without a birth date (the game leaves him out)"].append(who(u))
     for (old, name, new, now), n in renamed_clubs(records, roster).items():
         found["career rows at a club FM24 has under another id"].append(f"{name} ({old}) = {now} ({new})? {n} rows")
+    for u, rows in career_gaps(country, [r + "\n\t\t</record>" for r in records]).items():
+        found["season missing inside a career"].append(f"{who(u)} ({u}): {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+    for club, prop, u in relations_against_the_rule(country, [r + "\n\t\t</record>" for r in records]):
+        found["favourite / disliked person the rule leaves out"].append(f"club {int(club) & NONE32} {LISTS[prop]}: {who(u)}")
+    for u, lacks in coaches_without_staff(country, persons).items():
+        found["future coach without FM13's staff attributes"].append(f"{who(u)} ({u}): {len(lacks)} lacking")
+    for u, seasons in lost_seasons_of(country, (r + "\n\t\t</record>" for r in records)).items():
+        found["season of the port lost"].append(f"{who(u)} ({u}): {', '.join(f'{year} (club {club})' for year, club in seasons)}")
     for u, year in after_last_season(records).items():
         found[f"club history row after {LAST_SEASON}"].append(f"{who(u)}: {year}")
     if save:
@@ -545,6 +604,11 @@ def main():
         for club, prop, u in game_lists(b, saved, intended):
             found["person missing from a club list in the game"].append(f"club {club} {LISTS[prop]}: {who(u)}")
 
+    for link in lost_links(country, records):
+        club, team = (roster["names"].get(str(link[k])) or link[k] for k in ("club", "team"))
+        found["B team without its main club (affiliations cleared)"].append(f"{team} ({link['team']}): {club} ({link['club']})")
+    for club, n in affiliations_without_mark(records).items():
+        found["affiliations edited without the extinct mark (the edits fail)"].append(f"club {club & NONE32}: {n} edits")
     for division, clubs in roster["target"].items():
         for c in map(int, clubs):
             if squad[c] and not keepers[c]:

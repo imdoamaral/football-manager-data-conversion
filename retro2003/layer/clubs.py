@@ -437,15 +437,20 @@ def comp_history_records(country, stats):
     return out, comps, manual
 
 
-def drop_extinct_roster_clubs(country, out, stats):
-    """A club of the rosters' divisions is not extinct, whatever the port marks (Bury, Lugo; user 2026-12-26)."""
+def drop_extinct_roster_clubs(country: str, out: list[str], stats: dict[str, int]) -> list[str]:
+    """A club of the rosters' divisions is not extinct, whatever the port marks (Bury; user 2026-12-26). Where the port takes the mark
+    back itself (Málaga B, Lugo) both records stay: the mark removes the club's affiliations and the port then writes them again, and
+    without it those edits fail (Málaga 2, Málaga B 1; user's import 2026-12-27)."""
     with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
         roster = json.load(f)
     clubs = {int(c) * MULT for l in roster["target"].values() for c in l} - {c * MULT for c in roster.get("extinct") or []}
+    marks = [(n, int(UID_RE.search(r).group(1)), '<boolean id="new_value" value="true"/>' in r)
+             for n, r in enumerate(out) if f'property" value="{prop_id("Cext")}"' in r[:400]]
+    last = {club: extinct for _, club, extinct in marks}
+    drop = {n for n, club, extinct in marks if extinct and last[club] and club in clubs}
     res = []
-    for r in out:
-        if f'property" value="{prop_id("Cext")}"' in r[:400] and '<boolean id="new_value" value="true"/>' in r \
-                and int(UID_RE.search(r).group(1)) in clubs:
+    for n, r in enumerate(out):
+        if n in drop:
             stats["clubs of the divisions marked extinct: record dropped"] += 1
             continue
         res.append(r)

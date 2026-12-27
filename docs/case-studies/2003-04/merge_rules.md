@@ -43,7 +43,7 @@ FM13 decisions (user, 2026-12-13): (a) FM13 REPLACES in every REPLACE field abov
 | Achievements up to 2002/03 (user 2026-12-06, option 2) | FM19 save REPLACES (clear + rebuild) for FM23-base persons the port edits; ADDED for port-created persons; FM24-only pre-2003 rows lost |
 | Player (preferred moves, feet, positions, hidden attributes) | FM19 → FM24 (FM17 later pass) |
 | Real world (personality, relations, favourite clubs) | FM24 → FM19 (personality included: user 2026-12-06) |
-| Future career (job preference, future coach) | FM24 → FM19 |
+| Future career (job preference, future coach) | FM13's job (2012), else FM24's (2023). A player of 2003/04 born up to 1973 with a coaching job in either: player and non-player, with FM13's staff attributes and staff CA / PA when FM13 has the CA / PA (`layer.overlay.future_coaches`; the FM24 job counts since 2026-12-27, Luis Enrique). Others: the job preference only |
 Base persons the layer does not touch keep FM24's values automatically.
 The user's manual edits in the FM24 editor (reference/2003/manual_edits/<country>.csv, retro2003.editor_edits) are applied
 LAST and win over every source (user 2026-12-16).
@@ -86,7 +86,12 @@ file has is never changed. Unknown games and goals (255 in FM13) stay empty, nev
 or unknown games too (they count for the days in the nation and at the club), when both have a season in common (year and club, before
 2003/04) with known games. Where the games or goals of a season in common differ, FM13, the later game, is right; an unknown number never replaces a known one, nor does a 0 replace 5 games or more (user),
 and two rows of one season and club are left alone. Written after the clubs' lists, which do not use them (a youth row without a game would make Iniesta
-a legend). Not covered: players without a comparable season (100), seasons missing in the middle.
+a legend). Not covered: players without a comparable season (100).
+
+**Seasons missing inside a career (user, 2026-12-27; `layer.career_gaps`):** the seasons between the file's first and last one that the file lacks and FM13,
+else CM 03/04, has with known games (not 0). Only when it is sure: at least two seasons in common, all of them with the same club, and the missing season at
+a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
+club, games and goals (Seaman, Marchegiani: it would be there twice). Written last, like the careers that start late.
 
 **Order of the steps (user, 2026-12-24):** 1. FM13, then FM 2008; 2. base persons, fields still empty (`fill_lost_fields`: the merge loses them):
 the FM19 and FM23 saves when they agree - one alone may hold a number the game drew -, then FM24's own database; 3. attribute repairs;
@@ -107,12 +112,13 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
 - Birth date: where FM 2008 and CM 03/04 have the same date for the same id and full name, it replaces the file's (Marques). FM13's
   date, when the pair has one, comes first.
 - Career of CM 03/04 (`cm0304_history`, seasons before 2003, no competition) for a person the file creates whose history is empty. An existing
-  history is never completed or changed. Pair proved by the id shared with FM 2008 / FM13, or by full name and birth date.
+  history is not completed here (missing seasons: `layer.career_gaps`, above). Pair proved by the id shared with FM 2008 / FM13, or by full name and birth date.
   With a career, the rule of the club legends (joined from 2000/01 on = deleted) reaches more persons; namesakes are told apart by the id.
-- Alternative stadiums (`Calt`) cleared where the file changes the club's stadium. Affiliations (`Cafl`) only where the original clears them.
+- Alternative stadiums (`Calt`) cleared where the file changes the club's stadium. Affiliations (`Cafl`) only where the original clears them; after our clear FM24's reserve teams are linked again (`layer/affiliations.py`).
 - Club legends / icons: deleted when the person came to the club from 2003 on by FM24's career, else FM13's, whether or not he is in the file.
 - The club lists of persons (legends, icons, favourites, disliked) are written anew when any row changes: one clear, then the rows that stay,
   the persons found by id first, then by name. Coaches follow the same date rule (Cuca, 2011). A legend's namesake stays linked (user).
+- In these lists a player who is a non-player too (type 3, the future coaches) counts as a player (user, 2026-12-27; `persons.person_facts`).
 - A club list written anew drops the earlier records of the same list, and no row names a person the file deletes (2026-12-26).
 - Favourite / disliked clubs of a person the Empty Database deletes: the port's deletes are applied by club, not by row; favourite
   persons the port only deletes are one clear (2026-12-26). Exceptions that stay: `layer.base_lists.KEEP_CLUBS` (user 2026-12-26:

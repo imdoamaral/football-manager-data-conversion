@@ -83,6 +83,7 @@ STEPS = (
     Step("retro2003.fm24_identity", FM24_SAVE + " {c}", (XML,), (IDENTITY,), optional=("src/empty_db_deleted.json",)),
     Step("retro2003.fm24_identity", "--fm23-names {c}", (XML, "SAVE"), ("src/{c}_fm23_names.json",)),
     Step("retro2003.fm24_club_history", "{c}", (XML, ROSTER), ("src/{c}_fm24_club_history.json",)),
+    Step("retro2003.fm24_club_links", "{c}", (ROSTER,), ("src/{c}_fm24_club_links.json",)),
     Step("retro2003.fm24_club_records", "{c}", (ROSTER,), ("src/{c}_fm24_club_records.json", LEGENDS)),
     Step("retro2003.fm24_club_relations", FM24_SAVE + " {c}", (ROSTER, LEGENDS), (RELATIONS,)),
     # Italy and Spain have the rows of an FM21-format save and the editor's export instead (new_country.md, "Before")
@@ -102,7 +103,8 @@ STEPS = (
     Step("retro2003.cm0304_clubs", "{c}", (CLUBS, ROSTER), ("src/{c}_cm0304_clubs.json",), only_with=CLUBS),
     Step("retro2003.fm24_layer", "{c}",
          (XML, "VALIDATION_XML", FM19, "src/fm19_history_blocks.json", "src/fm19_fm23_match.json", "src/{c}_fm19_compare.json", IDENTITY,
-          "src/{c}_fm23_names.json", "src/{c}_fm24_club_history.json", "src/{c}_fm24_club_records.json", LEGENDS, RELATIONS,
+          "src/{c}_fm23_names.json", "src/{c}_fm24_club_history.json", "src/{c}_fm24_club_links.json", "src/{c}_fm24_club_records.json",
+          LEGENDS, RELATIONS,
           "src/{c}_save_comp_history.json", "src/{c}_national_history.json", CREATED, FM23, "src/{c}_fm23_squad_check.json",
           "src/{c}_fm23_history.json", "src/{c}_fm19_check.json", "src/{c}_orphans.json", FM13, "src/{c}_fm24_relations.json",
           "src/{c}_fm24_jobs.json", FM08, "src/fm24_db_persons.json", "src/{c}_fm13_careers.json", "src/{c}_cm0304_history.json",
@@ -114,7 +116,10 @@ STEPS = (
          # the nation tables are a cache of the FM19 file, for one nation id; the other two the build writes itself
          unjudged=(CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
          code=("retro2003/layer/*.py", "retro2003/attributes.py", "retro2003/cm0304_clubs.py")),
-    Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08, "src/{c}_positions_2003.json"), ("out/{c}_silent_check.md",),
+    Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
+                                           "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
+                                           "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
+                                           FM19, FM23), ("out/{c}_silent_check.md",),
          optional=(CLUBS,), unjudged=(CLUB_IDS,)),
 )
 
