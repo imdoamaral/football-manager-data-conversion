@@ -1350,3 +1350,5 @@ FM 2008 row of the open items, as it was:
 - Persons, compared on the whole source (in / out): Italy 59 / 27, Spain 8 / 58, Brazil 58 / 38, England 553 / 34. Spain's 8 include Guardiola and
   Hierro (11949). No file split or built yet: all four have to be split, read and built again before the next import.
 - `silent_check` looks for the squad of a club of another country; `tests/test_split.py` has the cases.
+- Goal (user): every country and league of the original CM 03/04 (43 countries). The FM23 port has 35 of them playable; per version: [leagues.md](leagues.md).
+  The splitter's REGIONS still keeps most of them out of a file of their own.

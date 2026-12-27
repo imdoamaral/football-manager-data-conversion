@@ -25,6 +25,7 @@ Championship Manager 03/04 database. None of them is included here.
 | [merge_rules.md](merge_rules.md) | which source wins per field; attribute repairs |
 | [ids_confirmed.md](ids_confirmed.md) | competition, nation and club ids confirmed in the editor |
 | [ingame_checklist.md](ingame_checklist.md) | the minimum check in a new game |
+| [leagues.md](leagues.md) | leagues of each version of the database, and of Championship Manager 03/04 (the goal) |
 | [status.md](status.md) | current state and open items |
 | [log.md](log.md) | working diary: findings, failures and decisions by date |
 
