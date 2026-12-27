@@ -88,6 +88,9 @@ STEPS = (
     Step("retro2003.fm24_club_relations", FM24_SAVE + " {c}", (ROSTER, LEGENDS), (RELATIONS,)),
     # Italy and Spain have the rows of an FM21-format save and the editor's export instead (new_country.md, "Before")
     Step("retro2003.fm24_comp_history", "{c}", (XML,), ("src/{c}_save_comp_history.json",), not_with=EDITOR_HISTORY),
+    # belongs to no country: made and imported once
+    Step("retro2003.international", "", ("MASTER",), ("out/international_fm24.xml",),
+         unjudged=("src/{c}_save_comp_history.json",)),
     Step("retro2003.fm24_national_history", "{c}", (NATION,), ("src/{c}_national_history.json",)),
     Step("retro2003.fm23_save_reader", "{c}", (XML, "SAVE", IDENTITY, FM19, ROSTER), (CREATED, FM23, "src/{c}_fm23_squad_check.json")),
     Step("retro2003.fm23_history", FM23_SAVE + " {c}", (XML, "SAVE", FM19, "src/fm19_history_blocks.json"),

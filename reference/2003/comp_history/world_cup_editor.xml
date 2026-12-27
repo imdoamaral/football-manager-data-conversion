@@ -1,0 +1,310 @@
+<record>
+	<list id="verf"/>
+	<list id="db_changes">
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1667789684"/>
+			<record id="new_value">
+				<integer id="lsop" value="2"/>
+				<record id="olvl">
+					<integer id="year" value="2022"/>
+					<record id="pla1">
+						<large id="Ttea" value="7082401072753"/>
+					</record>
+					<record id="pla2">
+						<large id="Ttea" value="3302829851393"/>
+					</record>
+					<record id="pla3">
+						<large id="Ttea" value="3268470113017"/>
+					</record>
+					<null id="plwn"/>
+					<null id="host"/>
+					<null id="stgn"/>
+					<integer id="yror" value="0"/>
+					<record id="hst1">
+						<large id="Ttea" value="566935683204"/>
+					</record>
+					<null id="hst2"/>
+					<null id="hst3"/>
+					<boolean id="hjtw" value="false"/>
+					<date id="dtdc" day="18" month="12" year="2022" time="0"/>
+					<integer id="chsy" value="2022"/>
+					<integer id="chey" value="2022"/>
+					<integer id="chtf" value="0"/>
+					<boolean id="cnod" value="false"/>
+					<boolean id="cdnt" value="false"/>
+					<boolean id="sing" value="false"/>
+					<boolean id="acro" value="false"/>
+					<boolean id="cdnf" value="false"/>
+				</record>
+			</record>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="727609949"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1667789684"/>
+			<record id="new_value">
+				<integer id="lsop" value="2"/>
+				<record id="olvl">
+					<integer id="year" value="2006"/>
+					<record id="pla1">
+						<large id="Ttea" value="3332894622472"/>
+					</record>
+					<record id="pla2">
+						<large id="Ttea" value="3302829851393"/>
+					</record>
+					<record id="pla3">
+						<large id="Ttea" value="3311419785987"/>
+					</record>
+					<null id="plwn"/>
+					<null id="host"/>
+					<null id="stgn"/>
+					<integer id="yror" value="0"/>
+					<record id="hst1">
+						<large id="Ttea" value="3311419785987"/>
+					</record>
+					<null id="hst2"/>
+					<null id="hst3"/>
+					<boolean id="hjtw" value="false"/>
+					<date id="dtdc" day="9" month="7" year="2006" time="0"/>
+					<integer id="chsy" value="2006"/>
+					<integer id="chey" value="2006"/>
+					<integer id="chtf" value="0"/>
+					<boolean id="cnod" value="false"/>
+					<boolean id="cdnt" value="false"/>
+					<boolean id="sing" value="false"/>
+					<boolean id="acro" value="false"/>
+					<boolean id="cdnf" value="false"/>
+				</record>
+			</record>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="575341731"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1667789684"/>
+			<record id="new_value">
+				<integer id="lsop" value="2"/>
+				<record id="olvl">
+					<integer id="year" value="2010"/>
+					<record id="pla1">
+						<large id="Ttea" value="3418793968412"/>
+					</record>
+					<record id="pla2">
+						<large id="Ttea" value="3367254360848"/>
+					</record>
+					<record id="pla3">
+						<large id="Ttea" value="3311419785987"/>
+					</record>
+					<null id="plwn"/>
+					<null id="host"/>
+					<null id="stgn"/>
+					<integer id="yror" value="0"/>
+					<record id="hst1">
+						<large id="Ttea" value="193273528365"/>
+					</record>
+					<null id="hst2"/>
+					<null id="hst3"/>
+					<boolean id="hjtw" value="false"/>
+					<date id="dtdc" day="11" month="7" year="2010" time="0"/>
+					<integer id="chsy" value="2010"/>
+					<integer id="chey" value="2010"/>
+					<integer id="chtf" value="0"/>
+					<boolean id="cnod" value="false"/>
+					<boolean id="cdnt" value="false"/>
+					<boolean id="sing" value="false"/>
+					<boolean id="acro" value="false"/>
+					<boolean id="cdnf" value="false"/>
+				</record>
+			</record>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="735068872"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1667789684"/>
+			<record id="new_value">
+				<integer id="lsop" value="2"/>
+				<record id="olvl">
+					<integer id="year" value="2014"/>
+					<record id="pla1">
+						<large id="Ttea" value="3311419785987"/>
+					</record>
+					<record id="pla2">
+						<large id="Ttea" value="7082401072753"/>
+					</record>
+					<record id="pla3">
+						<large id="Ttea" value="3367254360848"/>
+					</record>
+					<null id="plwn"/>
+					<null id="host"/>
+					<null id="stgn"/>
+					<integer id="yror" value="0"/>
+					<record id="hst1">
+						<large id="Ttea" value="7090991007347"/>
+					</record>
+					<null id="hst2"/>
+					<null id="hst3"/>
+					<boolean id="hjtw" value="false"/>
+					<date id="dtdc" day="13" month="7" year="2014" time="0"/>
+					<integer id="chsy" value="2014"/>
+					<integer id="chey" value="2014"/>
+					<integer id="chtf" value="0"/>
+					<boolean id="cnod" value="false"/>
+					<boolean id="cdnt" value="false"/>
+					<boolean id="sing" value="false"/>
+					<boolean id="acro" value="false"/>
+					<boolean id="cdnf" value="false"/>
+				</record>
+			</record>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="391859238"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1667789684"/>
+			<record id="new_value">
+				<integer id="lsop" value="2"/>
+				<record id="olvl">
+					<integer id="year" value="2018"/>
+					<record id="pla1">
+						<large id="Ttea" value="3302829851393"/>
+					</record>
+					<record id="pla2">
+						<large id="Ttea" value="3268470113017"/>
+					</record>
+					<record id="pla3">
+						<large id="Ttea" value="3251290243829"/>
+					</record>
+					<null id="plwn"/>
+					<null id="host"/>
+					<null id="stgn"/>
+					<integer id="yror" value="0"/>
+					<record id="hst1">
+						<large id="Ttea" value="3397319131927"/>
+					</record>
+					<null id="hst2"/>
+					<null id="hst3"/>
+					<boolean id="hjtw" value="false"/>
+					<date id="dtdc" day="15" month="7" year="2018" time="0"/>
+					<integer id="chsy" value="2018"/>
+					<integer id="chey" value="2018"/>
+					<integer id="chtf" value="0"/>
+					<boolean id="cnod" value="false"/>
+					<boolean id="cdnt" value="false"/>
+					<boolean id="sing" value="false"/>
+					<boolean id="acro" value="false"/>
+					<boolean id="cdnf" value="false"/>
+				</record>
+			</record>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="693417560"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129796195"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="885603622"/>
+			<large id="odvl" value="7090991007347"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129796199"/>
+			<integer id="new_value" value="0"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="622093437"/>
+			<integer id="odvl" value="11"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129796211"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="388387389"/>
+			<date id="odvl" day="3" month="6" year="2002" time="0"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129796197"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="163012721"/>
+			<date id="odvl" day="27" month="6" year="2006" time="0"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129271408"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="448928273"/>
+			<large id="odvl" value="23064116118810801"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129271406"/>
+			<string id="new_value" value=""/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="442572992"/>
+			<string id="odvl" value="Essam El Hadary"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129271395"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="364702605"/>
+			<large id="odvl" value="68719476752"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129271407"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="560821837"/>
+			<large id="odvl" value="571230650501"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129271396"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="408685659"/>
+			<date id="odvl" day="15" month="1" year="1973" time="0"/>
+		</record>
+		<record>
+			<integer id="database_table_type" value="25"/>
+			<large id="db_unique_id" value="5589406015806345"/>
+			<unsigned id="property" value="1129271405"/>
+			<null id="new_value"/>
+			<integer id="version" value="3569"/>
+			<integer id="db_random_id" value="585129667"/>
+			<date id="odvl" day="25" month="6" year="2018" time="0"/>
+		</record>
+	</list>
+	<integer id="EDvb" value="1"/>
+	<string id="EDfb" value=""/>
+	<integer id="version" value="3569"/>
+	<integer id="rule_group_version" value="1536"/>
+	<boolean id="beta" value="false"/>
+	<string id="orvs" value="2430"/>
+	<string id="svvs" value="2430"/>
+	<list id="files"/>
+	<string id="description" value=""/>
+	<string id="author" value=""/>
+</record>

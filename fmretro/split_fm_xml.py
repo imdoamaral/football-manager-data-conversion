@@ -8,6 +8,8 @@ Pass 2: re-scan and write only records belonging to the TARGET nation.
 A country with <country>_cm0304.xml (retro2003/cm0304_reader.py) or <country>_young.xml (retro2003/young_reader.py) gets those
 players at the end of the file.
 
+Two created persons with one high half of the id: one of them gets another id here (created_ids.py).
+
 Which records belong to a country: "Files and person ownership" and is_target below.
 Output: output/<profile>/src/<country>.xml
 """
@@ -19,6 +21,7 @@ import os
 from fmretro import db_profile as DB
 from fmretro import save_club_nations
 from fmretro.club_country import club_country
+from fmretro.created_ids import with_own_ids
 from fmretro.nations import CM0304_COUNTRIES, COMP_NATION, NNAT_NATION, REGIONS
 import sys
 import random
@@ -439,7 +442,7 @@ with open(out_path, "w", encoding="utf-8") as out:
     # ── Records ──────────────────────────────────────────────────
     for rtype, prop, uid, blob in stream_records(filepath):
         if not (rtype == "1" and uid in extra_uids) and is_target(rtype, prop, uid, norm_refs(blob)):
-            out.write(blob + "\n")
+            out.write(with_own_ids(blob) + "\n")
             written += 1
         else:
             skipped += 1

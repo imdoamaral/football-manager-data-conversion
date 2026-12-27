@@ -48,6 +48,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a club of the rosters json with fewer than MIN_SQUAD players (Bury: the roster named a club none of them is at)
     - a B team whose club has its affiliations cleared and not linked again: no main club in the game (Barcelona B)
     - a club no longer extinct whose affiliations are edited, without the record that marks it extinct first: the edits fail (Málaga B)
+    - a created person who is a legend or icon and a favourite of one club: shows twice in the game (Raúl, Xavi)
+    - a created legend or icon, no favourite, whose number the merge gives to another person: does not show (Mauro Silva)
     - a club of the rosters json without a goalkeeper, or a player at the extinct club of the same name (Rushden)
 
 Usage:
@@ -70,7 +72,7 @@ from retro2003 import editor_edits
 from retro2003 import attributes
 from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
-from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records
+from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
@@ -78,6 +80,7 @@ from retro2003.layer.overlay import players_who_coach
 from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
+from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
 from retro2003.layer.records import deleted_persons
 from retro2003.fm24_club_relations import ROW
 
@@ -139,6 +142,28 @@ def alike(a, b):
     while n < min(len(a), len(b)) and a[n] == b[n]:
         n += 1
     return a[n + 1:] == b[n + 1:] or a[n + 1:] == b[n:] or a[n:] == b[n + 1:]
+
+
+def copies_at_two_clubs(persons: dict[int, dict[str, str]]) -> list[tuple[int, int]]:
+    """Pairs of players of two clubs with the same birth date and city, alike names and no different height: one person written twice by the
+    port (Jorge Fernandez, Calahorra / Corralejo, 2026-12-27). Miguel Angel, 1.86 and 1.82, are two persons."""
+    born = collections.defaultdict(list)
+    for u, p in persons.items():
+        day = re.search(r'id="new_value" (day="\d+" month="\d+" year="\d+")', p.get("Pdob") or "")
+        city, club = value(p.get("Pcbi"), r'id="city" value="(\d+)"'), value(p.get("Pcti"), r'id="Ttea" value="(\d+)"')
+        if day and city and club and "PCAB" in p and "DELE" not in p:
+            name = " ".join(value(p.get(k)) or "" for k in ("Pfna", "Psna")).strip()
+            born[day[1], city].append((u, name, int(club) & NONE32, value(p.get("Phes"))))
+    return [(u, v) for people in born.values() for i, (u, name, club, height) in enumerate(people)
+            for v, other, club2, height2 in people[i + 1:]
+            if club != club2 and alike(name, other) and (not height or not height2 or height == height2)]
+
+
+def without_identity(persons: dict[int, dict[str, str]]) -> list[int]:
+    """Players with a club and neither surname, common name nor nation: the id is not in FM24 and nothing gave him the names
+    (Angel 6704094, Valencia, a copy of Angel Amarilla, 2026-12-27)."""
+    return [u for u, p in persons.items() if "PCAB" in p and "DELE" not in p and value(p.get("Pcti"), r'id="Ttea" value="(\d+)"')
+            and value(p.get("Pfna")) and not any(value(p.get(k)) for k in ("Psna", "Pcna")) and "Pnti" not in p]
 
 
 def renamed_clubs(records, roster):
@@ -431,14 +456,29 @@ def coaches_without_staff(country: str, persons: dict[int, dict[str, str]]) -> d
     return res
 
 
+def shared_high_halves(uids: typing.Iterable[int]) -> list[list[int]]:
+    """The created persons whose uids have the same high half. The merge gives new low halves and keeps one person of each group: Verza (with
+    Roberto Canella) was not in Spain's game, Chris Smith and Daryl Allen not in England's (2026-12-27). A base person is not
+    touched by a created one with his id as the high half (Widdrington, Clare)."""
+    groups = collections.defaultdict(list)
+    for u in sorted(set(uids)):
+        if u % MULT:
+            groups[u >> 32].append(u)
+    return [group for group in groups.values() if len(group) > 1]
+
+
 def relations_against_the_rule(country: str, records: list[str]) -> list[tuple[int, str, int]]:
-    """(club, list, person) of the favourites / disliked in the file whom the rule of the lists, applied to the finished file, leaves out."""
+    """(club, list, person) of the favourites / disliked in the file whom the rule of the lists, applied to the finished file, leaves out or
+    shows in another list of the game (perm: Mauro Silva, 2026-12-27)."""
     def rows(lists):
-        return {(uid, prop, row["person"]) for (uid, prop), group in lists.items() if prop in ("Cfvp", "Cdsp") for row in group if row["person"]}
-    again = club_relation_records(country, records, collections.Counter())[len(records):]
+        return {(uid, prop, row["person"], row["perm"]) for (uid, prop), group in lists.items() if prop in ("Cfvp", "Cdsp") for row in group if row["person"]}
+    stats = collections.Counter()
+    again = club_relation_records(country, records, stats)[len(records):]
+    if again:                                               # created legends written as favourites are right too
+        again = created_as_favourites(again + legend_records(country, records, stats), stats)
     anew, _ = merged_lists(again, merge=False)              # as the editor shows them: persons_last has not run on the lists written again
     now, _ = merged_lists(records, merge=False)
-    return sorted(rows({k: v for k, v in now.items() if k in anew}) - rows(anew))
+    return sorted({key[:3] for key in rows({k: v for k, v in now.items() if k in anew}) - rows(anew)})
 
 
 def main():
@@ -536,6 +576,10 @@ def main():
         if len(uids) > 1:
             found["same name and birth date"].append(f"{' '.join(n for n in full if n)}: {', '.join(map(str, uids))}")
 
+    for u, v in copies_at_two_clubs(persons):
+        found["probably one person at two clubs"].append(f"{who(u)} ({u}) / {who(v)} ({v})")
+    for u in without_identity(persons):
+        found["player without surname and nation"].append(f"{who(u)} ({u})")
     for u, p in persons.items():
         if "COPY" in p:
             found["duplicate person operation"].append(who(u))
@@ -607,6 +651,12 @@ def main():
     for link in lost_links(country, records):
         club, team = (roster["names"].get(str(link[k])) or link[k] for k in ("club", "team"))
         found["B team without its main club (affiliations cleared)"].append(f"{team} ({link['team']}): {club} ({link['club']})")
+    for group in shared_high_halves(u for u in persons if u not in deleted):
+        found["created persons with the same high half of the id: the merge keeps one"].append(" / ".join(f"{who(u)} ({u})" for u in group))
+    for club, prop, u in sorted(twice(intended)):
+        found["created person among the club's legends / icons and favourites: shows twice"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
+    for club, prop, u in sorted(lost_legends(intended)):
+        found["created legend / icon whose number the merge gives to another person: does not show"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
     for club, n in affiliations_without_mark(records).items():
         found["affiliations edited without the extinct mark (the edits fail)"].append(f"club {club & NONE32}: {n} edits")
     for division, clubs in roster["target"].items():

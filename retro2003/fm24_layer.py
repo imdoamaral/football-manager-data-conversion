@@ -59,6 +59,7 @@ from retro2003.layer.port_base import (Port, achievements, careers_the_port_dele
                                        fm19_wages, lost_fields, persons_of_type_5, read_port)
 from retro2003.layer.records import ADDR_ID, FOOTER, HEADER, MULT, PLHS_ID, UID_RE, from_template, prop_id
 from retro2003.layer.lists import persons_last
+from retro2003.layer.created_legends import created_as_favourites
 from retro2003.layer.positions import natural_position_first
 from retro2003.layer.career_gaps import fill_career_gaps
 from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late
@@ -235,6 +236,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = natural_position_first(out, stats)
     out = late_person_refs_last(out, stats)
     anew = club_relation_records(country, out, stats)[len(out):] + legends
+    anew = created_as_favourites(anew, stats)
     out = drop_rewritten(out, anew, stats) + anew                         # last: they name the persons of the file
     # after the clubs' lists: youth rows without a game would make a legend of who came later as a player (Iniesta, 1996)
     out += fm13_careers_of_late(country, out, stats)

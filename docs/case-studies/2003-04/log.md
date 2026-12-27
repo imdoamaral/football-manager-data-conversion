@@ -1404,3 +1404,122 @@ FM 2008 row of the open items, as it was:
   player, so the rules for players skipped who is player and coach. Type 3 counts now: 29 rows fewer (England 25, Spain 2: Simeone at Athletic, Paco Jémez at Las
   Palmas; Italy 2: Pecchia at Latina, Vecchi at Pergolettese; Brazil none), nothing else changed. silent_check "favourite / disliked person the rule leaves out"
   applies the rule to the finished file. In the next builds of the four countries.
+
+## 2026-12-27 - the clubs' international competitions (`retro2003/international_clubs.py`)
+- Complement of `retro2003/international.py`: 184 editions of 10 club competitions (seasons starting in 2003 or later, the countries' rule) and 118 cleared
+  record fields (the port's for the Champions League, UEFA Cup, Super Cup and Euros; the World Cup's from the user's editor export). Imported in the joined file, 0 failures (section below).
+- World Cup test: the 5 deletes failed with season 2000, the value stored; the editor writes the year of the edition. Its export is
+  `reference/2003/comp_history/world_cup_editor.xml`; the 5 rows of `international_fm24.xml` are equal to it.
+- Not known: whether the editor takes a clear whose old value is the port's (FM23, dates shifted) and not FM24's; AFC 2023 has a flag (chtf 16) not decoded.
+- Rows of 2016 stored with season 2000 in 43127172 and 43127173: skipped by the filter of the countries' files, still to look at.
+
+## 2026-12-27 - Titles of national teams and awards: a file of no country
+- User, in game (prints): Spain's honours still show World Cup 2010, Euro 2008 / 2012, youth titles and awards up to 2023. The splitter gives each record to a
+  country, and the history of these competitions and the awards (62 lists the source clears or cuts from 2004 on) are of none.
+- New `retro2003/international.py` and reader `fm24_awards.py`: 606 titles from 2004 on, 864 years of awards, 13 lists cleared, all rows read from FM24's
+  installed database. The five World Cups equal the user's editor export (`world_cup_test_fm24_editor.xml`): host nation in `hst1`, season = the
+  year when the database has 2000. Award columns: types and order equal the source's; the values differ only where FM24's row has other persons or ages.
+- Left out: 31 tournaments without a winner (2020 / 2021 mostly), 1 row of 2006 (chtf 1), the rows of 2003, the awards the source does not touch (Spain's
+  young player of the year among them), the national team's records. No competition is also in a country's file.
+- `fm24_club_history.index_table` took "none, none" for an id: nations 752, 767, 800, competition 1 and one team were lost. Fixed.
+- First import: see below. Least certain: the award rows (no editor export of one).
+- Imported by the user, same day: 12 of the 1,483 changes failed in the Competitions tab, in 11 African and Arab competitions. All 12 named team 83886080:
+  `index_table` read row 0 of the team table three bytes early (team 5; nation 5 as 327680). Fixed, with a test; no country's file or data has these ids. The
+  Awards tab was not reported; 3 award rows (102412 of 2016, 102411 of 2016 and 2019) had the same error with nation 5. The editor loads one XML at a time.
+- Awards tab of the same import (user's prints, 2026-12-27): 603 of the 733 rows of 39 awards failed. In each award the failures are exactly the rows with a
+  position written or without a third name (102411: 2 more, nation 5); all the other columns are right. So 16384 is the FM19 form of "none"
+  and the position bits and the empty place have another FM24 form. `international_awards_test_fm24.xml` gives each candidate form its own award.
+- Result (user's prints): right are the position as FM24's own number (36 of 36 rows), null for 16384, and an empty place as null team + empty name (20 of 20);
+  the 12 competition rows passed. One failure left, award 8425287 of 2013: a tab inside a name of FM24's row (7 rows, also the one failure of 127210), now written `&#9;` (not tried yet).
+  `international_fm24.xml` generated again with these forms.
+
+- Search for the missing young players as a command (user, 2026-12-27): `retro2003/young_find.py`; section "Extra step, every country" in `new_country.md`. It
+  proposes only; no list and no XML changed. Against the four lists: all the listed with PA 140+ in FM13 are found (Italy 12, England 15, Spain 31, Brazil 58
+  proposed, and 3 of Brazil among the doubtful); the others came from FM17's PA. Not listed yet, for the user to decide: Italy 1 (Casarini), Spain 1 (Raúl
+  Baena), Brazil 11 (Ganso, Leandro Damião, Réver, Marcos Rocha, Guilherme, Lucas, Ernando, David Braz, Leandro Almeida, Wallyson, Leandro Donizete).
+  - The name rule of `cm0304_find` does not serve FM13's persons (Pedro Botelho = Zé Roberto, "certain"): `who_is` asks for more of the name the less of
+    the date agrees. The nation of a club comes from FM13 (`fmretro.readers.fm13.club_nations`).
+  - FM13 has another nation for 13 of the 662 clubs of the rosters (Goiás under Iraq, Vitória under Bulgaria): the rosters json comes first now. Two more
+    players of Brazil found: Ânderson Martins (2114099) and the left back Márcio (311916, 6 attributes).
+  - 14 added to the lists (user, 2026-12-27; no XML built): Brazil 12, Italy 1, Spain 1. Club of 2003/04 confirmed by public sources for 9 (David Braz:
+    Palmeiras, not FM13's Mirassol); first club known for 5 (Leandro Damião, Marcos Rocha, Lucas, Leandro Almeida, Wallyson). Márcio left out. Casarini
+    keeps FM13's birth date (7 August 1989; public sources say 7 September). Next: `young_reader` for the three countries, then the build from step 1.
+  - Deola (316612) is in two lists of Brazil, `cm0304_players` and `young_players`, with two birth dates; the file has one person. Not changed.
+- `retro2003/international_all.py` joins both files (the editor loads one XML at a time): `international_all_fm24.xml`. The clubs' half was checked against
+  FM24's rows: no edition from 2004 on is left in the 10 competitions. Imported by the user, same day:
+  1,785 changes, no failure in the Awards (61) and Competitions (108) tabs. So the tab as `&#9;`, the clears whose old value is the port's and the AFC row
+  with chtf 16 are taken too. Still to be seen in game, after the merge.
+
+## 2026-12-27 - One file for every country, and Barcelona's icons
+- User: the countries joined in one file with `international_all_fm24.xml` once is left for the END of the project (tested then; he expects the editor to take
+  it at a high cost in speed). Until then the international file stays out of the countries' files. No command for it yet.
+- User, in game: Xavi and Puyol twice in Barcelona's icons, in neither legends nor favourites. In the editor (prints) each is once in the legends and once in the
+  favourites, linked, and not in the icons. Cause not proven. Luis Enrique, also in the squad and in both lists, was not reported; he has FM24's
+  own id, Xavi and Puyol were created by the retro. In squad + legends + favourites: Spain 49, Italy 50, England 81, Brazil 9. FM24 itself has active players
+  in both lists of their club (Koke), so the form alone is not the error.
+- Rejected by the user (2026-12-27): taking out of the favourites those who became famous after 2003 (Messi, Piqué, Valdés). Kept on purpose: the project wants
+  the players to have a chance to repeat part of their real careers.
+- Xavi and Puyol twice, continued: both entries open the same profile (user), so no second person is made from the name; the save has no name-only
+  legend of them, and its favourites have each once. Luis Enrique appears once. Open idea, not proven: the level as favourite (95 against 90). To
+  be tried in game on Real Madrid (Raúl 100, Roberto Carlos 90) and Deportivo (Mauro Silva legend only, Manuel Pablo and Fran icons).
+- Spain's day-one save read (`silent_check --save`, `merged_check`): no position differs, 95 of 95 favourite / disliked lists compared, no person deleted
+  by the file is present; 3 persons missing, 6 pairs of the same name and birth date.
+- Legends twice in game, pattern found (user's prints, 2026-12-27, Barcelona, Real Madrid, Deportivo): a CREATED person who is legend and favourite shows twice
+  (Raúl, Xavi, Puyol, Songo'o, Djukic); a created one who is legend only does not show (Mauro Silva; Djalminha and Naybet are not in the print either); a
+  created one who is favourite only shows once (Iniesta, Casillas, Capdevila), as does a person of FM24's own id (Roberto Carlos, Makaay, Luis Enrique). The level has
+  nothing to do with it (the idea above is refuted). To test: a created person written as favourite only.
+- The four of Spain's save (2026-12-27):
+  - Ángel (6704094, Valencia) IS in the save, as 28793866481352836, with a first name only and no usable identity, so `silent_check` did not find him. The id is not in
+    FM24 (nor in the FM19 save); the port gives it first name, birth date and contract only. CM 03/04 has the id: Angel Amarilla, 27.7.1981, CA 123 as in the
+    file. The save also has Ángel Roberto Amarilla Lezcano with the same date.
+  - Álex Monserrat (Calahorra / Villajoyosa) and Jorge Fernández (Calahorra / 67082860, which is Corralejo in FM13): each written twice by the retro database, same birth date, city,
+    height and positions. CM 03/04 has each once: Monserrat at Villajoyosa, Jorge Fernández López at Corralejo.
+  - Miguel Ángel: two persons, not a duplicate: goalkeeper González Álvarez (1.86, Caudal) and defender Martín Tejedor (1.82, Pájara Playas), with the same common
+    name, birth date and city. `merged_check` compares the common name.
+- Messi in game (2026-12-27): 3.6 lower in each attribute that counts for the CA (technique 20 -> 16.4). Positions equal in every kept build since 2026-12-22, so
+  not the 2003 positions; CA 115 until 2026-12-23, 140 since. General: of 2,232 players of Spain compared, 1,185 lose more than 0.5 on average, 297 more than 2. The
+  attributes ask for more than the CA. The section of `silent_check` shows only players with 2003 positions.
+- Three duplicates of Spain merged (user, 2026-12-27; `SAME_PERSON`, takes effect at the next build): Ángel 6704094 → Ángel Amarilla; Álex Monserrat → the
+  Villajoyosa copy; Jorge Fernández → the Corralejo copy (67082860), which receives the career of the Calahorra one. Tried on the records of the built file: nothing
+  of the dropped copies is left. New checks in `silent_check`: "probably one person at two clubs" and "player without surname and nation": these
+  three in Spain, none in Italy, Brazil and England.
+- Messi, the user's idea (2026-12-27: off the ball and work rate took CA points) fits: between the two kept builds of 2026-12-23 off the ball went 13 → 18 and work rate 7 → 9
+  (balancing), with CA 115 → 140. Cost per point estimated from 1,124 attackers of the save (R2 0.93, mean error 5 CA): the two take about 4 CA,
+  0.2 less in every attribute: 16.4 / 16.4 / 15.4 (technique, dribbling, finishing) would be 16.6 / 16.6 / 15.6, shown as 17 / 17 / 16, the values the user remembers. No kept
+  build has that state, so it is an estimate. Nothing changed.
+- Test of the created legends: `output/2003/fm24/created_legends_test_fm24.xml`, eight created persons at Deportivo: A legend + favourite, B legend, C favourite, D icon,
+  E icon + favourite, F legend without name, G favourite of level 100, H legend without name + favourite (the others 95). To be imported alone over the default database.
+- Messi CA 140 → 144 (user, 2026-12-27; `DECIDED` in `extras/player_balancing/balance.py`), attributes and PA 200 unchanged; from the next build of Spain on.
+  Expected in game: technique 17, dribbling 17, finishing 16. To be checked in the next day-one save.
+- Test of the created legends in the game (user's prints, 2026-12-27): A and H (legend + favourite, with and without a name) twice among the icons; E (icon + favourite) once
+  among the icons and once among the favourites; B and F (legend only) once among the icons; C (favourite 95) once among the icons; G (favourite 100) once among
+  the legends; D (icon only) once among the favourites. Rule: legend / icon row left out when the created person is a favourite too (`layer/created_legends.py`): 212
+  rows in the built files (Spain 67, Italy 34, Brazil 38, England 73), no other row changed; new check in `silent_check`. From the next builds on.
+- Legends that vanish (Mauro Silva, Djalminha, Naybet), probable cause: the merge renumbers the created persons into 2002040996-2002071685 (Spain's save), and
+  the numbers these three have in the file (2002042806, 2002042811, 2002042789) belong to other persons in the game; those of Raúl, Xavi and Songo'o to
+  nobody. B and F of the test have numbers outside that range and show. Created persons who are only legend / icon with a number inside it: Spain 14, Italy 73, Brazil 25,
+  England 13. Favourites are not touched by it (Iniesta, 2002042858, shows). Not proven, nothing changed: open.
+- Off the ball and work rate, all of Spain (user, 2026-12-27; estimate with the balancing's CA model and the day-one save): 1,133 outfield players with
+  one of the two changed measured; 94 lose a step of 0.2 (two of them 0.4) in every CA attribute, 83 gain one, 956 neither. Shown value lower in most attributes, as Messi: 23 players, 8 of
+  CA 120 or more; higher: 14. List: `output/2003/fm24/spain_offball_workrate.md`. Goalkeepers not measured.
+- The legends that vanish become favourites (user, 2026-12-27; `created_legends.lost`), same level and role: Italy 72, Brazil 25, Spain 14, England 13 = 124 (125 above counted one
+  Italian who is legend and icon of one club twice). Cause checked in the day-one saves of Spain, Italy and England: the merge's new numbers start at 2002042189 in all
+  three (the range given above, 2002040996-2002071685, had persons under FM24's ids in it), no created person keeps the number of the file, and every one of these rows of the
+  three countries has a number another person has in the game (14, 73, 13). Tried on the four built files: no other row changes, no set
+  fails, the lists are the same after the merge. New check in `silent_check`. To be seen in the game: Mauro Silva, Djalminha and Naybet at Deportivo.
+- Spain built for import (user, 2026-12-27; `--balance-players`), 386,833 records, kept as `spain_fm24_delivered_2026-12-27_v3.xml`; person and club checks 0. The
+  preparation steps were run again (Raúl Baena, Barcelona, added to the young players), and the readers of FM13 / FM 2008 and the build twice: the dropped copy of Jorge
+  Fernández still had FM13's data (step 11 of new_country.md). Against the previous delivery 24 persons differ: the three pairs, Baena, Messi's CA, the
+  four future coaches, careers. Ángel Amarilla's career is CM 03/04's now: 27 games of 1999 at 102472, only in FM13, are out.
+- Spain in the game (user, 2026-12-27, third delivery): Barcelona B linked; Xavi, Puyol, Raúl, Djalminha, Naybet, Songo'o, Djukic once each; Messi technique 17, dribbling 17,
+  finishing 16. Mauro Silva, Djalminha and Naybet were in the favoured personnel, not among the legends / icons: the column `perm` of the favourite decides the list
+  and our rule wrote false for all. Now true for a `Clgl` row, false for a `CIcl` row (99 and 25 of the 124: Italy 59 / 13, Brazil 19 / 6, Spain 10 / 4,
+  England 11 / 2). `silent_check` compares `perm` too. No XML built; the delivered Spain file still has it wrong.
+- Save of Spain's first day, third delivery (2026-12-27): no position differs, 95 of 95 favourite / disliked lists agree, no deleted person present, the pairs Amarilla,
+  Monserrat and Jorge Fernández are one person each; "duplicate" left: Miguel Ángel, two real persons. Dzyuba, Oleg Ivanov and Shishkin (1529) still missing.
+- Verza (José Antonio García Rabasco, 3558242564055669964) is in neither save of Spain: his uid has the same high half as Roberto Canella's (3558242564057666261), and
+  the merge keeps one person per high half. England's save the same: Chris Smith (Peter Cavanagh stays) and Daryl Allen (Steve Daly stays). Italy and Brazil have
+  no such pair. New check in `silent_check`.
+- Repaired (user, 2026-12-27): Verza, Chris Smith and Daryl Allen get a high half of their own in the split (`fmretro/created_ids.py`). The prepared files of Spain and England
+  (country file, FM13, FM 2008, CM 03/04 careers) had the same change made in place. Trial builds outside the output folder: the three persons have the same records
+  as before under the new id; in Spain nothing else differs but the `perm` of the favourites (7 clubs). No XML of the output folder was built. To be seen in game.

@@ -11,6 +11,7 @@ from unittest import mock
 
 from fmretro import db_profile as DB
 from fmretro.club_country import club_country
+from fmretro.created_ids import OWN_HIGH_HALF
 from fmretro.nations import CM0304_COUNTRIES, NNAT_NATION, REGIONS
 from tests import records as S
 
@@ -21,6 +22,7 @@ CREATED = 808494433944894468
 ABROAD, NO_NATION, DATE_ONLY, REMOVED, FOREIGNER, WITNESS = (n * S.MULT for n in (1120, 106, 107, 108, 109, 110))
 QATAR, RUSSIA = 9_000_001, 9_000_002         # stand-ins: no nation has these ids, so none has a file
 AL_AHLI, SPARTAK, SERIE_A = 135410, 1529, 32
+VERZA, CANELLA = 3558242564055669964, 3558242564057666261      # one high half: the merge keeps one of them
 
 
 def contract(uid, club, old):
@@ -65,6 +67,8 @@ SOURCE = [
     contract(REMOVED, AL_AHLI, AL_AHLI), ability(REMOVED), person_type(REMOVED, 5),
     season(WITNESS, SPARTAK, SERIE_A), nationality(WITNESS, SPAIN),                    # one wrong row of a career...
     contract(FOREIGNER, SPARTAK, SPARTAK), nationality(FOREIGNER, RUSSIA),             # ... does not take Spartak's players to Italy
+    S.CREATION.replace(str(CREATED), str(VERZA)),
+    contract(VERZA, BARCELONA, ROMA), contract(CANELLA, BARCELONA, ROMA),
 ]
 CLUB_NATIONS = {AL_AHLI: QATAR, SPARTAK: RUSSIA}
 NATIONALITIES = {u: SPAIN for u in (ABROAD, DATE_ONLY, REMOVED)}
@@ -130,6 +134,13 @@ class Ownership(unittest.TestCase):
     def test_one_wrong_career_row_does_not_move_a_club(self):
         """Spartak Moscow was in Spain's file by one 1988 season in the Spanish first division."""
         self.assertNotIn(FOREIGNER, self.italy + self.spain)
+
+    def test_created_person_with_the_high_half_of_another(self):
+        own = OWN_HIGH_HALF[VERZA]
+        self.assertEqual((self.spain.count(VERZA), self.spain.count(own), self.spain.count(CANELLA)), (0, 2, 1))        # creation and contract
+        for old, new in OWN_HIGH_HALF.items():
+            self.assertEqual(new & 0xFFFFFFFF, old & 0xFFFFFFFF)                    # the DBIDs in the records stay right
+        self.assertEqual(len({u >> 32 for u in (*OWN_HIGH_HALF, *OWN_HIGH_HALF.values())}), 2 * len(OWN_HIGH_HALF))
 
 
 class Nations(unittest.TestCase):

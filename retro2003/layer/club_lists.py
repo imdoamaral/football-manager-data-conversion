@@ -193,6 +193,47 @@ RETRO_YEAR = 2003
 RIVAL_LEVEL = 50           # a weaker rivalry does not explain a disliked person (Sevilla for Barcelona: 35; user 2026-12-24)
 
 
+RELATION_COLUMNS = {"Cfvp": ("leve", "pers", "perm", "rrea", "rnsp"), "Cdsp": ("leve", "pers", "perm")}
+RELATION_BLANK = {"leve": 100, "pers": None, "perm": False, "rrea": 1, "rnsp": False}         # the row the editor adds
+
+
+def relation_record(club, prop, body, olvl=None):
+    lines = []
+    for k in RELATION_COLUMNS[prop] if olvl else ():
+        v = olvl[k]
+        if k == "pers":
+            lines += ['\t\t\t\t\t<record id="pers">', f'\t\t\t\t\t\t<large id="Pers" value="{v}"/>', "\t\t\t\t\t</record>"] if v \
+                else ['\t\t\t\t\t<null id="pers"/>']
+        elif isinstance(v, bool):
+            lines.append(f'\t\t\t\t\t<boolean id="{k}" value="{"true" if v else "false"}"/>')
+        else:
+            lines.append(f'\t\t\t\t\t<integer id="{k}" value="{v}"/>')
+    if olvl:
+        lines = ['\t\t\t\t<record id="olvl">', *lines, "\t\t\t\t</record>"]
+    return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
+                      f'\t\t\t<large id="db_unique_id" value="{club * MULT}"/>',
+                      f'\t\t\t<unsigned id="property" value="{prop_id(prop)}"/>', '\t\t\t<record id="new_value">', *body,
+                      *lines, "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
+                      *(['\t\t\t<boolean id="is_client_field" value="true"/>'] if RELATION_LISTS[prop] else []), "\t\t</record>"])
+
+
+def relation_row(row, u):
+    """The records of one favourite / disliked row of person u, as the editor adds it: the row, then a set per column that is not the default."""
+    new, now = [relation_record(row["club"], row["list"], [f'\t\t\t\t<unsigned id="id" value="{prop_id("nwvl")}"/>', '\t\t\t\t<integer id="lsop" value="0"/>'])], dict(RELATION_BLANK)
+    for k in ("pers", *(c for c in RELATION_COLUMNS[row["list"]] if c != "pers")):
+        v = u if k == "pers" else row[k]
+        if v == now[k]:
+            continue
+        value = ['\t\t\t\t<record id="value">', f'\t\t\t\t\t<large id="Pers" value="{u}"/>',
+                 f'\t\t\t\t\t<integer id="DBID" value="{u & 0xFFFFFFFF}"/>', "\t\t\t\t</record>"] if k == "pers" else \
+            [f'\t\t\t\t<boolean id="value" value="{"true" if v else "false"}"/>'] if isinstance(v, bool) else \
+            [f'\t\t\t\t<integer id="value" value="{v}"/>']
+        new.append(relation_record(row["club"], row["list"], [f'\t\t\t\t<unsigned id="id" value="{prop_id(k)}"/>', *value, '\t\t\t\t<integer id="lsop" value="1"/>'], now))
+        now[k] = v
+    return new
+
+
 def club_relation_records(country, out, stats):
     """Clubs' favourite / disliked persons: FM24's rows (fm24_club_relations.py → <country>_fm24_club_relations.json) against
     the persons of the file (user, 2026-12-24).
@@ -270,42 +311,6 @@ def club_relation_records(country, out, stats):
             return "not at the club yet"
         return "arrived in 2003/04" if any(y >= 2000 for y in spells[u].values()) else None
 
-    columns = {"Cfvp": ("leve", "pers", "perm", "rrea", "rnsp"), "Cdsp": ("leve", "pers", "perm")}
-    empty = {"leve": 100, "pers": None, "perm": False, "rrea": 1, "rnsp": False}         # the row the editor adds
-
-    def record(club, prop, body, olvl=None):
-        lines = []
-        for k in columns[prop] if olvl else ():
-            v = olvl[k]
-            if k == "pers":
-                lines += ['\t\t\t\t\t<record id="pers">', f'\t\t\t\t\t\t<large id="Pers" value="{v}"/>', "\t\t\t\t\t</record>"] if v \
-                    else ['\t\t\t\t\t<null id="pers"/>']
-            elif isinstance(v, bool):
-                lines.append(f'\t\t\t\t\t<boolean id="{k}" value="{"true" if v else "false"}"/>')
-            else:
-                lines.append(f'\t\t\t\t\t<integer id="{k}" value="{v}"/>')
-        if olvl:
-            lines = ['\t\t\t\t<record id="olvl">', *lines, "\t\t\t\t</record>"]
-        return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
-                          f'\t\t\t<large id="db_unique_id" value="{club * MULT}"/>',
-                          f'\t\t\t<unsigned id="property" value="{prop_id(prop)}"/>', '\t\t\t<record id="new_value">', *body,
-                          *lines, "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
-                          *(['\t\t\t<boolean id="is_client_field" value="true"/>'] if RELATION_LISTS[prop] else []), "\t\t</record>"])
-
-    def added(row, u):
-        new, now = [record(row["club"], row["list"], [f'\t\t\t\t<unsigned id="id" value="{prop_id("nwvl")}"/>', '\t\t\t\t<integer id="lsop" value="0"/>'])], dict(empty)
-        for k in ("pers", *(c for c in columns[row["list"]] if c != "pers")):
-            v = u if k == "pers" else row[k]
-            if v == now[k]:
-                continue
-            value = ['\t\t\t\t<record id="value">', f'\t\t\t\t\t<large id="Pers" value="{u}"/>',
-                     f'\t\t\t\t\t<integer id="DBID" value="{u & 0xFFFFFFFF}"/>', "\t\t\t\t</record>"] if k == "pers" else \
-                [f'\t\t\t\t<boolean id="value" value="{"true" if v else "false"}"/>'] if isinstance(v, bool) else \
-                [f'\t\t\t\t<integer id="value" value="{v}"/>']
-            new.append(record(row["club"], row["list"], [f'\t\t\t\t<unsigned id="id" value="{prop_id(k)}"/>', *value, '\t\t\t\t<integer id="lsop" value="1"/>'], now))
-            now[k] = v
-        return new
     lists, changed, seen = collections.defaultdict(list), set(), set()
     for row in sorted(data["rows"], key=lambda r: (r["club"], r["list"], -r["leve"])):
         u, key = target(row), (row["club"], row["list"])
@@ -320,7 +325,7 @@ def club_relation_records(country, out, stats):
                 stats[f"club {row['list']}: left out (not in the file, later than the retro world)"] += 1
                 continue
             stats[f"club {row['list']}: as FM24 has it"] += 1
-            lists[key].append(added(row, row["person"] * MULT))
+            lists[key].append(relation_row(row, row["person"] * MULT))
             continue
         changed.add(key)
         why = reason_to_delete(row, u) or ("same person twice" if (key, u) in seen else None)
@@ -328,7 +333,7 @@ def club_relation_records(country, out, stats):
         if why:
             stats[f"club {row['list']}: left out ({why})"] += 1
         else:
-            lists[key].append(added(row, u))
+            lists[key].append(relation_row(row, u))
             stats[f"club {row['list']}: {'same person' if u == row['person'] * MULT else 'another id of the person'}"] += 1
     stats["club favourite / disliked persons: lists written anew"] = len(changed)
-    return out + [r for key in sorted(changed) for r in rebuilt_list(*key, lists[key], record)]
+    return out + [r for key in sorted(changed) for r in rebuilt_list(*key, lists[key], relation_record)]

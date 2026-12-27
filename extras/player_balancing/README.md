@@ -139,5 +139,7 @@ Safe / maximum CA by negative PA (ranges given by the user 2026-12-22; "-" = the
   upwards. The other players use the safe value. Reason: the safe value keeps the gap only in the worst draw.
 - Under 14: not covered. One player set by hand (user 2026-12-23, `DECIDED` in balance.py): Alexandre Pato, 13, turns 14 in
   September 2003; CA 19 and no PA in the database → PA 172 (FM13's), CA 172 - 100 = 72.
+- Messi set by hand (user 2026-12-27, `DECIDED`): CA 144 instead of the rule's 140. The thirds raised his off the ball and work rate; they take about
+  4 CA (an estimate), which the game took from the other attributes.
 - Formula at 0 or less (low PA at a low age, e.g. PA 100 at 14) → the CA stays as it is.
 - The game corrects the attributes to fit the CA. When attributes are edited, technical and mental first, not physical.

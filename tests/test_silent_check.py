@@ -60,9 +60,33 @@ class Checks(unittest.TestCase):
         self.assertEqual(Q.affiliations_without_mark(edits), {4212268 * S.MULT: 1})
         self.assertEqual(Q.affiliations_without_mark([S.EXTINCT] + edits), {})
 
+    def player(self, uid, first, surname, height, club):
+        contract = S.changed(S.CONTRACT, uid=uid).replace('"43204872"', f'"{club}"')
+        city = S.changed(S.CONTRACT, uid=uid, prop="Pcbi").replace("Ttea", "city")
+        names = [S.text(uid, "Pfna", first)] + ([S.text(uid, "Psna", surname)] if surname else [])
+        return [contract, city, *names, S.date(uid, "Pdob", 1997, 11, 26), S.number(uid, "PCAB", 90), S.number(uid, "Phes", height)]
+
+    def test_one_person_at_two_clubs(self):
+        def pairs(height, club):
+            return Q.copies_at_two_clubs(Q.read(self.player(PERSON, "Jorge Ramón", "Fernández López", 174, 4200572)
+                                                + self.player(PERSON * 2, "Jorge", "Fernández", height, club))[1])
+        self.assertEqual(pairs(174, 67082860), [(PERSON, PERSON * 2)])
+        self.assertEqual(pairs(182, 67082860), [])              # two persons with one name, as Miguel Ángel
+        self.assertEqual(pairs(174, 4200572), [])               # one club: the check of the squads
+
+    def test_player_without_identity(self):
+        self.assertEqual(Q.without_identity(Q.read(self.player(PERSON, "Ángel", None, 183, 1775))[1]), [PERSON])
+        self.assertEqual(Q.without_identity(Q.read(self.player(PERSON, "Ángel", "Amarilla", 183, 1775))[1]), [])
+
     def test_names_alike(self):
         self.assertTrue(Q.alike("Dmitriy Torbinskiy", "Dmitriy Torbinsky"))
         self.assertFalse(Q.alike("Paul Gallagher", "Paul Robinson"))
+
+
+class SharedHighHalf(unittest.TestCase):
+    def test_two_created_persons(self):
+        verza, canella, clare, widdrington = 3558242564055669964, 3558242564057666261, 8615392865205984, 8615390865169319
+        self.assertEqual(Q.shared_high_halves([canella, verza, clare, widdrington]), [[verza, canella]])
 
 
 if __name__ == "__main__":
