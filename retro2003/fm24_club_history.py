@@ -65,11 +65,16 @@ def index_table(x, maxgap=300_000):
         pat, k, hit = struct.pack("<I", i), pos, None
         while True:
             k = x.find(pat, k + 1, pos + maxgap if pos else len(x))
-            if k < 0:
+            if k < 0 or k + 12 > len(x):
                 break
             a, b = struct.unpack_from("<II", x, k + 4)
-            if a == b and a:
-                hit = (k, a)
+            # all ones = "none" twice in a row inside another record (three nations of table_9, 2026-12-27)
+            if a == b and a and a != 0xFFFFFFFF:
+                # index 0 also "matches" one to three bytes early, inside the zeros before it: the last place is the row's
+                # (team and nation 5 were read as 83886080 and 327680: 12 failed deletes in the editor, user 2026-12-27)
+                while x[k + 1:k + 5] == pat and len(x) >= k + 13 and x[k + 5:k + 9] == x[k + 9:k + 13]:
+                    k += 1
+                hit = (k, struct.unpack_from("<I", x, k + 4)[0])
                 break
         if hit:
             out[i], pos, miss = hit[1], hit[0], 0

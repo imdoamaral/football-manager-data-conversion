@@ -533,9 +533,10 @@ def chst_delete_record(comp_id, r, version=2959):
         lines.append('\t<null id="host"/>')
     else:
         lines += ['\t<record id="host">', f'\t\t<integer id="stad" value="{r["host"]}"/>', "\t</record>"]
-    lines += ['\t<null id="stgn"/>', f'\t<integer id="yror" value="{r["yror"]}"/>',
-              '\t<null id="hst1"/>', '\t<null id="hst2"/>', '\t<null id="hst3"/>',
-              '\t<boolean id="hjtw" value="false"/>',
+    lines += ['\t<null id="stgn"/>', f'\t<integer id="yror" value="{r["yror"]}"/>']
+    for slot, tid in zip(("hst1", "hst2", "hst3"), r.get("hosts") or (None, None, None)):
+        lines += ref(slot, tid)
+    lines += ['\t<boolean id="hjtw" value="false"/>',
               '\t<date id="dtdc" day="{}" month="{}" year="{}" time="0"/>'.format(*r["dtdc"]),
               f'\t<integer id="chsy" value="{r["chsy"]}"/>', f'\t<integer id="chey" value="{r["chey"]}"/>',
               f'\t<integer id="chtf" value="{r["chtf"]}"/>', f'\t<boolean id="cnod" value="{"true" if r.get("cnod") else "false"}"/>',
