@@ -1321,3 +1321,11 @@ FM 2008 row of the open items, as it was:
 - Each part built in memory for the four countries: the same bytes as before (60 of 60). `--layer-only` and `--club` compared for Brazil, and 11 scripts that
   import the moved functions run before and after with the same results; `fm24_save_relations` and `editor_edits`, which need a file of the user, only imported.
 - Found by reading, before any build: a comment left behind by its constant (BIRTH_DATES) and a wrong name in the step that writes the single file.
+
+## 2026-12-27 - a command for old data (`retro2003/stale_data.py`)
+- The dates of what each script reads and writes, in the order of new_country.md; it warns and runs nothing (user). The table of files was checked with a
+  trace of 19 scripts run on Brazil: only reports are not in it. The readers of the built file and the build feed each other, so that pair is not compared.
+- First result: Spain and England wait for a build (fm13 json of 17:39, built file of 17:26 / 17:29); the readers of all four are older than the
+  identities and FM23 persons read again at 16:23 - 16:33, and the splits older than Italy's rosters json (6 successors added, no division changed).
+- Brazil run again in a copy, most of the steps listed: the content is the same (the XMLs differ in `db_random_id` only), so its warnings are about dates
+  only. Not checked: `fm24_db_persons.json` (the copy had only Brazil's built file), the scripts that need the FM24 save, and the other countries.

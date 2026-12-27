@@ -28,6 +28,10 @@ The national team's results after 2003 are read the same way, for every country 
 
 ## Build
 
+`python -m retro2003.stale_data <country>` lists the steps below whose output is older than their data, in the order to run them; it only reads
+dates, runs nothing and writes nothing. A date is a reason to look, not a proof: a file written again with the same content counts as new.
+`--code` adds the scripts changed after their output (step 9).
+
 0. Optional, squads completed from the [CM 03/04 database](../../formats/cm0304_database.md), once the country has been split:
    `python -m retro2003.cm0304_find <country>` proposes the players no person of the retro can be (`output/2003/fm24/<country>_cm0304_missing.csv`;
    the doubtful ones stay out; where they are many, a similar retro person who is another player of CM 03/04, by id or birth date + name, is

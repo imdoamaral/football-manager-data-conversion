@@ -28,7 +28,8 @@ The approach comes first; the converted databases are its examples. Write public
 - `docs/case-studies/2003-04/`:
   - `status.md` — CURRENT state and open items: read it when resuming work or before a new step; keep it short and current.
     Dated findings / user decisions go to the end of `log.md`.
-  - `new_country.md` — order of the scripts, reference data and checks of a country
+  - `new_country.md` — order of the scripts, reference data and checks of a country; `python -m retro2003.stale_data [<country>]` says which of
+    them have to run again (dates only, runs nothing). A script that opens a new file: add it to `STEPS` there
   - `merge_rules.md` — overlay sources: which fields REPLACE, which ADD, conflicts, order; attribute repairs
   - `ids_confirmed.md` — ids confirmed in the editor + minimum id standard — READ before generating a country
   - `ingame_checklist.md` — in-game minimum check after an import
