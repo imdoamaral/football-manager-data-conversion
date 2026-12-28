@@ -10,7 +10,7 @@ from retro2003.layer.affiliations import lost_links, reserve_team_links
 from retro2003.layer.club_lists import club_relation_records
 from retro2003.layer.clubs import drop_extinct_roster_clubs
 from retro2003.layer.fields import contract_ends, pa_below_ca
-from retro2003.layer.overlay import birth_dates, coach_group, fm08_fill, future_coaches
+from retro2003.layer.overlay import birth_dates, coach_group, fm08_fill, future_coaches, of_the_file
 from retro2003.layer.persons import FM13_SHIFT
 from retro2003.layer.port import port_record
 from retro2003.layer.careers import history_rows
@@ -250,6 +250,16 @@ class InjuryProneness(unittest.TestCase):
 
     def test_birth_date_two_databases_agree_on(self):
         self.assertEqual(self.value("2247830093377740071", "1983-09-08", 6, 2, "confirmed", "1984-08-09"), 6)  # Paul Gallagher
+
+
+class ReadersPersons(unittest.TestCase):
+    def test_person_who_left_the_country_gets_no_records(self):
+        """Belozorov (Spartak Moscow) was in FM13's data of Spain, read from the file built before (2026-12-27)."""
+        stats = collections.Counter()
+        data = {"1187134528807402873": {"fm13_id": 478741}, str(PERSON): {"fm13_id": 1}, "101": {"fm13_id": 2}}
+        out = [S.changed(S.WEIGHT_0, PERSON), S.changed(S.WEIGHT_0, 101 * S.MULT)]
+        self.assertEqual(set(of_the_file(data, out, stats)), {str(PERSON), "101"})
+        self.assertEqual(sum(stats.values()), 1)
 
 
 class Positions(unittest.TestCase):

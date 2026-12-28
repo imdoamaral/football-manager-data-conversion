@@ -70,6 +70,8 @@ def thirds(prop, orig, ref, born, source):
             return orig
         if prop == "PDrf" and born <= (1977 if source == "FM13" else 1972):
             return orig
+        if prop == "PDnf" and source == "FM 2008":      # retired by 2012, so FM 2008 shows a veteran (user 2026-12-27: Ronaldo 5, 3 → 5)
+            return orig
         if prop == "PDfl" and born >= 1979:
             return ref
     diff, step = abs(ref - orig), 1 if ref > orig else -1
@@ -266,7 +268,8 @@ def self_test():
     bad = [(c, thirds(*c[:4], "FM13")) for c in cases if thirds(*c[:4], "FM13") != c[4]]
     keeper = [("PDae", 15, 13, 14), ("PDca", 14, 13, 14), ("PDcm", 16, 13, 14), ("PDhn", 19, 15, 16), ("PDkc", 7, 7, 7),
               ("PDoo", 18, 17, 18), ("PDrf", 20, 17, 18), ("PDro", 16, 14, 15), ("PDth", 14, 12, 13)]      # Rüştü
-    bad += [(c, thirds(*c[:3], 1973, "FM 2008")) for c in keeper if thirds(*c[:3], 1973, "FM 2008") != c[3]]
+    fitness = [("PDnf", 18, 4, 18), ("PDnf", 9, 14, 14), ("PDnf", 0, 14, 14)]                              # Iuliano; below the anchor or empty: raised
+    bad += [(c, thirds(*c[:3], 1973, "FM 2008")) for c in keeper + fitness if thirds(*c[:3], 1973, "FM 2008") != c[3]]
     for args, want in (((21, 180, 185, 145, 160, lambda: 162), (162, 185)), ((23, 150, 184, 182, 182, None), (164, 184)),
                        ((19, 124, -10, 185, 187, None), (152, 187)), ((18, 90, 145, 0, 0, None), (105, 145))):
         got = ability(*args)[:2]

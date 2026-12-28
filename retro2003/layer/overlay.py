@@ -170,6 +170,16 @@ def fm08_fill(country, data, stats, out):
     return merged
 
 
+def of_the_file(data: dict[str, dict], out: list[str], stats: collections.Counter) -> dict[str, dict]:
+    """The readers' persons who are in the file being built. The readers take their persons from the BUILT file, so one who left the country
+    (Spartak Moscow's Belozorov and Bagui, Spain 2026-12-27) came back with every build: records of a person nobody creates."""
+    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"')
+    present = {int(m[1]) for r in out if (m := key.search(r[:400]))}
+    here = {k: v for k, v in data.items() if (int(k) * MULT if int(k) < 2 ** 32 else int(k)) in present}
+    stats["FM13 / FM 2008: persons not in the country's file left out"] += len(data) - len(here)
+    return here
+
+
 def fm13_records(country, out, stats):
     """FM13 late overlay (user 2026-12-13, merge_rules.md): REPLACE fields - personality, positions, feet,
     staff attributes and staff CA / PA (non-players in 2003/04: the port's / FM19's game type 1), preferred
@@ -184,7 +194,7 @@ def fm13_records(country, out, stats):
     if not os.path.exists(path):
         print(f"  FM13: {path} missing - run fm13_db_reader.py {country}")
         return out
-    data = fm08_fill(country, json.load(open(path, encoding="utf-8")), stats, out)
+    data = of_the_file(fm08_fill(country, json.load(open(path, encoding="utf-8")), stats, out), out, stats)
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
                      r'<unsigned id="property" value="(\d+)"')
     # birth date as the file has it before this pass (the reader matches against the built file, so its
