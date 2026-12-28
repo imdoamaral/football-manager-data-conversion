@@ -44,9 +44,11 @@ age, so FM13's value is a veteran's → steps 4-6 (Puyol 16, FM13 19 → 18).
 - acceleration, pace, agility, stamina: only raised, never lowered (Puyol: pace 18, FM13 14 → 18);
 - determination (Ronaldinho 17, FM13 14 → 17);
 - goalkeepers' reflexes, only when the anchor shows him at 35 or older: born up to 1977 with FM13, up to 1972 with FM 2008
-  (below the anchor, and all other goalkeeping attributes: steps 4-6).
+  (below the anchor, and all other goalkeeping attributes: steps 4-6);
+- natural fitness, only when the reference is FM 2008, whatever the birth year (user 2026-12-27): most of these players had retired by
+  2012, so FM 2008 shows veterans near the end (Mark Iuliano 18, FM 2008 4 → 18; Ronaldo 5, FM 2008 3 → 5).
 
-Strength, jumping, balance and natural fitness above the reference → steps 4-6 at any age (user 2026-12-23): they fall little
+Strength, jumping, balance and, with FM13, natural fitness above the reference → steps 4-6 at any age (user 2026-12-23): they fall little
 with age (natural fitness is lower in FM13 for young players too: Riquelme 14, FM13 11 → 12), so a
 higher original is not explained by ageing (Riquelme's strength 14, FM13 10 → 11; Puyol's 18, FM13 16 → 17).
 

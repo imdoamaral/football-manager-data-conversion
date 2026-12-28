@@ -1523,3 +1523,10 @@ FM 2008 row of the open items, as it was:
 - Repaired (user, 2026-12-27): Verza, Chris Smith and Daryl Allen get a high half of their own in the split (`fmretro/created_ids.py`). The prepared files of Spain and England
   (country file, FM13, FM 2008, CM 03/04 careers) had the same change made in place. Trial builds outside the output folder: the three persons have the same records
   as before under the new id; in Spain nothing else differs but the `perm` of the favourites (7 clubs). No XML of the output folder was built. To be seen in game.
+
+## 2026-12-27 - Natural fitness and FM 2008 (player balancing)
+- User: Ronaldo (Real Madrid) with natural fitness 4. The 2003/04 database has 5, FM 2008 has 3, FM13 has no attributes of him: the rule of thirds wrote 4.
+- 515 players lowered this way: Italy 138, Spain 59, Brazil 33, England 285; 105 of them by 4 points or more (Iuliano 18 → 7, Romário 14 → 6).
+  276 were born 1970-1974, so FM 2008 may show veterans near the end; not proven, and some originals may be too high.
+- Rule (user): FM 2008 no longer lowers natural fitness, whatever the birth year; it still raises it, and FM13's rule is unchanged. Replayed on the four
+  countries' `<country>_balancing.csv`: only those 515 values change. Test: `tests/test_balancing.py`. In the next builds of the four countries.
