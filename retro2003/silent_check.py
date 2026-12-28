@@ -18,6 +18,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - CA HIGH_CA or more and no club history at all (Pirès: no career, and so kept as an icon)
     - a player at a club without a career row, a lone clear included, whom FM13 can fill (Fàbregas; layer.careers.empty_careers)
     - a player at a club with no name, or whose contract ends before the game starts
+    - an attribute of 100 or more: a typing error the game does not cut to 20 but reads as another number (Paul Ince, leadership 199 -> 16)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
     - a season the port writes for a person it creates and the file does not have (Carboni, Roma 1990-1996; layer.port_history)
@@ -52,6 +53,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a club no longer extinct whose affiliations are edited, without the record that marks it extinct first: the edits fail (Málaga B)
     - a created person who is a legend or icon and a favourite of one club: shows twice in the game (Raúl, Xavi)
     - a created legend or icon, no favourite, whose number the merge gives to another person: does not show (Mauro Silva)
+    - a retired number deleted with the name of an honoree the merge deletes: the number stays blocked (Maldini 17 instead of 3)
     - a club of the rosters json without a goalkeeper, or a player at the extinct club of the same name (Rushden)
 
 Usage:
@@ -83,9 +85,10 @@ from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
-from retro2003.layer.records import deleted_persons
+from retro2003.layer.records import deleted_persons, prop_id
 from retro2003.fm24_club_relations import ROW
 
+RETIRED = f'"property" value="{prop_id("Cren")}"'
 MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
 MIN_SQUAD = 18
 FOREIGN_SQUAD = 11       # the country's own players abroad are fewer at one club: 4 at most in the four files
@@ -492,6 +495,25 @@ def deleted_high_halves(uids: typing.Iterable[int], gone: typing.Container[int])
     return sorted(u for u in uids if u % MULT and u >> 32 in gone and (u >> 32) * MULT not in uids)
 
 
+def typing_errors(person: typing.Mapping[str, str]) -> list[tuple[str, int]]:
+    """(attribute, value) of 100 or more. The game cuts 21 to 99 to 20 (England and Italy, 2026-12-28), but from 100 on most come out
+    as another number: Ryan King's right foot 144 -> 8."""
+    fields = [*attributes.ATTRIBUTES, *SMALL_FIELDS]
+    return [(a, int(x)) for a in dict.fromkeys(fields) if (x := value(person.get(a))) and int(x) >= 100]
+
+
+def retired_numbers_that_stay(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, int]]:
+    """(club, number) of the deletes of retired numbers that name a base person in `gone` (deleted by the Empty Database): after the merge
+    the row has no name, the delete finds nothing and nobody can wear the number (Maldini, Javier Zanetti, 2026-12-28)."""
+    res = []
+    for r in records:
+        if RETIRED in r[:400] and 'id="lsop" value="2"' in r:
+            honoree = value(r, r'id="Pers" value="(\d+)"')
+            if honoree and int(honoree) // MULT in gone:
+                res.append((int(value(r, r'id="db_unique_id" value="(\d+)"')) // MULT, int(value(r, r'id="rsnn" value="(\d+)"'))))
+    return res
+
+
 def relations_against_the_rule(country: str, records: list[str]) -> list[tuple[int, str, int]]:
     """(club, list, person) of the favourites / disliked in the file whom the rule of the lists, applied to the finished file, leaves out or
     shows in another list of the game (perm: Mauro Silva, 2026-12-27)."""
@@ -565,6 +587,8 @@ def main():
             end = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pcex") or "")
             if end and (int(end[3]), int(end[2]), int(end[1])) < GAME_START:
                 found["contract ends before the game starts"].append(f"{who(u)}: {end[1]}/{end[2]}/{end[3]}")
+        for a, x in typing_errors(p):
+            found["attribute of 100 or more: another number in the game"].append(f"{who(u)}: {a} {x}")
         for prop, (low, high), unit in (("Phes", HEIGHTS, "cm"), ("Pwes", WEIGHTS, "kg")):
             x = value(p.get(prop))
             if x is not None and not low <= int(x) <= high:
@@ -685,6 +709,8 @@ def main():
         gone = {int(x) for x in json.load(f)}
     for u in deleted_high_halves((u for u in persons if u not in deleted), gone):
         found["created person with the id of a deleted base person as the high half: not in the game"].append(f"{who(u)} ({u}) / {u >> 32}")
+    for club, number in retired_numbers_that_stay(records, gone):
+        found["retired number that stays after the merge: blocked in the game"].append(f"club {club}: {number}")
     for club, prop, u in sorted(twice(intended)):
         found["created person among the club's legends / icons and favourites: shows twice"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
     for club, prop, u in sorted(lost_legends(intended)):

@@ -7,6 +7,7 @@ from unittest import mock
 
 from fmretro import db_profile as DB
 from retro2003.layer.affiliations import lost_links, reserve_team_links
+from retro2003.layer.base_lists import retired_number_deletes
 from retro2003.layer.club_lists import club_relation_records
 from retro2003.layer.clubs import drop_extinct_roster_clubs
 from retro2003.layer.fields import contract_ends, pa_below_ca
@@ -17,7 +18,7 @@ from retro2003.layer.careers import history_rows
 from retro2003.layer.positions import editor_positions, positions_of_2003
 from retro2003.layer.lists import merged_lists, replay_history
 from retro2003.layer.records import port_history_to_fm24, shift_new_value_date, to_fm24
-from retro2003.silent_check import relations_against_the_rule
+from retro2003.silent_check import relations_against_the_rule, retired_numbers_that_stay
 from tests import records as S
 
 PERSON = 34317922574396408
@@ -67,6 +68,34 @@ class ExtinctClubs(unittest.TestCase):
     def test_mark_the_port_takes_back_stays(self):
         records = [S.EXTINCT, S.NOT_EXTINCT, S.AFFILIATION_EDITED]
         self.assertEqual(drop_extinct_roster_clubs("spain", records, collections.Counter()), records)
+
+
+class RetiredNumbers(unittest.TestCase):
+    """The merge deletes FM24's honoree first (Maldini 3 and Javier Zanetti 4 were blocked in Italy's game, 2026-12-28)."""
+    MALDINI, INTER, MILAN = 45, 1135, 1099
+
+    def rows(self):
+        with S.SourceFolder({"empty_db_deleted.json": [self.MALDINI, 811, 703963, 7931]}):
+            out = retired_number_deletes("italy", collections.Counter())
+        return {club: [r for r in out if f'"db_unique_id" value="{club * S.MULT}"' in r] for club in (self.INTER, self.MILAN, 1111)}
+
+    def test_every_number_goes(self):
+        inter = self.rows()[self.INTER]
+        self.assertEqual(len(inter), 1)
+        self.assertIn('<integer id="lsop" value="3"/>', inter[0])
+
+    def test_a_number_stays(self):
+        """Baresi's 6 stays, so the rows of Milan are deleted one by one, as the merge leaves them."""
+        rows = self.rows()
+        self.assertEqual([re.search(r'rsnn" value="(\d+)"', r)[1] for r in rows[self.MILAN]], ["3", "9", "21"])
+        for r in rows[self.MILAN] + rows[1111]:                                 # Bologna's 10 never named anybody
+            self.assertIn('<integer id="lsop" value="2"/>', r)
+            self.assertIn('<null id="rsnp"/>', r)
+
+    def test_check_finds_the_old_form(self):
+        new = self.rows()[self.MILAN][0]
+        old = new.replace('<null id="rsnp"/>', f'<record id="rsnp"><large id="Pers" value="{self.MALDINI * S.MULT}"/></record>')
+        self.assertEqual(retired_numbers_that_stay([new, old], {self.MALDINI}), [(self.MILAN, 3)])
 
 
 class FutureCoaches(unittest.TestCase):

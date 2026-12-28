@@ -248,29 +248,48 @@ def drop_low_reputations(country, out, stats):
     return [r for r in out if not ((m := key.search(r[:400])) and m.group(2) in drop and int(m.group(1)) in low)]
 
 
+def retired_number_record(club: int, operation: str) -> str:
+    """One operation on a club's list of retired numbers (Cren)."""
+    return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
+                      f'\t\t\t<large id="db_unique_id" value="{club * MULT}"/>', f'\t\t\t<unsigned id="property" value="{prop_id("Cren")}"/>',
+                      '\t\t\t<record id="new_value">', operation, "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
+                      f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"])
+
+
 def retired_number_deletes(country, stats):
-    """FM24 retired numbers not valid in 2003/04 (Cren rows with FM24's exact values →
-    reference/2003/retired_numbers_<country>.json, user 2026-12-25): the honoree was active in 2003 or came later,
-    the number was retired later, or FM24 names nobody and a player of the file wears it (reason 4, 'famous',
-    does not keep a number from being worn: Bruno Conti's 7 of Roma stays). Written first in the file: a row must still name
-    the person as FM24 does when it is deleted (De Rossi 16: the file deletes FM24's De Rossi)."""
+    """FM24 retired numbers not valid in 2003/04 (reference/2003/retired_numbers_<country>.json, user 2026-12-25): the honoree was active
+    in 2003 or came later, the number was retired later, or FM24 names nobody and a player of the file wears it (reason 4, 'famous',
+    does not keep a number from being worn: Bruno Conti's 7 of Roma stays).
+
+    The merge deletes FM24's honoree before it reads the file, and the row stays without a name: a delete that names him finds nothing
+    and the number is blocked in the game (Maldini 17 instead of 3, Javier Zanetti 16 instead of 4, Italy 2026-12-28). So
+      - a club of `_whole_lists`, all of whose rows in FM24's table_extra_3.dat go: one clear;
+      - the others keep a number (Baresi's 6) and no form to add a row is known: the row is deleted as the merge leaves it, without
+        the honoree. In the editor these deletes fail after the import and pass after the merge."""
     path = os.path.join(DB.REF_DIR, f"retired_numbers_{country}.json")
     if not os.path.exists(path):
         return []
+    with open(path, encoding="utf-8") as f:
+        clubs = json.load(f)
+    with open(DB.src("empty_db_deleted.json"), encoding="utf-8") as f:
+        gone = {int(x) * MULT for x in json.load(f)}
     new = []
-    for c, rows in json.load(open(path, encoding="utf-8")).items():
+    for c, rows in clubs.items():
         if c.startswith("_"):
             continue
+        if c in clubs.get("_whole_lists", ()):
+            new.append(retired_number_record(int(c), '\t\t\t\t<integer id="lsop" value="3"/>'))
+            stats["club retired numbers: lists cleared"] += 1
+            continue
         for row in rows:
-            rsnp = ('\t\t\t\t\t<null id="rsnp"/>' if row["rsnp"] is None else
-                    f'\t\t\t\t\t<record id="rsnp">\n\t\t\t\t\t\t<large id="Pers" value="{row["rsnp"]}"/>\n\t\t\t\t\t</record>')
-            new.append("\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
-                f'\t\t\t<large id="db_unique_id" value="{int(c) * MULT}"/>', '\t\t\t<unsigned id="property" value="1131570542"/>',
-                '\t\t\t<record id="new_value">', '\t\t\t\t<integer id="lsop" value="2"/>', '\t\t\t\t<record id="olvl">', rsnp,
+            honoree = None if row["rsnp"] in gone else row["rsnp"]
+            rsnp = ('\t\t\t\t\t<null id="rsnp"/>' if honoree is None else
+                    f'\t\t\t\t\t<record id="rsnp">\n\t\t\t\t\t\t<large id="Pers" value="{honoree}"/>\n\t\t\t\t\t</record>')
+            new.append(retired_number_record(int(c), "\n".join([
+                '\t\t\t\t<integer id="lsop" value="2"/>', '\t\t\t\t<record id="olvl">', rsnp,
                 f'\t\t\t\t\t<integer id="rsnn" value="{row["rsnn"]}"/>', f'\t\t\t\t\t<integer id="rsnr" value="{row["rsnr"]}"/>',
-                "\t\t\t\t</record>", "\t\t\t</record>", '\t\t\t<integer id="version" value="3569"/>',
-                f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>', "\t\t</record>"]))
-            stats["club retired numbers deleted"] += 1
+                "\t\t\t\t</record>"])))
+            stats["club retired numbers deleted" + (", honoree deleted by the merge" if row["rsnp"] in gone else "")] += 1
     return new
 
 

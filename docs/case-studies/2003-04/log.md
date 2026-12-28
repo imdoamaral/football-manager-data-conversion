@@ -1598,3 +1598,51 @@ FM 2008 row of the open items, as it was:
 - Rodolfo gets a high half of his own (user; `fmretro/created_ids.py`, 9183221864148401466), no XML built. He is in `fm19_fm23_match.json` under the source's uid, unlike the four before
   him: `fm19_match` writes the new ids too, else he would lose what comes from FM19. The prepared data of Brazil changed in place, dates kept. New check in `silent_check`,
   `deleted_high_halves`: it finds him in Brazil's present file and nobody in the other three. Whether the new id brings him into the game: next day-one save.
+
+## 2026-12-28 - Italy and England built again, Italy imported
+- Both files equal byte for byte to those of 2026-12-27 (England v2); a new split of both is identical too.
+- Italy imported (user's print): 447,322 changes loaded, as many as the file holds. Clubs = the same 15 accepted reserve-team residuals (18 changes, decision of 2026-12-12); their
+  `CSrs` records are those of the file imported on 2026-12-26.
+- After the merge (user's prints, 1,122,398 changes): 18 more failures in 14 clubs, and 1 each in Sabatini (3803615) and Margiotta (11274).
+  - The 18 are the deletes of retired numbers (`Cren`) whose row names a person, club by club: Cagliari 3, Milan 3, 12 x 1. The Empty Database deletes the honoree first, so the row
+    no longer names him and the delete finds nothing; the deletes of rows without a person all pass. So these numbers probably stay in the lists without a name (Maldini's 3,
+    Zanetti's 4). It answers the question left open on 2026-12-25 for Roma ("whether the rows keep their person after the merge"): they do not. Repaired below.
+  - Probable, by what only they have among the 1,186 deleted base persons the file writes: Margiotta, the delete of a second nationality (776) from a list the Empty Database emptied;
+    Sabatini, contract fields emptied with no club. The same end state either way.
+- Italy's day-one save (2026-12-28, 02:04) against the file: position differences 0, favourites / disliked 226 of 226 lists, deleted persons present 0, duplicates 0; 3 world
+  reputations differ (Rivaldo 185 → 175, Jancker, Maradona junior). Seven persons not there, Raimondi, Bracaloni and L. Vitiello among them as before.
+- Retired numbers: the rows that stay after the merge do block the number. The file gives Maldini 3 and Zanetti 4, the game shows 17 and 16. Eight players of the file wear a number of
+  reason 2 that stayed (Maldini, J. Zanetti, Mignani, Sullo, Cammarata, Esposito, Marco Rossi, Cardone), four one of reason 4. Repaired below.
+- Shevchenko weak, Vieri too strong (user). Measured in 930 outfield players of CA 100+ with every attribute: the game moves all the CA-weighted attributes of a player by the same
+  amount, about 0.053 x (CA - estimated recommended CA), r = 0.98; so what the game shows can be foretold from the file.
+  - Shevchenko (CA 186, estimate 201): -0.6. Most of the loss is the rule of thirds with FM 2008: finishing 19 → 17, technique 18 → 16, anticipation 18 → 15. Work rate 12 → 18
+    costs about 2.4 CA, 0.1 per attribute; off the ball and natural fitness were not changed, and natural fitness does not count. Without the balancing the game takes 1.0.
+  - Vieri (CA 188, estimate 161 after the thirds): +1.6, which gives back much of what the thirds took.
+  - Players of 22+ (740): the seven key attributes of the position end 1.5 or more below the original in 98, 10 of CA 150+ (Appiah, Jørgensen, Nedved, Thuram, Totti, Mancini,
+    Shevchenko, J. Zanetti, Claudio López, Zauri); the game raises 114 by 1 or more, 15 of CA 150+ (Delvecchio, Bazzani, Mihajlovic, S. Inzaghi, Corradi, César, Vieri...).
+  - A rule "with FM 2008 as reference, technical and mental attributes of 15+ lose 1 at most" simulated: 160 players, +0.18 on average, 48 get worse. Not worth it: by player.
+- Retired numbers written again in the four countries (user; Shevchenko and Vieri stay as they are), no XML built. `retired_number_deletes`: a club all of whose rows go gets one
+  clear (20 clubs, `_whole_lists` in `retired_numbers_<country>.json`; the full lists read again in `table_extra_3.dat`, the club found by its place between its neighbours); where a
+  number stays (Milan 6, Roma 6 and 7, Napoli 10...) the row is deleted without the honoree, as the merge leaves it. No sample of a row added in the editor, so no list is rewritten.
+  - To expect in the editor: these 22 deletes (Italy 7 in Milan 3, Roma, Genoa, Napoli, Parma; Spain 11, England 2, Brazil 2) FAIL after the import and pass after the merge.
+  - New check `retired_numbers_that_stay`: 18 / 6 / 16 / 4 in the present files of Italy / England / Spain / Brazil, 0 in the new records. To be seen in the game: Maldini 3, Zanetti 4.
+- Legends / icons: the cut is 2003/04 instead of 2000/01, no exception (user, 2026-12-28: Roberto Baggio, at Brescia since 2000/01, was in none of the club's lists; FM24 has
+  him as legend, 100). `LEGEND_SINCE = RETRO_YEAR`, the same cut as the favourites; it closes the item left pending on 2026-12-15. No XML built. Rows that come back, none goes:
+  Italy 143, England 123, Spain 91, Brazil 38, among them Zidane, Nedved and Buffon, and also De Rossi, Caracciolo, Messi and Piqué. Test: `tests/test_club_legends.py`.
+  De Rossi was already shown as a legend of Roma: his favourite row (100, permanent), which the cut of 2000/01 never reached.
+- England built again (user): 703,292 records, against 702,918 of the file of 2026-12-27 (v2). Two differences only: 6 `Cren` records in the new form (4 clears, 2 deletes without the honoree)
+  and the new cut of the club legends (`cd936e0`, 2003/04 instead of 2000/01): 73 legends, 22 icons and 1 favourite more, none lost; the lists written anew stand in another order.
+  Checks: no retired number stays; the 5 other findings of `silent_check` are single cases (Cheyrou, Doung Thach, club 109201 with 17 players, Worthing, one blank favourite).
+- England merged (user's print): NO failure in the clubs, so the new form of the retired numbers passes after the merge (Brighton 25 and Crewe 25 too). Persons: 12 failed changes in 8:
+  Wheeldon 3 (20503021), Klug 2 (103617), Martin Edwards 2 (103644, shown as 2002042393), Nugent 2014449, Bromby 121858, John Murphy 2005002, Dichio 707874, Peeters 8716 1 each.
+  - Club, CA and PA of the six players in the print are those of the file. Which changes failed is not proven: Peeters is the only one of the file with a `Pdcn` row delete of its form, on a list
+    the Empty Database emptied; Dichio deletes a second nationality (364), as Margiotta did, but others with such a delete are not in the print; Klug and Edwards set job and wage without a club.
+    `Pirc`, shared by Nugent, Bromby and Murphy, is not the cause by itself: six others have it without a failure. To compare in the day-one save.
+- England's day-one save (2026-12-28) against the file: positions of 4,977 players, 0 differences; 5,192 players compared field by field, 3 values differ (Tom Williamson's PA 60 -> 137, seen before;
+  Ryan King's feet 13 / 144 -> 20 / 8: the 144 is an error of the file); 234 of 235 lists compared, nobody missing; duplicates 0, deleted present 0.
+  - No player of the clubs of the 2003 divisions is missing. 44 are absent at 14 clubs only of FM24's lower divisions (Braintree 13 of 13, King's Lynn 12 of 12), CA 75 at most;
+    12 base persons as well (Bould, Book, Wheeldon, Kazim-Richards...). Same trimming as in Brazil's game.
+  - The 8 persons with failed changes: the five players of English clubs equal the file in every field compared; Klug is there; Wheeldon was trimmed; Martin Edwards not compared (no player).
+  - Baros: recommended CA 145 for 154, the game raises him by 0.6. Chris Smith (two) and Daryl Allen are in the game: their own ids work.
+  - New check `typing_errors`: attributes of 100 or more. The game cuts 21 to 99 to 20 (525 such values in England, 142 in Italy, most of them feet of 43 and 22), but 144 -> 8, 199 -> 16. Four in England
+    (Paul Ince PDld 199, Ryan King PDri 144, Colin Flood PDlf 343, Mike White PDri 343), none in the other three. NOT repaired.
