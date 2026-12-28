@@ -34,10 +34,13 @@ def history_records(uid, rows, stats):
         if (clid is None or int(clid) % MULT or (divi and int(divi) % MULT) or x["trib"] != "false"
                 or x["hsfl"] != "0" or x["join"][0] != 1900 or x["leav"][0] != 1900 or x["cash"] is not None):
             return None
+        # games / goals the port leaves empty (a row of Argentina's file, 2026-12-28) stay empty: 255 = unknown for history_row
+        empty = x["apps"] is None or x["gols"] is None
+        apps, goals = (255 if x[k] is None else int(x[k]) for k in ("apps", "gols"))
         b.history_row({"year": int(x["year"]), "Ttea": int(clid) // MULT,
-                       "competition": int(divi) // MULT if divi else -1, "apps": int(x["apps"]),
-                       "goals": int(x["gols"]), "flag": (x["onln"] == "true") | (x["ytht"] == "true") << 1,
-                       "cash": -1}, int(x["yror"]))
+                       "competition": int(divi) // MULT if divi else -1, "apps": apps,
+                       "goals": goals, "flag": (x["onln"] == "true") | (x["ytht"] == "true") << 1,
+                       "cash": -1}, int(x["yror"]), blank_unknown=empty)
     return [to_fm24(r) for r in b.out]
 
 

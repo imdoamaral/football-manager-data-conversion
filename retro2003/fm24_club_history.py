@@ -84,6 +84,11 @@ def index_table(x, maxgap=300_000):
     return out
 
 
+# The editor refuses the delete of a row with a position over 127 (user's import of Argentina, 2026-12-28: 5 rows of the Federal B, 129 to
+# 160, 5 failed). Where every row of the club goes, the list is cleared instead.
+HIGH_POSITION = 127
+
+
 def history_rows(x):
     n = struct.unpack_from("<I", x, 8)[0]
     rows, k = [], 13
@@ -166,6 +171,9 @@ def main():
         rr = [r for r in mine if r["year"] >= DB.SEASON_END_YEAR]
         if rr:
             res[str(c)] = {"delete": rr}
+            if len(rr) == len(mine) and any(HIGH_POSITION < r["posi"] < 255 for r in rr):
+                res[str(c)]["clear"] = True
+                stat["lists cleared (position over 127)"] += 1
             stat["clubs with rows to delete"] += 1
             stat["rows"] += len(rr)
             stat["no competition id"] += sum(1 for r in rr if r["competition"] is None)

@@ -125,7 +125,7 @@ STEPS = (
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
                                            "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
                                            NAMES08, FM19, FM23, "src/empty_db_deleted.json"), ("out/{c}_silent_check.md",),
-         optional=(CLUBS,), unjudged=(CLUB_IDS,)),
+         optional=("src/{c}_fm24_club_history.json", CLUBS), unjudged=(CLUB_IDS,)),
 )
 
 

@@ -33,6 +33,8 @@ ATTRIBUTES = {**{13 + i: a for i, a in enumerate("cr dr fn hd ls mr mv ps pn tk 
               **{36 + i: a for i, a in enumerate("ft tc lf ri fl cs tm wr lt ec ro tp ac fk st sm pc jm ld dt bl br cy ag al "
                                                  "im ij vt nf de".split())}}
 # identity block: distance from the record's start, by record type (1 staff, 2 player, 3 both, 4 referee)
+# reputation up to 10,000 (high byte 27): bytes inside Grovfjord's record (1319) read as a start with 36,864 (2026-12-28)
+TEAM_FIELDS = re.compile(rb"(?s)(?=\x0a.{2}[\x00-\x27](?:..\0\0|\xff{4})(?:..\0\0|\xff{4})\xff{4}(?:..\0\0|\xff{4}))")      # [0a][u8 position][u16 reputation][division][last division][-1][stadium]
 IDENT_AT = {1: (20,), 2: (97, 113), 3: (112, 128), 4: (29,)}
 u32 = lambda b, o: struct.unpack_from("<I", b, o)[0]
 
@@ -218,6 +220,19 @@ def scan(p, names):
             break
         yield o, q, u32(p, e + 4)
         o = e + 8 + gap
+
+
+def club_divisions(s: bytes, clubs: set[int]) -> dict[int, tuple[int, int, int, int]]:
+    """{club id: (division, last division, last position, reputation)} of the first teams. The team fields come after the trailer
+    of the previous team, so a record is closed by the club id just before the next one starts. Divisions are the game's own
+    positions (NONE = no division), not FM ids: a competition is known by its clubs."""
+    starts = [m.start() for m in TEAM_FIELDS.finditer(s)]
+    out = {}
+    for o, end in zip(starts, starts[1:]):
+        club = u32(s, end - 4)
+        if end - o <= 6000 and club in clubs:
+            out.setdefault(club, (u32(s, o + 4), u32(s, o + 8), s[o + 1], struct.unpack_from("<H", s, o + 2)[0]))
+    return out
 
 
 def last_pair(s, a, end, mark):

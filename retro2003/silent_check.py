@@ -28,6 +28,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player of 2003/04 who coaches later without FM13's staff attributes (Luis Enrique; layer.overlay.players_who_coach)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
+    - a delete of a club's season the editor refuses: another orde than FM24's row, or a position over 127 (Atlético de Rafaela 2013)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
     - career rows at a club FM24 lacks whose name is that of a club of the rosters json: a row without a club in the game (Fermana)
     - an injury proneness other than the source of his birth date gives: FM13's for those born in 1984 or later, FM 2008's for the
@@ -205,6 +206,29 @@ def after_last_season(records):
             if year and LAST_SEASON < int(year[1]) < 2100:          # 2100: a row parked while the rows are renamed
                 res[int(re.search(r'db_unique_id" value="(\d+)"', r)[1])] = int(year[1])
     return res
+
+
+def refused_history_deletes(country: str, records: list[str]) -> dict[int, list[int]]:
+    """{club uid: seasons} of the club history deletes the editor refuses, so that the season stays: another orde than FM24's row of that
+    season, or a position over 127. A club whose list is cleared too loses nothing (Argentina, user's import 2026-12-28)."""
+    path = DB.src(f"{country}_fm24_club_history.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        stored = {int(c) * MULT: e["delete"] for c, e in json.load(f).items() if "delete" in e}
+    clhs, cleared, res = f'property" value="{int.from_bytes(b"Clhs", "big")}"', set(), collections.defaultdict(list)
+    for r in records:
+        if clhs not in r[:500]:
+            continue
+        u = int(re.search(r'db_unique_id" value="(\d+)"', r)[1])
+        if 'lsop" value="3"' in r:
+            cleared.add(u)
+        elif 'lsop" value="2"' in r:
+            row = {k: int(v) for k, v in re.findall(r'id="(\w+)" value="(-?\d+)"', r[r.index('id="olvl"'):])}
+            rows = [s for s in stored.get(u, []) if s["year"] == row.get("year") and (s["posi"], s["play"]) == (row.get("posi", 255), row.get("play", 255))]
+            if 127 < row.get("posi", 0) < 255 or rows and all((s.get("orde") or None) != row.get("orde") for s in rows):
+                res[u].append(row["year"])
+    return {u: years for u, years in res.items() if u not in cleared}
 
 
 def position_order(records):
@@ -673,6 +697,8 @@ def main():
         found["season of the port lost"].append(f"{who(u)} ({u}): {', '.join(f'{year} (club {club})' for year, club in seasons)}")
     for u, year in after_last_season(records).items():
         found[f"club history row after {LAST_SEASON}"].append(f"{who(u)}: {year}")
+    for u, years in refused_history_deletes(country, records).items():
+        found["club history delete the editor refuses: the season stays"].append(f"{who(u)}: {', '.join(map(str, years))}")
     if save:
         b, saved = load_save(save, persons)
         differ, missing = game_positions(b, saved, persons)

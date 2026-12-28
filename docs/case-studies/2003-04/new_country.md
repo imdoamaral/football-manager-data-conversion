@@ -18,6 +18,18 @@ Rosters: the top divisions come from the saves' club lists, the ones below from 
 is filled by a decision the json records in `_rule`, provisional until the user reviews it. Countries whose season is
 the calendar year (Brazil) also need `"next_division": true`.
 
+**Who plays in each division** (user, 2026-12-28; every new country). Two questions, with different sources:
+
+1. **Who really played there in 2003/04** has a right answer: CM 03/04 first (`python -m retro2003.cm0304_divisions <country>`), the season's tables outside (rsssf.org) to confirm. These clubs go in first and win over the port.
+2. **Who takes the places only FM24 has** is a choice; better data does not make one truer. The order makes it the same in every country:
+   - main divisions: the clubs the FM19 original has there (its save's list: the XML names only those that moved), if they played the division below that season; then those relegated from it in the season before; then the best
+     placed of the division below by the official points (a cup without a single table: the round reached, then the points of the group). The FM23 port's own choice gives way.
+   - the last tracked division: the clubs the port puts there stay, played or not; the same order fills only what is left.
+
+CM 03/04 does not help with question 2: below the lowest league it plays it has one group of clubs without a table, and its "last division" is not always the season before.
+A division that FM24 splits in groups and the season did not: the zones the season itself used (Argentina: the relegation tables), not the squads' CA.
+Countries already built stay as they are (Italy's Torino and Palermo follow the order).
+
 The competition history deletes read `output/2003/src/<country>_save_comp_history.json`, written by
 `python -m fmretro.fm21_club_history "<FM21-format save>" <country> "<FM24 save>"` (Italy and Spain have it from the 2001/02
 work). Without an FM21-format save: `python -m retro2003.fm24_comp_history <country>`, after the split, reads the rows from the installed
@@ -73,12 +85,17 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
 
 The user's own files: Italy with `--no-manual-edits --balance-players`, Spain and Brazil with `--balance-players`.
 
+## Extra step, every country: retired numbers
+
+`python -m retro2003.fm24_retired_numbers <country>` lists FM24's (reads only). Those of honorees active in 2003 or later, or retired after 2003/04, with a source →
+`reference/2003/retired_numbers_<country>.json` (form of `retired_numbers_argentina.json`; clubs all of whose rows go also in `_whole_lists`), then build again.
+
 ## Extra step, every country: captains
 
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil (Spain 8 clubs, Brazil 2: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina (Spain 8 clubs, Brazil 2, Argentina 2: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 

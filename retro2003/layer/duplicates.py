@@ -145,6 +145,7 @@ SAME_PERSON = {
     2020364: 1221647455773949380,         # Harry Redknapp, Portsmouth
     2020144: 36674938195984375,           # Joe Royle, Ipswich
     107966: 4222219373870628260,          # Marijo Osibov
+    3330074745653329074: 168290079136709877,   # Miguel Ángel González, Ferro (2026-12-28)
     2005739: 1197632678798990637,         # Neil Tolson: the FM24 id has no name; same birth date
     950834: 2446893233319755853,          # Jose Pekerman, Leganes
     705176: 2753661804925844969,          # Aldo Spinelli, Livorno (birth date below)

@@ -209,6 +209,8 @@ Serie C Group A = 43127172, B = 43127173, C = 43127174 (confirmed in the editors
 | Primera División - Apertura | 74 | level 1 |
 | Primera División - Clausura | 75 | level 1 |
 | Segunda División | 102422 | level 2 |
+| Second Division Group A (FM24) | 2000298336 | level 2, from FM24's data, confirmed in the editor (user, 2026-12-28) |
+| Second Division Group B (FM24) | 2000298338 | level 2, idem |
 | Liga Metropolitana B | 108508 | level 3 |
 | Third Division (generic) | 108573 | level 3 |
 | Liga Interior A | 108509 | level 3/4 regional |

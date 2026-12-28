@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England. `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -23,6 +23,11 @@ only (`england_fm24_next_import_2026-12-26.xml`, 659,164 records; when: the user
 players and Robert Pirès; the empty careers of 354 players; the careers that start late. Known leftovers: Doung Thach (PA 140, 3 attributes), Hereford (82070144) with 17 players,
 Worthing without a goalkeeper, one favourite person who may be blank, Tom Williamson's PA (61 in the file, 129 in the game,
 cause not found), Benoît Cheyrou (no club; to be settled with France). Not checked: the null and void 2020/21 seasons (cnod).
+
+**Argentina: imported (user, 2026-12-28), merge and game not done yet.** Imported file kept as `argentina_fm24_imported_2026-12-28.xml` (244,272 records; `_final` is
+the same file), with the 19 young players and 27 of CM 03/04. Failed changes: 17 clubs (history or retired numbers), 3 persons, none serious (log, end). Corrected after it, for a next
+import only (`argentina_fm24_next_import_2026-12-28.xml`): one later season left in the history of 6 clubs. 28 / 19 + 18 / 17 / 36 clubs; every club of the first two divisions has a squad, the 53 clubs with fewer
+than 18 players are all of the third level. Captains: Boca and Independiente only. Next: merge, the clubs' failures again, a day-one save.
 
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the

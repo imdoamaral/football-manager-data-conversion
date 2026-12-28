@@ -12,7 +12,7 @@ from fmretro import fm21_club_history as H
 from fmretro.record_ids import new_record_id
 from retro2003.layer.persons import file_persons, person_by_name
 from retro2003.layer.port import port_file
-from retro2003.layer.records import (CLHS_ID, FM24_VERSION, MULT, PROP_RE, UID_RE, fourcc, new_random, null_record, port_history_to_fm24,
+from retro2003.layer.records import (CLHS_ID, FM24_VERSION, MULT, PROP_RE, UID_RE, clear_record, fourcc, new_random, null_record, port_history_to_fm24,
                                      prop_id, to_fm24)
 
 KIT_LISTS = {str(int.from_bytes(x, "big")) for x in (b"Tko1", b"Tko2")}      # club home / away kit
@@ -324,6 +324,7 @@ def club_history_records(country, base, stats):
     js = json.load(open(path))
     rebuild = {int(c) * MULT: e["keep"] for c, e in js.items() if "keep" in e}
     want = {int(c) * MULT: {H.row_key(r): r for r in e["delete"]} for c, e in js.items() if "keep" not in e}
+    emptied = {int(c) * MULT for c, e in js.items() if e.get("clear")}      # fm24_club_history: every row goes, one the editor refuses
     covered, kept = collections.defaultdict(set), []
     for r in base:
         if f'<unsigned id="property" value="{CLHS_ID}"/>' in r[:400] and int(UID_RE.search(r).group(1)) in rebuild:
@@ -331,6 +332,8 @@ def club_history_records(country, base, stats):
             continue
         if f'<unsigned id="property" value="{CLHS_ID}"/>' in r[:400] and 'lsop" value="2"' in r:
             u = int(UID_RE.search(r).group(1))
+            if u in emptied:
+                continue
             y = re.search(r'id="year" value="(\d+)"', r)
             if y and int(y.group(1)) < DB.SEASON_END_YEAR:
                 # the port deletes 5 played seasons (2002/03: Roma 8th, 49 pts - real; user's test 2026-12-10:
@@ -349,7 +352,9 @@ def club_history_records(country, base, stats):
                 # and its competition (England 2009 / 2018: the port names a competition FM24's row no longer has -
                 # Nuneaton, Cambridge City, Rushden, user's import 2026-12-26)
                 comp = v.get("competition", 0)
+                # and its orde (Argentina 2013: the port 1, FM24 2; ten failed, Rafaela kept the season - user's import 2026-12-28)
                 same = (k in want[u] and want[u][k].get("teams") == v.get("maximum_number_teams")
+                        and ("orde" not in want[u][k] or want[u][k]["orde"] == v.get("orde"))
                         and want[u][k].get("competition") == (comp // MULT if comp and comp % MULT == 0 else comp))
                 if same and k not in covered[u] and not two:
                     covered[u].add(k)
@@ -366,6 +371,10 @@ def club_history_records(country, base, stats):
     for u, rows in want.items():
         if u in cleared:
             stats["club history: list cleared by the port, deletes skipped"] += len(rows)
+            continue
+        if u in emptied:
+            stats["club history: list cleared (a row the editor would refuse)"] += 1
+            new.append(clear_record(u, CLHS_ID).replace('database_table_type" value="1"', 'database_table_type" value="3"'))
             continue
         for k, row in rows.items():
             if k not in covered[u]:
@@ -416,8 +425,8 @@ def comp_history_records(country, stats):
             if r["chsy"] < first:
                 continue
             rec = H.chst_delete_record(int(c), r)
-            rec = re.sub(r'<integer id="stad" value="(\d+)"/>',
-                         lambda m: f'<large id="stad" value="{int(m.group(1)) * MULT}"/>', rec)
+            rec = re.sub(r'<integer id="(stad|stgn)" value="(\d+)"/>',
+                         lambda m: f'<large id="{m.group(1)}" value="{int(m.group(2)) * MULT}"/>', rec)
             out.append(to_fm24(rec))
             stats["competition history: FM24 rows deleted"] += 1
         manual += [(int(c), r) for r in e["manual"] if r["chsy"] >= first]

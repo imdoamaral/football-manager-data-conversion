@@ -17,6 +17,11 @@ OWN_HIGH_HALF = {
     192493534194361874: 8437085787496310290,         # Daryl Allen; the other: Steve Daly
     1564610717597477925: 2269134715924163621,        # Paul Scally, chairman of Gillingham; the other: Danilo Larangeira, in Brazil's file
     120715568212507962: 9183221864148401466,         # Rodolfo Bispo Dantas, Fluminense; the other: base person 28106283, deleted
+    # Argentina, before its first import (silent_check, 2026-12-28); the other: a base person the Empty Database deletes
+    83286367126592994: 1289354415529434594,          # Franco Peppino, Belgrano; 19391618
+    2792327658241196: 3075262788477287596,           # Gerardo Cardone, Ferro; 650139
+    348023602796985378: 8972196205201882146,         # Nicolás Demaldé, Atlético de Rafaela; 81030559
+    36213899224587838: 8195083540215799358,          # Oscar López (born 1936), Ferro; 8431705
 }
 _UID_RE = re.compile(r'(?<=")(?:%s)(?=")' % "|".join(map(str, OWN_HIGH_HALF)))
 
