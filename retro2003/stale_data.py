@@ -122,7 +122,7 @@ STEPS = (
     Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
                                            "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
-                                           FM19, FM23), ("out/{c}_silent_check.md",),
+                                           FM19, FM23, "src/empty_db_deleted.json"), ("out/{c}_silent_check.md",),
          optional=(CLUBS,), unjudged=(CLUB_IDS,)),
 )
 

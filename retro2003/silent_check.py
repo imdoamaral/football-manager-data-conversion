@@ -34,6 +34,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a person with records in the built file of another country too: the last import wins (Joãozinho, whom Spain's file deleted and
       Brazil's completes)
     - two created persons with one high half of the id, in this file (Verza) or in the files of two countries (Paul Scally)
+    - a created person whose high half is the id of a base person the merge deletes and the file does not write again (Rodolfo, Fluminense)
   in the game (only with a save of a game started with the file)
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
     - a favourite / disliked person under his FM24 id who is missing from the club's list
@@ -483,6 +484,14 @@ def shared_high_halves(uids: typing.Iterable[int]) -> list[list[int]]:
     return [group for group in groups.values() if len(group) > 1]
 
 
+def deleted_high_halves(uids: typing.Iterable[int], gone: typing.Container[int]) -> list[int]:
+    """The created persons whose high half is the id of a base person in `gone` (deleted by the Empty Database) without records in the file:
+    Rodolfo (Fluminense) was an empty record in Brazil's game (2026-12-28). With the base person written again both are there (Clare and
+    Widdrington, England). `uids`: the persons the file writes and does not delete."""
+    uids = set(uids)
+    return sorted(u for u in uids if u % MULT and u >> 32 in gone and (u >> 32) * MULT not in uids)
+
+
 def relations_against_the_rule(country: str, records: list[str]) -> list[tuple[int, str, int]]:
     """(club, list, person) of the favourites / disliked in the file whom the rule of the lists, applied to the finished file, leaves out or
     shows in another list of the game (perm: Mauro Silva, 2026-12-27)."""
@@ -672,6 +681,10 @@ def main():
         found["created persons with the same high half of the id: the merge keeps one"].append(" / ".join(f"{who(u)} ({u})" for u in group))
     for u, v, other in high_halves_elsewhere(elsewhere, (u for u in persons if u not in deleted)):
         found["created person with the high half of one in another country's file: one is lost with both in one merge"].append(f"{who(u)} ({u}) / {v}, {other}")
+    with open(DB.src("empty_db_deleted.json"), encoding="utf-8") as f:
+        gone = {int(x) for x in json.load(f)}
+    for u in deleted_high_halves((u for u in persons if u not in deleted), gone):
+        found["created person with the id of a deleted base person as the high half: not in the game"].append(f"{who(u)} ({u}) / {u >> 32}")
     for club, prop, u in sorted(twice(intended)):
         found["created person among the club's legends / icons and favourites: shows twice"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
     for club, prop, u in sorted(lost_legends(intended)):

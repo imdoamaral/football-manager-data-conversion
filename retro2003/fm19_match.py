@@ -35,6 +35,7 @@ import unicodedata
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
 from fmretro import fm21_save_reader as R
+from fmretro.created_ids import with_own_ids
 MULT = 2 ** 32 + 1
 NAME_PROPS = {"1348890209": "f", "1349742177": "s", "1348693601": "c", "1348759394": "dob"}
 ADDR, DELE = "1094992978", "1145392197"
@@ -176,7 +177,8 @@ def main():
         out[str(t)] = {"fm19": str(u), "how": how}
     loose_matches(fm19, out, stats)
     path = DB.src("fm19_fm23_match.json")
-    json.dump(out, open(path, "w", encoding="utf-8"), indent=0)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(with_own_ids(json.dumps(out, indent=0)))             # the split has the new ids (Rodolfo, Fluminense)
     print(dict(stats))
     print(f"matched: {len(out):,} FM23 persons → {path}")
     totti = out.get("3965281820113271952")
