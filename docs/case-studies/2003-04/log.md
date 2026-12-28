@@ -1541,3 +1541,28 @@ FM 2008 row of the open items, as it was:
 - Error found by the PERSON CHECK: Belozorov and Bagui (Spartak) came back without a creation record. The readers of FM13 / FM 2008 take their persons from the built file, so
   one who leaves the country stays in their data for ever. The build now leaves out the readers' persons who are not in the file
   (`layer.overlay.of_the_file`, with a test); Italy (Mattersburg) and England (Hapoel Petah Tikva) would have had the same.
+- Fourth delivery in the game (user, 2026-12-27): no new failed change in the editor; Guardiola, Verza and Mauro Silva right. Deportivo's three lists (print) are the
+  file's, 16 of 16 persons. Among the created favourites with `perm` true the level places them: Mauro Silva 100 = legend; Djalminha 90 and Naybet 60 = icons.
+- Its day-one save against the file: nobody missing (Dzyuba, Ivanov and Shishkin were, in the third), no deleted person present, no position differs, 96 of 96
+  favourite / disliked lists agree; "duplicate": Miguel Ángel, two real persons. One value of 3,217 players differs: Guardiola's world reputation, 160 in the file
+  and 148.5 in the game; cause not found. Spain is done by the permanent rule.
+
+## 2026-12-27 - England, Italy and Brazil built with the owners by nation
+- All steps run again (young readers, split, readers, two builds), kept as `<country>_fm24_delivered_2026-12-27.xml`. Records: England 702,496, Italy 447,218 (with
+  `--no-manual-edits`), Brazil 230,050. Person and club checks 0; `silent_check`: only kinds already known. No person is in two of the four files. Not imported yet.
+- Persons, against the files before: England 544 in (525 at about 60 small clubs the old rule did not see as English: Windsor, Slough, Whitby) and 37 out (Hapoel Petah Tikva).
+  Italy 59 in (46 at Rotonda, 43048153; Zenga, Allegri, Scala, Marco Simone; Casarini) and 26 out (Mattersburg). Brazil 61 in (Brazilians at clubs of
+  countries without a file, Kléber Pereira, Ramón Menezes; the 12 young players) and 38 out (35 at Portuguese clubs: Portugal's file).
+- Changed in the others: natural fitness (Italy 139, Brazil 33, England 288), careers, club lists, 19 + 6 + 1 future coaches. Two copies found by the new persons and merged:
+  Dominic Reece and Steve Jones (same name and birth date).
+- The estimate of the recommended CA is fitted on all persons of the four countries, so a player at the limit of the rule can flip when the persons change: Baroš 141 → 154,
+  Gaggiotti 45 → 58, Rizzi 61 → 74 (now "CHECK IN THE EDITOR" in `<country>_balancing.md`), Vitali 73 → 60, Probets 63 → 50. The rest moves by 1.
+- Open, found by comparing the four files with each other (no effect on a country imported alone):
+  - Danilo Larangeira (1564610717597466168, Brazil) and Paul Scally (1564610717597477925, England) have one high half: with both countries in one merge one is lost.
+    `silent_check` looks inside one file only.
+  - Stadiums (type 21) share ids with clubs: 1134 is a Swedish stadium (Eyravallen), taken as Gualdo's, and 1120 is taken as Cesena's and as Guardiola's; both are in Spain's
+    and in Italy's file with the same values.
+- Repaired the same day (user): Scally gets a high half of his own (`fmretro/created_ids.py`), not in use in the source, the four built files or FM24. The port had made him
+  from a copy of Danilo's records. England built again, 702,496 records, kept as `england_fm24_delivered_2026-12-27_v2.xml`: equal to the first one but for his id.
+  New check in `silent_check`, `high_halves_elsewhere`: created persons with the high half of one in another country's file; it found the pair from both sides in the files
+  before, none in the four now. The source has 20,499 groups of created persons with one high half (75,726 persons), so new countries can bring more.
