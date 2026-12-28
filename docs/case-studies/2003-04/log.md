@@ -1566,3 +1566,35 @@ FM 2008 row of the open items, as it was:
   from a copy of Danilo's records. England built again, 702,496 records, kept as `england_fm24_delivered_2026-12-27_v2.xml`: equal to the first one but for his id.
   New check in `silent_check`, `high_halves_elsewhere`: created persons with the high half of one in another country's file; it found the pair from both sides in the files
   before, none in the four now. The source has 20,499 groups of created persons with one high half (75,726 persons), so new countries can bring more.
+
+## 2026-12-27 - Transfer budgets of the big clubs
+- Spain in the game: Real Madrid starts with a transfer budget of 200,000,000 (file units; 233 M € on screen), Barcelona 101 M, Deportivo 54 M, Valencia 27 M. The file
+  writes the balance (Ccba: CM 03/04's own, 185 / 102 / 47.5 / 56.7 M) and empties the budget (Ctbu), so the game computes it. The FM19 original has the same values and
+  its day-one save the same problem: 175 / 134 / 38 / 62 M. No transfer budget was found in CM 03/04's club records.
+- A budget that is filled seems to be respected: Atlético, whose Ctbu no source touches, has FM24's 4.29 M. Left as it is (user): no budget written, no balance changed
+  (Leeds -155 M is the author's; eight Brazilian Serie B clubs have the port's 194,272).
+- Other income (Coin): the port keeps or edits one row at 10 clubs. In the game's calendar 2023/24 is 2003/04, so Real Madrid's 2021-2024 (66 M) is 2001-2004; only
+  Liverpool's (40 M, 2027-2032) starts after the game. The others: Getafe, Juventus, Napoli, Treviso, Internacional, Burnley, Cardiff, West Bromwich.
+- Rules to drop these rows and to empty Deportivo's wage budget of the other players (Crmb, FM24's 5,144 a week) were tried and undone: income and budgets stay as they
+  are (user).
+
+## 2026-12-28 - Brazil in the game (`brazil_fm24_delivered_2026-12-27.xml`)
+- No failed change in the editor (user). Day-one save against the file: deleted persons present 0, position differences 0, favourites / disliked 52 of 52 lists,
+  players of the three divisions loaded 1,879 of 1,880.
+- The one not loaded: Rodolfo Bispo Dantas (Fluminense, CA 127, 120715568212507962), only an empty record in the save. The high half of his id, 28106283, is the id of a base person whom
+  the Empty Database deletes and the file does not touch; he is the only created person of the four files like that. Daryl Clare (England) has a deleted base person's id too
+  (Widdrington), but the file re-creates that one, and both were in England's day-one save. Likely cause, not proven: the deletion of the base person takes the created one. OPEN.
+- Six persons not in the game, all deleted by the Empty Database and at clubs outside the divisions: Ferretti (Toluca), Adilson (Dalian), Fernando Rech (Parramatta), Luiz Antônio
+  (MyPa), Renan (CFZ), Leandro Damião (Hermann Aichinger). Of 39 such persons outside a division 33 are loaded.
+  The game trims persons of clubs outside the loaded divisions: a created one leaves an empty record in the save, a base person the Empty Database deleted leaves nothing (no exception in
+  the four day-one saves). Why it keeps one and drops another is not known (Marcos Rocha, alone at Democrata SL, is loaded).
+- User: put them at the next club of the career, reputation left to the game. `young_players/brazil.csv`: Renan CFZ → Botafogo (2007), Leandro Damião Hermann Aichinger →
+  Internacional (2009; Marcílio Dias and Tubarão, 2008, are outside the divisions too). `brazil_young.xml` written again, only the two clubs differ; no XML built yet.
+  The other four stay: their clubs are those of 2003/04, and FM13 has no later club in the divisions for them (Ferretti has no career there).
+  The same for the three other young players the game trimmed (user): Diguinho Canoas → Internacional (2003), Ramón Vitória (ES) → Internacional (2006), João Filipe Mesquita →
+  Figueirense (2009). The 16 others of the list at clubs outside the divisions were loaded and stay.
+- The other 25 players of CA 100+ "not found" are outside the divisions, nearly all abroad, and have only an empty record, like others at clubs that are not loaded.
+- Reputation: 44 values of 24 players are higher in the game than in the file, none lower. The "duplicate" Paulinho = two persons (Atlético Mineiro, Aarau).
+- Rodolfo gets a high half of his own (user; `fmretro/created_ids.py`, 9183221864148401466), no XML built. He is in `fm19_fm23_match.json` under the source's uid, unlike the four before
+  him: `fm19_match` writes the new ids too, else he would lose what comes from FM19. The prepared data of Brazil changed in place, dates kept. New check in `silent_check`,
+  `deleted_high_halves`: it finds him in Brazil's present file and nobody in the other three. Whether the new id brings him into the game: next day-one save.
