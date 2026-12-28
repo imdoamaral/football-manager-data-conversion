@@ -5,6 +5,7 @@ import unittest
 from unittest import mock
 
 from fmretro import db_profile as DB
+from fmretro.created_ids import OWN_HIGH_HALF
 from retro2003.layer.persons import FM13_SHIFT
 from retro2003 import silent_check as Q
 from tests import records as S
@@ -52,8 +53,8 @@ class Checks(unittest.TestCase):
             for country, people in (("spain", (PERSON,)), ("brazil", (PERSON, 102 * S.MULT)), ("italy", (103 * S.MULT,))):
                 with open(os.path.join(folder, f"{country}_fm24_final.xml"), "w", encoding="utf-8") as f:
                     f.write("".join(S.number(u, "Phes", 180) + "\n" for u in people))
-            self.assertEqual(Q.other_files("spain", [PERSON]), {PERSON: ["brazil"]})
-            self.assertEqual(Q.other_files("italy", [103 * S.MULT]), {})
+            self.assertEqual(Q.other_files(Q.built_elsewhere("spain"), [PERSON]), {PERSON: ["brazil"]})
+            self.assertEqual(Q.other_files(Q.built_elsewhere("italy"), [103 * S.MULT]), {})
 
     def test_affiliations_of_a_club_no_longer_extinct(self):
         edits = [S.NOT_EXTINCT, S.AFFILIATION_EDITED]
@@ -87,6 +88,13 @@ class SharedHighHalf(unittest.TestCase):
     def test_two_created_persons(self):
         verza, canella, clare, widdrington = 3558242564055669964, 3558242564057666261, 8615392865205984, 8615390865169319
         self.assertEqual(Q.shared_high_halves([canella, verza, clare, widdrington]), [[verza, canella]])
+
+    def test_in_the_files_of_two_countries(self):
+        """Paul Scally (England) and Danilo Larangeira (Brazil); a pair inside one file and a person in both files are other checks."""
+        scally, danilo, verza, canella = 1564610717597477925, 1564610717597466168, 3558242564055669964, 3558242564057666261
+        elsewhere = {"brazil": {danilo, PERSON}, "spain": {verza, canella}}
+        self.assertEqual(Q.high_halves_elsewhere(elsewhere, [scally, PERSON]), [(scally, danilo, "brazil")])
+        self.assertEqual(Q.high_halves_elsewhere(elsewhere, [OWN_HIGH_HALF[scally], PERSON]), [])
 
 
 if __name__ == "__main__":

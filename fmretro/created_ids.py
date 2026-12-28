@@ -5,7 +5,7 @@ Persons of the source whose id must change before anything reads it.
 The merge of FM24 keeps the high half of a created person's uid and gives a new low half; of two created persons with the same high half only
 one is in the game (Spain's and England's day-one saves, 2026-12-27). The one that was lost gets a high half of his own, drawn once and
 not in use in the source, in the four built files, in Spain's save or among FM24's ids. The low half stays, and with it every DBID.
-retro2003/silent_check.py finds new pairs.
+retro2003/silent_check.py finds new pairs, inside a file and between the files of two countries.
 """
 import re
 
@@ -13,6 +13,7 @@ OWN_HIGH_HALF = {
     3558242564055669964: 5597521580549119180,        # Verza (José Antonio García Rabasco), Villarreal; the other: Roberto Canella
     1869900313006865843: 3695715224346328499,        # Chris Smith; the other: Peter Cavanagh
     192493534194361874: 8437085787496310290,         # Daryl Allen; the other: Steve Daly
+    1564610717597477925: 2269134715924163621,        # Paul Scally, chairman of Gillingham; the other: Danilo Larangeira, in Brazil's file
 }
 _UID_RE = re.compile(r'(?<=")(?:%s)(?=")' % "|".join(map(str, OWN_HIGH_HALF)))
 

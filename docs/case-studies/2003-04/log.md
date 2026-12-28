@@ -1562,3 +1562,7 @@ FM 2008 row of the open items, as it was:
     `silent_check` looks inside one file only.
   - Stadiums (type 21) share ids with clubs: 1134 is a Swedish stadium (Eyravallen), taken as Gualdo's, and 1120 is taken as Cesena's and as Guardiola's; both are in Spain's
     and in Italy's file with the same values.
+- Repaired the same day (user): Scally gets a high half of his own (`fmretro/created_ids.py`), not in use in the source, the four built files or FM24. The port had made him
+  from a copy of Danilo's records. England built again, 702,496 records, kept as `england_fm24_delivered_2026-12-27_v2.xml`: equal to the first one but for his id.
+  New check in `silent_check`, `high_halves_elsewhere`: created persons with the high half of one in another country's file; it found the pair from both sides in the files
+  before, none in the four now. The source has 20,499 groups of created persons with one high half (75,726 persons), so new countries can bring more.

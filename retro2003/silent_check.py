@@ -33,6 +33,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - the port's "duplicate person" operation, which the editor runs (the second Luis Enrique)
     - a person with records in the built file of another country too: the last import wins (Joãozinho, whom Spain's file deleted and
       Brazil's completes)
+    - two created persons with one high half of the id, in this file (Verza) or in the files of two countries (Paul Scally)
   in the game (only with a save of a game started with the file)
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
     - a favourite / disliked person under his FM24 id who is missing from the club's list
@@ -412,18 +413,33 @@ def foreign_squads(country: str, squad: typing.Mapping[int, int]) -> dict[int, i
     return {club: n for club, n in squad.items() if n >= FOREIGN_SQUAD and nations.get(str(club), nation) != nation}
 
 
-def other_files(country: str, uids: typing.Iterable[int]) -> dict[int, list[str]]:
-    """{person: the other countries whose built file has records of his}."""
-    uids, res = set(uids), collections.defaultdict(list)
+def built_elsewhere(country: str) -> dict[str, set[int]]:
+    """{other country: the persons its built file has records of}."""
+    res = {}
     for path in sorted(glob.glob(DB.ref("rosters", "*.json"))):
         other = os.path.basename(path)[:-5]
         built = DB.out(f"{other}_fm24_final.xml")
-        if other == country or not os.path.exists(built):
-            continue
-        with open(built, "rb") as f:
-            for u in uids & set(map(int, PERSON_UID.findall(f.read()))):
-                res[u].append(other)
+        if other != country and os.path.exists(built):
+            with open(built, "rb") as f:
+                res[other] = set(map(int, PERSON_UID.findall(f.read())))
     return res
+
+
+def other_files(elsewhere: dict[str, set[int]], uids: typing.Iterable[int]) -> dict[int, list[str]]:
+    """{person: the other countries whose built file has records of his}."""
+    uids, res = set(uids), collections.defaultdict(list)
+    for other, persons in elsewhere.items():
+        for u in uids & persons:
+            res[u].append(other)
+    return res
+
+
+def high_halves_elsewhere(elsewhere: dict[str, set[int]], uids: typing.Iterable[int]) -> list[tuple[int, int, str]]:
+    """(person, person of another country's file, country) of the created persons with one high half: with both countries in one merge one of
+    them is lost (Paul Scally, England, whom the port made from a copy of Brazil's Danilo Larangeira; 2026-12-27)."""
+    uids = set(uids)
+    return [(u, v, other) for other, persons in elsewhere.items()
+            for group in shared_high_halves(uids | persons) for u in group if u in uids for v in group if v in persons and v != u]
 
 
 def affiliations_without_mark(records: list[str]) -> dict[int, int]:
@@ -583,7 +599,8 @@ def main():
     for u, p in persons.items():
         if "COPY" in p:
             found["duplicate person operation"].append(who(u))
-    for u, others in other_files(country, persons).items():
+    elsewhere = built_elsewhere(country)
+    for u, others in other_files(elsewhere, persons).items():
         found["person in the file of another country too"].append(f"{who(u)} ({u}): {', '.join(others)}")
     changed = collections.defaultdict(list)
     for u, position, in_file, in_editor in position_order(records):
@@ -653,6 +670,8 @@ def main():
         found["B team without its main club (affiliations cleared)"].append(f"{team} ({link['team']}): {club} ({link['club']})")
     for group in shared_high_halves(u for u in persons if u not in deleted):
         found["created persons with the same high half of the id: the merge keeps one"].append(" / ".join(f"{who(u)} ({u})" for u in group))
+    for u, v, other in high_halves_elsewhere(elsewhere, (u for u in persons if u not in deleted)):
+        found["created person with the high half of one in another country's file: one is lost with both in one merge"].append(f"{who(u)} ({u}) / {v}, {other}")
     for club, prop, u in sorted(twice(intended)):
         found["created person among the club's legends / icons and favourites: shows twice"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
     for club, prop, u in sorted(lost_legends(intended)):
