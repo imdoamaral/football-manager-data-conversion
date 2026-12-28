@@ -113,7 +113,7 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
   date, when the pair has one, comes first.
 - Career of CM 03/04 (`cm0304_history`, seasons before 2003, no competition) for a person the file creates whose history is empty. An existing
   history is not completed here (missing seasons: `layer.career_gaps`, above). Pair proved by the id shared with FM 2008 / FM13, or by full name and birth date.
-  With a career, the rule of the club legends (joined from 2000/01 on = deleted) reaches more persons; namesakes are told apart by the id.
+  With a career, the rule of the club legends (joined from 2003/04 on = deleted; until 2026-12-28 from 2000/01) reaches more persons; namesakes are told apart by the id.
 - Alternative stadiums (`Calt`) cleared where the file changes the club's stadium. Affiliations (`Cafl`) only where the original clears them; after our clear FM24's reserve teams are linked again (`layer/affiliations.py`).
 - Club legends / icons: deleted when the person came to the club from 2003 on by FM24's career, else FM13's, whether or not he is in the file.
 - Two created persons with the same high half of the uid: the merge keeps one, so one of them gets a high half of his own in the split (`fmretro/created_ids.py`;
