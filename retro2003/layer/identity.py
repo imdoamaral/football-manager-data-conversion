@@ -109,6 +109,11 @@ def create_absent_persons(country, out, stats):
              if m and m.group(2) in (IDENT_PROPS["Pfna"], IDENT_PROPS["Psna"], IDENT_PROPS["Pcna"])}
     ghost = {u for u in absent if u // MULT in ORPHAN_ABSENT and u not in named and str(u // MULT) not in f23
              and not ((f19.get(str(u // MULT)) or {}).get("Psna") or (f19.get(str(u // MULT)) or {}).get("Pcna"))}
+    # the few without a copy anywhere in the port are created with FM 2008's name (Emerson Pereira 308073, user 2026-12-28)
+    named08 = fm08_names(country)
+    saved = {u for u in ghost if str(u // MULT) in named08}
+    ghost -= saved
+    stats["absent orphans without a copy: named by FM 2008"] += len(saved)
     if ghost:
         out = [r for r in out if not ((m := key.search(r[:400])) and int(m.group(1)) in ghost)]
         stats["absent orphans without a name anywhere: persons dropped"] = len(ghost)
@@ -134,6 +139,16 @@ def create_absent_persons(country, out, stats):
             ABSENT_CREATED.add(u)
         res.append(r)
     return absent_person_fill(country, res, stats)
+
+
+def fm08_names(country: str) -> dict[str, dict]:
+    """{person id: {Pfna, Psna, Pcna, Pnti}} of retro2003/fm08_names.py; empty before its first run."""
+    path = DB.src(f"{country}_fm08_names.json")
+    if not os.path.exists(path):
+        print(f"  FM 2008 names: {path} missing - run python -m retro2003.fm08_names {country}")
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 ABSENT_CREATED = set()
@@ -162,7 +177,7 @@ def absent_person_fill(country, out, stats):
     f23 = json.load(open(p23, encoding="utf-8")) if os.path.exists(p23) else {}
     p23p = DB.src(f"{country}_fm23_persons.json")
     fm23 = json.load(open(p23p, encoding="utf-8")) if os.path.exists(p23p) else {}
-    squad = SQUAD_MISSING
+    squad, named08 = SQUAD_MISSING, fm08_names(country)
     for u in ABSENT_CREATED | set(squad):
         pid = str(u // MULT)
         p19 = dict(f19.get(pid) or {})
@@ -177,6 +192,8 @@ def absent_person_fill(country, out, stats):
                 p[k] = v
         if not (p.get("Psna") or p.get("Pcna")) and pid in f23:
             p.update(dict(zip(("Pfna", "Psna", "Pcna"), f23[pid])))   # names: FM23 save (Filipe da Costa)
+        if not (p.get("Psna") or p.get("Pcna")) and pid in named08:       # Emerson Pereira: in no save
+            p.update({k: v for k, v in named08[pid].items() if v and not p.get(k)})
         if not p:
             continue
         b, h = PB.Builder(u), have[u]

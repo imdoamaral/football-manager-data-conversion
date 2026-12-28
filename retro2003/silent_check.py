@@ -19,6 +19,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player at a club without a career row, a lone clear included, whom FM13 can fill (Fàbregas; layer.careers.empty_careers)
     - a player at a club with no name, or whose contract ends before the game starts
     - an attribute of 100 or more: a typing error the game does not cut to 20 but reads as another number (Paul Ince, leadership 199 -> 16)
+    - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
     - a season the port writes for a person it creates and the file does not have (Carboni, Roma 1990-1996; layer.port_history)
@@ -76,6 +77,7 @@ from retro2003 import editor_edits
 from retro2003 import attributes
 from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
+from retro2003.layer.identity import fm08_names
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
@@ -709,6 +711,9 @@ def main():
         gone = {int(x) for x in json.load(f)}
     for u in deleted_high_halves((u for u in persons if u not in deleted), gone):
         found["created person with the id of a deleted base person as the high half: not in the game"].append(f"{who(u)} ({u}) / {u >> 32}")
+    for pid, v in fm08_names(country).items():
+        if int(pid) * MULT not in names:
+            found["person without a copy whom FM 2008 names: not in the file"].append(f"{v['Pfna']} {v['Psna']} ({pid})")
     for club, number in retired_numbers_that_stay(records, gone):
         found["retired number that stays after the merge: blocked in the game"].append(f"club {club}: {number}")
     for club, prop, u in sorted(twice(intended)):

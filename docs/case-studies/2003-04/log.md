@@ -1646,3 +1646,21 @@ FM 2008 row of the open items, as it was:
   - Baros: recommended CA 145 for 154, the game raises him by 0.6. Chris Smith (two) and Daryl Allen are in the game: their own ids work.
   - New check `typing_errors`: attributes of 100 or more. The game cuts 21 to 99 to 20 (525 such values in England, 142 in Italy, most of them feet of 43 and 22), but 144 -> 8, 199 -> 16. Four in England
     (Paul Ince PDld 199, Ryan King PDri 144, Colin Flood PDlf 343, Mike White PDri 343), none in the other three. NOT repaired.
+
+## 2026-12-28 - Brazil's data made again (no XML built)
+- The 13 data steps before the build, compared with a copy of the files before: 29 equal, 1 with the same content in another order. What changed:
+  - `brazil.xml`: only the contract of the five young players who got another club (Diguinho, Ramon, Renan, Joao Filipe, Leandro Damiao).
+  - Fabricio Carvalho (104339 in the source, merged by the build with 1036299555245964760): FM13, FM 2008 and CM 03/04 data now under the id that stays, so the next build gives them to him.
+  - Emerson Pereira (308073) out of the FM 2008 data, four ids no built file has out of `fm24_db_persons.json`.
+  - Rodolfo: the readers of the built file (`fm13_db_reader`, `fm08_db_reader`, and `cm0304_history` after them) wrote his old id again, as the XML of 2026-12-27 still has it. Corrected in the three
+    jsons with `with_own_ids`. The same happens at any new run before the next build; after it the built file has the new id.
+- Persons left out for lack of a name (user: rule with a test, no XML built). An absent orphan no source names is dropped, as the port has him again under another id (user 2026-12-12). New script
+  `retro2003.fm08_names`: those who have no copy get FM 2008's name and nation (same id and birth date there) and are created.
+  - Emerson Pereira da Silva (308073, CA 133, club 120064 outside the four countries): no copy, comes into Brazil's file. Tried with `--uids` in a temporary folder: created with name, nation, club, attributes.
+    The readers of the built file were run for him alone on that file, and his entries added to `brazil_fm08.json` (personality) and `brazil_cm0304_history.json` (two rows of 2000), so one
+    build is enough; FM13 does not have him. `cm0304_history` now takes the base persons the build creates (`fm08_names`) too, not only the port's created ones.
+    As with Rodolfo, a new run of these two readers before Brazil's next build loses his entries.
+  - Stephen Thomas (108294) and Julian Watts (2005865), thought to be the same case, are copies: Steve Thomas (2198323873669496231, already in England's file) and Julian Watts
+    (1819751463196606486, same club, outside the four countries). So the copy is looked for in the whole port and by any word of the name.
+  - Found by the rule in England, for its next build: Leigh Cowlishaw (1201468), Mark Proctor (4000618), Derek Shaw (5108104), all three staff without CA. Italy and Spain: nobody.
+  - Test: `tests/test_fm08_names.py`. New check in `silent_check`: a person of `<country>_fm08_names.json` who is not in the file.

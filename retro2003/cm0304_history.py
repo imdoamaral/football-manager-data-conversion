@@ -2,7 +2,8 @@
 cm0304_history.py
 Careers of the Championship Manager 03/04 original database for the players the port created: most have no history row there
 (user, 2026-12-24: Marques, seen in a game of Brazil). layer.careers.cm0304_careers writes them only for the players whose history
-is empty; a history that exists is never touched.
+is empty; a history that exists is never touched. The base persons the build creates with FM 2008's name (fm08_names.py) count as created
+(Emerson Pereira 308073, 2026-12-28).
 
 The pair player - CM 03/04 person needs a proof, one candidate on each side:
     - the id of his FM 2008 / FM13 pair (the ids are the same in the three databases) and names or birth date that agree
@@ -22,19 +23,21 @@ from retro2003 import attributes as A
 from retro2003 import cm0304_find as F
 from retro2003 import cm0304_reader as P
 from retro2003 import fm13_db_reader as X
+from retro2003.layer.identity import fm08_names
 
 MULT = 2 ** 32 + 1
 
 
-def pairs(persons, cm, known):
-    """{uid: (CM 03/04 id, rule)}. persons: {uid: (first, surname, common, birth date)}, known: {uid: ids of other databases}."""
+def pairs(persons, cm, known, base=frozenset()):
+    """{uid: (CM 03/04 id, rule)}. persons: {uid: (first, surname, common, birth date)}, known: {uid: ids of other databases},
+    base: the base persons (uids) the build creates."""
     by_name = collections.defaultdict(list)
     for i, v in cm.items():
         if v["birth"]:
             by_name[X.norm(" ".join(n for n in v["names"][:2] if n))].append(i)
     hit = {}
     for u, (f, s, c, dob) in persons.items():
-        if u % MULT == 0 or not dob:
+        if u % MULT == 0 and u not in base or not dob:
             continue
         day = dob.isoformat()
         for i in known.get(u, ()):
@@ -54,7 +57,7 @@ def pairs(persons, cm, known):
             if cand:
                 break
     claimed = collections.Counter(i for i, _ in hit.values())
-    return {u: (i, how) for u, (i, how) in hit.items() if claimed[i] == 1 and i * MULT not in persons}
+    return {u: (i, how) for u, (i, how) in hit.items() if claimed[i] == 1 and (i * MULT not in persons or i * MULT == u)}
 
 
 def main():
@@ -67,7 +70,8 @@ def main():
         for k, v in (json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}).items():
             if v.get(field):
                 known[int(k) * MULT if int(k) < 2 ** 32 else int(k)].append(v[field])
-    hit, career = pairs(persons, F.cm_players(), known), P.careers()
+    base = {int(k) * MULT for k in fm08_names(country)}
+    hit, career = pairs(persons, F.cm_players(), known, base), P.careers()
     clubs = set(json.load(open(DB.src("fm24_club_ids.json"), encoding="utf-8")))
     clubs = {int(c) for c in clubs}
     out, stats, absent = {}, collections.Counter(), collections.Counter()

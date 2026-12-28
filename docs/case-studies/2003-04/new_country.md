@@ -53,7 +53,7 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
 4. `python -m retro2003.fm23_save_reader <country>`
 5. A new country first needs `python -m retro2003.fm24_club_relations --fm13 <country>` (the build stops without its json).
    `python -m retro2003.fm24_layer <country>` (first build: the readers below read it)
-6. `python -m retro2003.fm23_history "<FM23 save>" <country>` · `python -m retro2003.fm13_db_reader <country>`
+6. `python -m retro2003.fm23_history "<FM23 save>" <country>` · `python -m retro2003.fm08_names <country>` (FM 2008's name for the persons nobody names and who have no copy) · `python -m retro2003.fm13_db_reader <country>`
 7. `python -m retro2003.fm24_save_relations "<FM24 save>" <country>`
    (both read the FM13 json)
    FM24 save = the one with every league loaded ('Todas as ligas', 47,226 clubs), not 'Ligas Jogaveis'

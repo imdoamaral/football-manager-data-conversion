@@ -63,6 +63,7 @@ class Step(typing.NamedTuple):
 XML, FINAL = "src/{c}.xml", "out/{c}_fm24_final.xml"
 IDENTITY, FM23, CREATED = "src/{c}_fm24_identity.json", "src/{c}_fm23_persons.json", "src/{c}_fm23_created_persons.json"
 FM13, FM08, FM19 = "src/{c}_fm13.json", "src/{c}_fm08.json", "src/fm19_save_persons.json"
+NAMES08 = "src/{c}_fm08_names.json"
 RELATIONS, LEGENDS = "src/{c}_fm24_club_relations.json", "src/{c}_fm24_legends.json"
 ROSTER, NATION, CLUBS = "ref/rosters/{c}.json", "ref/nations/{c}.json", "ref/clubs/{c}.json"
 CM_PLAYERS, YOUNG = "ref/cm0304_players/{c}.csv", "ref/young_players/{c}.csv"
@@ -95,6 +96,7 @@ STEPS = (
     Step("retro2003.fm23_save_reader", "{c}", (XML, "SAVE", IDENTITY, FM19, ROSTER), (CREATED, FM23, "src/{c}_fm23_squad_check.json")),
     Step("retro2003.fm23_history", FM23_SAVE + " {c}", (XML, "SAVE", FM19, "src/fm19_history_blocks.json"),
          ("src/{c}_fm23_history.json", "src/{c}_fm19_check.json", "src/{c}_orphans.json"), unjudged=("src/{c}_history_missing.json",)),
+    Step("retro2003.fm08_names", "{c}", (XML, "MASTER", FM19, IDENTITY, "src/{c}_fm23_names.json", "src/{c}_orphans.json"), (NAMES08,)),
     Step("retro2003.fm13_db_reader", "{c}", (IDENTITY, FM23), (FM13,), optional=("ref/fm13_matches/{c}.csv",), unjudged=(FINAL, DOB)),
     Step("retro2003.fm24_save_relations", FM24_SAVE + " {c}", (FM13, IDENTITY, ROSTER),
          ("src/{c}_fm24_relations.json", "src/{c}_fm24_jobs.json"), unjudged=(CLUB_IDS,)),
@@ -102,14 +104,14 @@ STEPS = (
     # opens the FM23 persons too, for the names, but keeps only the ids
     Step("retro2003.fm24_db_reader", "", ("src/*_fm24_identity.json",), ("src/fm24_db_persons.json",), unjudged=(FINAL, FM23, DOB)),
     Step("retro2003.fm24_club_relations", "--fm13 {c}", (RELATIONS, LEGENDS), ("src/{c}_fm13_careers.json",)),
-    Step("retro2003.cm0304_history", "{c}", (FM13, FM08, IDENTITY, FM23), ("src/{c}_cm0304_history.json",), unjudged=(FINAL, DOB, CLUB_IDS)),
+    Step("retro2003.cm0304_history", "{c}", (FM13, FM08, IDENTITY, FM23, NAMES08), ("src/{c}_cm0304_history.json",), unjudged=(FINAL, DOB, CLUB_IDS)),
     Step("retro2003.cm0304_clubs", "{c}", (CLUBS, ROSTER), ("src/{c}_cm0304_clubs.json",), only_with=CLUBS),
     Step("retro2003.fm24_layer", "{c}",
          (XML, "VALIDATION_XML", FM19, "src/fm19_history_blocks.json", "src/fm19_fm23_match.json", "src/{c}_fm19_compare.json", IDENTITY,
           "src/{c}_fm23_names.json", "src/{c}_fm24_club_history.json", "src/{c}_fm24_club_links.json", "src/{c}_fm24_club_records.json",
           LEGENDS, RELATIONS,
           "src/{c}_save_comp_history.json", "src/{c}_national_history.json", CREATED, FM23, "src/{c}_fm23_squad_check.json",
-          "src/{c}_fm23_history.json", "src/{c}_fm19_check.json", "src/{c}_orphans.json", FM13, "src/{c}_fm24_relations.json",
+          "src/{c}_fm23_history.json", "src/{c}_fm19_check.json", "src/{c}_orphans.json", NAMES08, FM13, "src/{c}_fm24_relations.json",
           "src/{c}_fm24_jobs.json", FM08, "src/fm24_db_persons.json", "src/{c}_fm13_careers.json", "src/{c}_cm0304_history.json",
           ROSTER, NATION),
          (FINAL,),
@@ -122,7 +124,7 @@ STEPS = (
     Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
                                            "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
-                                           FM19, FM23, "src/empty_db_deleted.json"), ("out/{c}_silent_check.md",),
+                                           NAMES08, FM19, FM23, "src/empty_db_deleted.json"), ("out/{c}_silent_check.md",),
          optional=(CLUBS,), unjudged=(CLUB_IDS,)),
 )
 
