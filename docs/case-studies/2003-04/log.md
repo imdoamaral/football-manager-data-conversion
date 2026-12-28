@@ -1530,3 +1530,14 @@ FM 2008 row of the open items, as it was:
   276 were born 1970-1974, so FM 2008 may show veterans near the end; not proven, and some originals may be too high.
 - Rule (user): FM 2008 no longer lowers natural fitness, whatever the birth year; it still raises it, and FM13's rule is unchanged. Replayed on the four
   countries' `<country>_balancing.csv`: only those 515 values change. Test: `tests/test_balancing.py`. In the next builds of the four countries.
+
+## 2026-12-27 - Spain built with the owners by nation (fourth delivery)
+- `retro2003.fm24_nations` run (84,255 clubs, 636,219 persons); Spain split again, all its readers run again, built with `--balance-players`: 382,112 records, kept as
+  `spain_fm24_delivered_2026-12-27_v4.xml`. Person and club checks 0; `silent_check`: only the known leftovers. Not imported yet.
+- Against the third delivery: Spartak Moscow (1529) and its players out (they wait for Russia's file), with two deleted base persons (485651, 7508952). In: Guardiola,
+  Hierro, Manjarín, Carlos Varela, Barila, Rómoli, Valery Sone. Verza under his own id. Natural fitness of 59 players; club lists of 8 clubs. No person is in the
+  built file of another country.
+- Nolito (67017094) was in no country's file and the build took him from the day-one save, with the PA the save had drawn (174). He comes from the source now: PA -9.
+- Error found by the PERSON CHECK: Belozorov and Bagui (Spartak) came back without a creation record. The readers of FM13 / FM 2008 take their persons from the built file, so
+  one who leaves the country stays in their data for ever. The build now leaves out the readers' persons who are not in the file
+  (`layer.overlay.of_the_file`, with a test); Italy (Mattersburg) and England (Hapoel Petah Tikva) would have had the same.
