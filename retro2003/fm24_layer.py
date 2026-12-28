@@ -27,7 +27,7 @@ Contents (user, 2026-12-06):
      (docs/case-studies/2003-04/merge_rules.md; report fm19_lost_fields.py): career history up to 2002/03, weight, contract
      end, squad / preferred number, caps (senior, U21), hidden attributes (consistency, dirtiness, important
      matches, injury proneness, versatility), wage; personality only for persons the port created (no FM24
-     person behind them).
+     person behind them), and only where no game has him (layer/personality.py).
      - value set in the FM19 XML → the MadScientist's record copied (uid → the FM23 person, dates + 5 years:
        FM19 starts in 2018); FM24 reads FM19-version records (the FM19 file opens in the FM24 editor)
      - value only in the FM19 save → a record of the same property from the FM23 file used as the template
@@ -61,6 +61,9 @@ from retro2003.layer.records import ADDR_ID, FOOTER, HEADER, MULT, PLHS_ID, UID_
 from retro2003.layer.lists import persons_last
 from retro2003.layer.created_legends import created_as_favourites
 from retro2003.layer.positions import natural_position_first
+from retro2003.layer.declared import declare_players, fm24_second_nations
+from retro2003.layer.moves import fm19_moves, lost_in_the_port
+from retro2003.layer.personality import games, one_game_personality
 from retro2003.layer.career_gaps import fill_career_gaps
 from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late
 from retro2003.layer.port import port_file, port_record
@@ -204,6 +207,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = drop_impossible_body(out, stats)
     out = drop_extinct_roster_clubs(country, out, stats)
     out = fm13_records(country, out, stats)
+    out = fm19_moves(out, stats, lost_in_the_port(country))
     out += future_coaches(country, out, stats)
     out = positions_complete(country, out, stats)
     out = favourite_club_duplicates(country, out, stats)
@@ -222,6 +226,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = rebuild_kits(country, out, stats)
     out = cm0304_clubs.complete(country, out, stats)
     out = fill_lost_fields(country, out, stats)
+    out = one_game_personality(out, stats, games(country))              # over the original's, which fill_lost_fields completes
     out = attributes.repair(country, out, stats, prop_id, from_template, ADDR_ID)
     if "--balance-players" in sys.argv:                 # optional extra, off by default
         from extras.player_balancing.balance import balance
@@ -232,6 +237,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = birth_dates(out, stats)
     out = contract_ends(out, stats)
     out = pa_below_ca(out, stats)
+    out = declare_players(out, stats, fm24_second_nations(country))                  # after every rule that writes caps or a second nation
     out = manual_edits(country, out, stats)            # last: the user's editor values win
     out = natural_position_first(out, stats)
     out = late_person_refs_last(out, stats)

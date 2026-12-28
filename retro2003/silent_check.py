@@ -26,6 +26,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a season missing inside a career that FM13 or CM 03/04 give for sure (Paolo Maldini 1984/85; layer.career_gaps)
     - a person in a club's favourites / disliked whom the rule leaves out (Simeone, player and coach, disliked at Athletic)
     - a player of 2003/04 who coaches later without FM13's staff attributes (Luis Enrique; layer.overlay.players_who_coach)
+    - a preferred move the FM19 original has and the port lost (Mascherano; layer.moves)
+    - a personality that is not the one of the most recent game that has the person (Tevez; layer.personality)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
     - a delete of a club's season the editor refuses: another orde than FM24's row, or a position over 127 (Atlético de Rafaela 2013)
@@ -41,7 +43,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
   in the game (only with a save of a game started with the file)
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
     - a favourite / disliked person under his FM24 id who is missing from the club's list
-    - a player's CA, PA, reputations, height, weight, feet, hidden attributes, skin and hair other than the file's (a PA of 12)
+    - a player's CA, PA, reputations, height, weight, feet, hidden attributes, personality, skin and hair other than the file's (a PA of 12)
     - a player who keeps 2003's positions (layer.positions.positions_of_2003) and whose CA-weighted attributes the game lowered by more
       than MAX_DROP on average: more positions cost more CA
     - players of one nation who have another one in the game than the others of that nation
@@ -79,6 +81,9 @@ from retro2003 import attributes
 from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
 from retro2003.layer.identity import fm08_names
+from retro2003.layer.declared import DECLARED, fm24_second_nations, undeclared
+from retro2003.layer.moves import lost_in_the_port, missing_moves
+from retro2003.layer.personality import games, not_from_one_game
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
@@ -108,7 +113,9 @@ NONE32 = 0xFFFFFFFF
 RECORD_FIELDS = {"PHRP": (1, 50), "PCRP": (3, 50), "PWRP": (5, 50), "PCAB": (7, 1), "PPAB": (9, 1),
                  "Pwes": (127, 1), "Phes": (129, 1)}                               # u16 from the start, file value x n
 SMALL_FIELDS = ("PDlf", "PDri", "PDdt", "PDcy", "PDim", "PDij", "PDvt", "PDde")    # u8, 5 x value, 20 at most
-BIRTH_FIELDS = {"Peth": 5, "Phcl": 6, "Phln": 7, "Pskt": 8}                        # u8 from the birth date
+BIRTH_FIELDS = {"Peth": 5, "Phcl": 6, "Phln": 7, "Pskt": 8,                        # u8 from the birth date
+                "Pada": 17, "Pamb": 18, "Ploy": 19, "Ppre": 20, "Ppro": 21, "Pspo": 22, "Ptem": 23, "Pcvy": 24}
+DECLARATION = 122                                                             # u8 from the start: 83 = declared for his country
 BIRTH_NATION = 9                                                                  # u32: the nation's place in the game's table
 LISTS = {"Clgl": "legends", "CIcl": "icons", "Cfvp": "favourites", "Cdsp": "disliked", "Pfvp": "favourite persons"}
 LIST_KIND = {"Cfvp": 1, "Cdsp": 2}          # the list a row of a club's record in the save belongs to
@@ -361,6 +368,8 @@ def game_fields(b, saved, persons):
                 continue                                        # the game takes the stronger foot to 20
             if v and int(v) > 0 and abs(r[offset] / 5 - min(int(v), 20)) >= 2:          # the game moves a 19 to 20
                 res.append((u, field, v, r[offset] / 5))
+        if value(p.get("PnrI")) == str(DECLARED) and r[DECLARATION] != DECLARED:
+            res.append((u, "PnrI", DECLARED, r[DECLARATION]))
         for field, at in BIRTH_FIELDS.items():
             v = value(p.get(field))
             if v and int(v) > 0 and r[born + at] != int(v):               # 0: not known, the game picks one
@@ -601,6 +610,12 @@ def main():
             extinct = {int(old): int(c) for c, old in (json.load(f).get("cm_id") or {}).items() if str(old).isdigit() and int(old) not in playing}
     except FileNotFoundError:
         extinct = {}
+    for u in undeclared(records, fm24_second_nations(country)):
+        found["player with caps not declared for his country"].append(who(u))
+    for u, moves in missing_moves(records, lost_in_the_port(country)).items():
+        found["preferred move of FM19 that the file lacks"].append(f"{who(u)}: {', '.join(moves)}")
+    for u, game in not_from_one_game(records, games(country)):
+        found["personality other than that of the most recent game"].append(f"{who(u)}: {game}")
     for u, p in persons.items():
         club = value(p.get("Pcti"), r'id="Ttea" value="(\d+)"')
         if club and p.get("PCAB"):

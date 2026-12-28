@@ -10,7 +10,7 @@ work the same mechanics apply to every source, the ORDER of sources per field is
 `F17_REPLACED`: the mod's own records of the property are not written).
 | Field | Props | Notes |
 |---|---|---|
-| Personality | Pada, Pamb, Pcvy, Ploy, Ppre, Ppro, Pspo, Ptem | |
+| Personality | Pada, Pamb, Pcvy, Ploy, Ppre, Ppro, Pspo, Ptem | whole from the most recent game that has the person: FM24 → FM13 → FM 2008 → original; an empty field = 0, drawn by the game (user 2026-12-28, `layer/personality.py`; it replaces what the lines below say of the personality) |
 | Positions | Pdls … Pwbr, Pgoa | stored 1 = empty → editor 0 (2001/02 work); FM13 pass writes 0 as 0 (user 2026-12-15: 1 showed as 1 in FM24) - personality 0 too (the game draws it at start); written in the order natural (20) → others → centre back, at least one is 20, goalkeeper 0 for an outfield player and no outfield position for a goalkeeper (2026-12-26, `natural_position_first`) |
 | Feet | PDlf, PDri | |
 | Preferred number | Ppsq | |
@@ -20,7 +20,7 @@ work the same mechanics apply to every source, the ORDER of sources per field is
 **ADD (accumulate)** — the source's rows/flags join the retro ones; nothing the retro data has is removed.
 | Field | Props | Conflict rule |
 |---|---|---|
-| Preferred moves | PM* (u64 bits) | union; bit 49 is a hidden flag, never written as a move (bicycle kick = PMok, bit 23) |
+| Preferred moves | PM* (u64 bits) | union of the port, FM13 (else FM 2008) and, since 2026-12-28, the FM19 original's that the port lost (`layer/moves.py`; not one that hardly ever goes with a move he has); bit 49 is a hidden flag, never written as a move (bicycle kick = PMok, bit 23) |
 | Favourite / disliked persons | Pfvp, Pdsp | target already present → the SOURCE row wins (level, reason, permanent): a set on the existing row (user: "always the most recent FM", Cassano / Inter 100 → 75). Person targets only when the target is one of our persons |
 | Favourite / disliked clubs | Pfvc, Pdsc | same; a disliked club that is the person's retro club is left out — for every person, retro rows too (Cassano / Roma, Vieri / Inter). For persons the Empty Database deletes, FM24's own clubs are written into the file too (the merge loses them; Ronaldo, Messi, user 2026-12-23) |
 | Achievements ("Feitos") | Pacl | added, seasons up to the retro season only |
@@ -35,14 +35,15 @@ save, PbvE).
 ## Order of sources (2003/04 work) — confirmed by the user 2026-12-06
 FM17 is left out of the first flow (user, 2026-12-06): a separate pass at the end, adjusted then.
 FM13 replaces FM17 in that late pass (user, 2026-12-13: wider 2003/04 coverage), with every field of the tables above.
-FM13 decisions (user, 2026-12-13): (a) FM13 REPLACES in every REPLACE field above (personality, positions, feet, preferred number, birth-date fix, staff attributes) - as planned for FM17; ADD fields as above. Hidden attributes (PDcy, PDdt, PDim, PDij, PDvs): FM13 value REPLACES the FM19 / FM23 one - those come from the original 2003/04 mod, taken from CM 03/04, where many values are inflated for FM. Persons absent from FM13 keep the current values. (b) FM13 favourite / disliked PERSONS are NOT taken (user, 2026-12-15): FM13 describes 2012 and its person relations clash with 2003/04 (Totti dislikes Cassano and Capello - his team-mate and coach in 2002/03; Spalletti, Chivu favourites come later). Person relations stay as FM24 / FM19 have them. FM13 favourite / disliked CLUBS are taken with the rule above (a club FM24 already holds → level set on FM24's row, read from an FM24 save by fm24_save_relations.py; own 2003/04 club never disliked). FM17 person relations also left out (user, 2026-12-15: shown on Totti / Cassano - FM17 is 2016/17 and clashes too: Capello disliked, Sampdoria block for Cassano). Person relations stay as FM24 / FM19 have them.
+FM13 decisions (user, 2026-12-13): (a) FM13 REPLACES in every REPLACE field above (positions, feet, preferred number, birth-date fix, staff attributes; personality until 2026-12-28) - as planned for FM17; ADD fields as above. Hidden attributes (PDcy, PDdt, PDim, PDij, PDvs): FM13 value REPLACES the FM19 / FM23 one - those come from the original 2003/04 mod, taken from CM 03/04, where many values are inflated for FM. Persons absent from FM13 keep the current values. (b) FM13 favourite / disliked PERSONS are NOT taken (user, 2026-12-15): FM13 describes 2012 and its person relations clash with 2003/04 (Totti dislikes Cassano and Capello - his team-mate and coach in 2002/03; Spalletti, Chivu favourites come later). Person relations stay as FM24 / FM19 have them. FM13 favourite / disliked CLUBS are taken with the rule above (a club FM24 already holds → level set on FM24's row, read from an FM24 save by fm24_save_relations.py; own 2003/04 club never disliked). FM17 person relations also left out (user, 2026-12-15: shown on Totti / Cassano - FM17 is 2016/17 and clashes too: Capello disliked, Sampdoria block for Cassano). Person relations stay as FM24 / FM19 have them.
 | Kind of field | Order |
 |---|---|
 | Retro (attributes, CA/PA, club, contract, wage, value, reputation) | FM19 patch (MadScientist) ↔ FM23 port, validation decides per category |
 | Lost in the ports (history to 2003, weight, shirt number…) | FM19 patch / FM19 save |
 | Achievements up to 2002/03 (user 2026-12-06, option 2) | FM19 save REPLACES (clear + rebuild) for FM23-base persons the port edits; ADDED for port-created persons; FM24-only pre-2003 rows lost |
 | Player (preferred moves, feet, positions, hidden attributes) | FM19 → FM24 (FM17 later pass) |
-| Real world (personality, relations, favourite clubs) | FM24 → FM19 (personality included: user 2026-12-06) |
+| Real world (relations, favourite clubs) | FM24 → FM19 (user 2026-12-06) |
+| Personality | FM24 → FM13 → FM 2008 → original, never field by field (user 2026-12-28) |
 | Future career (job preference, future coach) | FM13's job (2012), else FM24's (2023). A player of 2003/04 born up to 1973 with a coaching job in either: player and non-player, with FM13's staff attributes and staff CA / PA when FM13 has the CA / PA (`layer.overlay.future_coaches`; the FM24 job counts since 2026-12-27, Luis Enrique). Others: the job preference only |
 Base persons the layer does not touch keep FM24's values automatically.
 The user's manual edits in the FM24 editor (reference/2003/manual_edits/<country>.csv, retro2003.editor_edits) are applied
@@ -98,7 +99,7 @@ the FM19 and FM23 saves when they agree - one alone may hold a number the game d
 4. balancing (it reads the feet, so step 2 comes first). Reputations, caps and feet: the saves only. Visible and hidden attributes no
 source has stay empty: the saves mostly hold drawn numbers (Spain: 66 of 333 equal in both).
 
-FM 2008 overlay (user 2026-12-16; since 2026-12-24 `retro2003.fm08_db_reader`, `layer.overlay.fm08_fill`): source = the game's own database, patch 8.0.2, completed by the release database for players the patch retired. It replaced a 2007/08 retro XML built on it (90 % of the attributes and 91 % of the staff attributes equal, the XML 0.04 higher on average). It fills, per person, only the groups FM13 gives no value for: positions, feet, hidden attributes (taken as FM 2008 has them, aged 4 years - Maldini's injury proneness 17), preferred moves, personality (only when FM13 has none; a partial FM 2008 personality = those fields only), staff attributes / CA / PA (non-players in 2003/04). Fields FM 2008 does not name are not touched. Players, coaches and directors. Order (user 2026-12-16): FM23 port / FM19 → FM13 → FM 2008 (only the groups FM13 left empty; FM 2008 never replaces an FM13 value).
+FM 2008 overlay (user 2026-12-16; since 2026-12-24 `retro2003.fm08_db_reader`, `layer.overlay.fm08_fill`): source = the game's own database, patch 8.0.2, completed by the release database for players the patch retired. It replaced a 2007/08 retro XML built on it (90 % of the attributes and 91 % of the staff attributes equal, the XML 0.04 higher on average). It fills, per person, only the groups FM13 gives no value for: positions, feet, hidden attributes (taken as FM 2008 has them, aged 4 years - Maldini's injury proneness 17), preferred moves, staff attributes / CA / PA (non-players in 2003/04). Fields FM 2008 does not name are not touched. Players, coaches and directors. Order (user 2026-12-16): FM23 port / FM19 → FM13 → FM 2008 (only the groups FM13 left empty; FM 2008 never replaces an FM13 value).
 
 Positions (user 2026-12-18): a player the file gives positions gets all 14; a position no source names is 0 (`layer.fields.positions_complete`). History of FM19 base stubs revived by the MadScientist: the FM19 XML's rows, not the FM19 save block (`fm19_lost_fields.stub_history`).
 

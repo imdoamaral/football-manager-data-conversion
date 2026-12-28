@@ -9,6 +9,7 @@ import re
 
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
+from retro2003.layer.personality import FIELDS as PERSONALITY
 from retro2003.layer.persons import ORPHAN_ABSENT, file_persons, save_type
 from retro2003.layer.positions import POSITIONS
 from retro2003.layer.records import FM24_VERSION, MULT, PCTI_ID, PTYP_ID, PWES_ID, UID_RE, fourcc, from_template, prop_id, to_fm24
@@ -351,12 +352,13 @@ def fill_lost_fields(country, out, stats):
     the balancing (which reads the feet). Sources (user 2026-12-24): a value the FM19 and the FM23 saves agree on -
     one save alone may hold a number the game drew - then FM24's own database (fm24_db_reader), which never does.
         full name, hair colour, preferred number      FM24 (full name: else the FM19 save)
-        ethnicity, skin, personality                  the saves, else FM24
+        ethnicity, skin                               the saves, else FM24
+        personality                                   the saves only; a game that has him comes after (layer/personality.py)
         height, weight                                the saves, else FM 2008, FM13, FM24 (order of 2026-12-20)
         feet, reputations, caps                       the saves only: FM24's are of 2023 or missing
         staff attributes, staff CA / PA               FM24, non-players the file gives fewer than 5
     Not filled: visible and hidden attributes without a source (mostly drawn in the saves), hair length (user's rule),
-    Porl (preferred role) and PnrI, which one save alone has.
+    Porl (preferred role), which one save alone has. PnrI (declared for his country) comes from the caps: layer/declared.py.
     Also: hair colours this module wrote in the scale of FM19 (1-6) go to FM24's (2 x old + 5), and 255 (= not set) in
     hair or skin is dropped."""
     from fmretro import person_builder as PB
@@ -404,8 +406,8 @@ def fill_lost_fields(country, out, stats):
         for prop in ("Peth", "Pskt"):
             x = agreed(prop, low=0)
             val[prop] = d.get(prop) if x is None else x
-        for prop in PERSONALITY_PROPS:
-            val[prop] = agreed(prop, "personality", high=20) or (d.get("personality") or {}).get(prop)
+        for prop in PERSONALITY:
+            val[prop] = agreed(prop, "personality", high=20)
         for prop, low, high in (("Phes", 140, 220), ("Pwes", MIN_WEIGHT, 130)):
             val[prop] = agreed(prop, low=low, high=high) or e.get(prop) or g.get(prop) or d.get(prop)
         for prop in ("PWRP", "PHRP", "PCRP"):
@@ -431,7 +433,7 @@ def fill_lost_fields(country, out, stats):
                 w.rec(prop, [f'<integer id="new_value" value="{x}"/>', '<unsigned id="odvl" value="0"/>'])
             else:
                 w.integer(prop, round(x), -1 if prop in ("Peth", "Pskt") else 0)
-            stats[f"lost fields: {'staff attributes' if prop[0] == 'N' else 'personality' if prop in PERSONALITY_PROPS else prop} written"] += 1
+            stats[f"lost fields: {'staff attributes' if prop[0] == 'N' else 'personality' if prop in PERSONALITY else prop} written"] += 1
         new += [to_fm24(r) for r in w.out]
     return res + new
 
@@ -454,6 +456,3 @@ def drop_impossible_body(out, stats):
                 continue
         res.append(r)
     return res
-
-
-PERSONALITY_PROPS = ("Pada", "Pamb", "Pcvy", "Ploy", "Ppre", "Ppro", "Pspo", "Ptem")

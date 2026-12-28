@@ -5,7 +5,8 @@ full name, height, appearance, personality, preferred number are lost. This read
 never drawn by the game:
 
     python -m retro2003.fm24_db_reader
-    → output/2003/src/fm24_db_persons.json   {person id: {property: value}}, base persons of every country's file
+    → output/2003/src/fm24_db_persons.json   {person id: {property: value}}, base persons of every country's file, and under their
+                                             FM24 id those the port created again (the ids of their FM13 / FM 2008 pairs)
 
 layer.fields.fill_lost_fields decides which of them are written. Layout: docs/formats/fm24_save.md (installed database).
 """
@@ -21,6 +22,7 @@ import numpy as np
 import zstandard
 
 from fmretro import db_profile as DB
+from fmretro.fm21_save_reader import to_date
 from retro2003 import fm13_db_reader as X
 from retro2003 import fm24_club_relations as F
 
@@ -104,6 +106,7 @@ def person(r, position):
     hit = identity(r)
     if hit:
         k, name = hit
+        v["dob"] = str(to_date(*struct.unpack_from("<HH", r, k)))
         if name:
             v["Pfln"] = name
         v.update({p: r[k + j] for p, j in (("Peth", 5), ("Phcl", 6), ("Pskt", 8)) if r[k + j] != 255})
@@ -122,6 +125,9 @@ def main():
     wanted = {int(k) for p in glob.glob(DB.src("*_fm24_identity.json")) for k in json.load(open(p, encoding="utf-8"))}
     wanted |= {u // MULT for p in glob.glob(DB.out("*_fm24_final.xml")) if os.path.basename(p).count("_") == 2
                for u in X.file_persons(os.path.basename(p).split("_")[0]) if u % MULT == 0}
+    for p in glob.glob(DB.src("*_fm13.json")) + glob.glob(DB.src("*_fm08.json")):
+        with open(p, encoding="utf-8") as f:
+            wanted |= {i for v in json.load(f).values() if (i := v.get("fm13_id") or v.get("fm08_id"))}
     out = {u: person(r, where[u]) for u, r in records(database(), ids, wanted).items() if u in where}
     json.dump(out, open(DB.src("fm24_db_persons.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(f"{len(out):,} of {len(wanted):,} persons:", dict(collections.Counter(p for v in out.values() for p in v)))
