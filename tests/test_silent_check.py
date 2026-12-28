@@ -96,6 +96,18 @@ class SharedHighHalf(unittest.TestCase):
         self.assertEqual(Q.high_halves_elsewhere(elsewhere, [scally, PERSON]), [(scally, danilo, "brazil")])
         self.assertEqual(Q.high_halves_elsewhere(elsewhere, [OWN_HIGH_HALF[scally], PERSON]), [])
 
+    def test_id_of_a_deleted_base_person(self):
+        """Rodolfo (Fluminense): nobody writes 28106283 again. Clare is in the game: the file writes Widdrington (2005927)."""
+        rodolfo, clare, widdrington, gone = 120715568212507962, 8615392865205984, 2005927 * S.MULT, {28106283, 2005927}
+        self.assertEqual(Q.deleted_high_halves([rodolfo, clare, widdrington], gone), [rodolfo])
+        self.assertEqual(Q.deleted_high_halves([rodolfo, clare], gone), [clare, rodolfo])
+        self.assertEqual(Q.deleted_high_halves([OWN_HIGH_HALF[rodolfo], clare, widdrington], gone), [])
+
+    def test_attribute_of_100_or_more(self):
+        """Paul Ince, England 2026-12-28: leadership 199 was 16 in the game, bravery 54 was 20."""
+        person = {p: S.number(PERSON, p, x) for p, x in (("PDld", 199), ("PDde", 54), ("PDri", 20))}
+        self.assertEqual(Q.typing_errors(person), [("PDld", 199)])
+
 
 if __name__ == "__main__":
     unittest.main()

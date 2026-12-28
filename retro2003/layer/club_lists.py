@@ -15,7 +15,10 @@ from retro2003.layer.persons import added_players, file_persons, fm_ids, norm, p
 from retro2003.layer.records import MULT, deleted_persons, prop_id
 
 LEGEND_PROP = {"legend": "1131177836", "icon": "1128883052"}       # Clgl / CIcl
-LEGEND_SINCE = 2000      # user 2026-12-12: not a legend / icon yet in 2003 when the person joined the club from 2000/01 on
+RETRO_YEAR = 2003
+# not a legend / icon yet in 2003 when the person joined the club from 2003/04 on: one cut for legends, icons and favourites, no exception
+# (user 2026-12-28; before it 2000/01, which left out Roberto Baggio, Brescia since 2000)
+LEGEND_SINCE = RETRO_YEAR
 
 
 def came_later(seasons, club, born):
@@ -85,7 +88,7 @@ def legend_records(country, out, stats):
     """FM24's club legends / icons (fm24_club_records.py → <country>_fm24_legends.json) point at FM24 persons the
     retro world does not have ("NENHUM REGISTO": Totti, Cafu, Aldair - the game would create a second one from
     the name) or at none. A row whose name is one person of the file is linked to it (column stid); a row of a
-    person who joined the club from 2000/01 on is deleted (De Rossi, Batistuta). user 2026-12-12.
+    person who joined the club from 2003/04 on is deleted (LEGEND_SINCE). user 2026-12-28.
     A row of a person who came to the club from RETRO_YEAR on is left out too, in the file or not (Mascherano, Hulk; user
     2026-12-24), and so is one of a young player added from FM13 (Zapater, 18, icon of Zaragoza). A list with any change is written anew (rebuilt_list): the records go at the end of the file."""
     path = DB.src(f"{country}_fm24_legends.json")
@@ -189,7 +192,6 @@ def legend_records(country, out, stats):
 
 
 RELATION_LISTS = {"Cfvp": False, "Cdsp": True}     # list → is_client_field (editor sample italy_fm24_favorite_person_deleted)
-RETRO_YEAR = 2003
 RIVAL_LEVEL = 50           # a weaker rivalry does not explain a disliked person (Sevilla for Barcelona: 35; user 2026-12-24)
 
 

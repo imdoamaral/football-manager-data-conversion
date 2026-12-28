@@ -1,5 +1,6 @@
 {
  "_source": "FM24's own rows (table_extra_3.dat of the installed database), those not valid in 2003/04 (user 2026-12-25): deleted with their exact values",
+ "_whole_lists": ["1114", "1126", "1135", "1139", "1170", "1178", "700206", "707654", "3800256"],
  "1099": [
   {
    "rsnp": 193273528365,

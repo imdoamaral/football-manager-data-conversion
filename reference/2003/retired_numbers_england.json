@@ -1,5 +1,6 @@
 {
  "_source": "FM24's own rows (table_extra_3.dat of the installed database), those not valid in 2003/04 (user 2026-12-25 rule): deleted with their exact values. Years: en.wikipedia 'List of retired numbers in association football', read 2026-12-26. Not decided, left as FM24 has them: Millwall 34, Reading 55 and the other unnamed rows of retired players without a source",
+ "_whole_lists": ["609", "616", "634", "109210"],
  "609": [
   {
    "rsnp": 125554508410261289,
