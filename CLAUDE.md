@@ -18,7 +18,7 @@ The approach comes first; the converted databases are its examples. Write public
   docstring. Outputs in `output/2003/{src,fm24}`, code paths only through `db_profile`.
 - `retro2003/fm24_layer.py` — the build: its steps and the order of the rules (`rules`). The rules themselves are in `retro2003/layer/`, by subject:
   - the form: `records` (a record), `lists` (list operations and their replay), `port` (the port's records), `references` (and nations)
-  - the persons: `persons` (who one is), `identity` (names, creation), `duplicates`, `fields`, `personality` (whole from one game), `moves` (of FM19, lost in the port), `declared` (declared for his country), `positions`, `careers`, `career_gaps`, `port_history`, `person_lists`
+  - the persons: `persons` (who one is), `identity` (names, creation), `duplicates`, `fields`, `personality` (whole from one game), `moves` (of FM19, lost in the port), `favourite_clubs` (FM24's, for whom the port created again), `declared` (declared for his country), `positions`, `careers`, `career_gaps`, `port_history`, `person_lists`
   - the sources: `port_base` (the port and FM19: first half of the build), `overlay` (FM13 / FM 2008)
   - the clubs: `clubs`, `affiliations` (reserve teams), `club_lists` (legends, favourites), `created_legends` (a created legend as a favourite); `base_lists` (lists FM24 already fills); `checks` (edits by hand, end of the build)
 

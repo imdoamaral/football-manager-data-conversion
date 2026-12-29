@@ -24,10 +24,10 @@ players and Robert Pirès; the empty careers of 354 players; the careers that st
 Worthing without a goalkeeper, one favourite person who may be blank, Tom Williamson's PA (61 in the file, 129 in the game,
 cause not found), Benoît Cheyrou (no club; to be settled with France). Not checked: the null and void 2020/21 seasons (cnod).
 
-**Argentina: imported (user, 2026-12-28), merge and game not done yet.** Imported file kept as `argentina_fm24_imported_2026-12-28.xml` (244,272 records; `_final` is
-the same file), with the 19 young players and 27 of CM 03/04. Failed changes: 17 clubs (history or retired numbers), 3 persons, none serious (log, end). Corrected after it, for a next
-import only (`argentina_fm24_next_import_2026-12-28.xml`): one later season left in the history of 6 clubs. 28 / 19 + 18 / 17 / 36 clubs; every club of the first two divisions has a squad, the 53 clubs with fewer
-than 18 players are all of the third level. Captains: Boca and Independiente only. Next: merge, the clubs' failures again, a day-one save.
+**Argentina: imported again and merged (user, 2026-12-28), being tested in the game** (`argentina_fm24_delivered_2026-12-28.xml`, 244,759 records; `_final` is the same file; person and club
+checks 0): declaration, personality, FM19's moves, history of 6 clubs. Failures, exactly the expected ones: Gimnasia 3, Lanús 2, Tigre 1 (retired numbers), 3 persons.
+First import (user, 2026-12-28), not merged: kept as `argentina_fm24_imported_2026-12-28.xml` (244,272 records), with the 19 young players and 27 of CM 03/04. Failed changes: 17 clubs (history or retired numbers), 3 persons, none serious (log, end). Left there: one later season in the history of 6 clubs. 28 / 19 + 18 / 17 / 36 clubs; every club of the first two divisions has a squad, the 53 clubs with fewer
+than 18 players are all of the third level. Captains: Boca and Independiente only. Next: a day-one save, compared with the file.
 
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the
@@ -39,6 +39,7 @@ others go to "rest of the world" (user, 2026-12-25).
   33 records expected; `<country>_fm13.json` already read again). All five: players with caps declared for their country (`layer/declared.py`; about
   335 Italy, 270 Spain, 109 Brazil, 603 England, 86 Argentina).
 - Next import of the five countries: personality whole from one game, FM24 → FM13 → FM 2008 → original (`layer/personality.py`, user 2026-12-28; about 3,300 persons change) and FM19's preferred moves that the port lost (`layer/moves.py`, 321 players). Speed towards FM 2008: not adopted. Why: [reference versions](../../approach/reference-versions.md).
+- Next import of every country, Argentina too: FM24's favourite / disliked clubs of the players the port created again (1,039) and of who keeps the id but is not in the save's reading, or only in part (207 + 22) (`layer/favourite_clubs.py`, user 2026-12-28).
 - Persons at a club the FM24 database lacks become free agents (`free_absent_club_persons`); CLUB CHECK must be 0
   (user 2026-12-16).
 - Manual editor edits are captured by `python -m retro2003.editor_edits` into

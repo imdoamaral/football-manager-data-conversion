@@ -36,6 +36,9 @@ NUMBER = re.compile(rb"(?s)[\x00-\x64]\0\xff\x01(.)[\0-\x3c](?=\x01|\0)")
 # FM13's staff fields in the same order, from byte 22 of the block: against FM13's values of the same persons this offset has
 # the best correlation for all but goalkeeping, which FM24 splits in three (28: left out)
 STAFF_OFFSET = 22
+# 33 bytes after the birth date: [01][u8 n] and n rows [u32 position][u32 0][u16 reason][u8 table][u8 kind][u8 level][u8 extra][00][ff]
+# (fm24_save_relations has the save's, in the same form); table 1 = clubs. Extra 255 is no row of the database.
+CLUB_LISTS = {(1, 3): "Pfvc", (1, 4): "Pdsc"}
 
 
 def database():
@@ -87,7 +90,21 @@ def identity(r):
     return None
 
 
-def person(r, position):
+def club_rows(r, birth, clubs):
+    """[{list, club, leve, rrea}] of the favourite / disliked clubs; clubs = {position: club id}."""
+    at, rows = birth + 33, []
+    if r[at] != 1:
+        return rows
+    for q in range(at + 2, at + 2 + 16 * r[at + 1], 16):
+        if r[q + 14:q + 16] != b"\x00\xff":
+            return []
+        lst, club = CLUB_LISTS.get((r[q + 10], r[q + 11])), clubs.get(struct.unpack_from("<I", r, q)[0])
+        if lst and club and r[q + 12] <= 100 and r[q + 13] != 255:
+            rows.append({"list": lst, "club": club, "leve": r[q + 12], "rrea": r[q + 8]})
+    return rows
+
+
+def person(r, position, clubs):
     v, start = {}, struct.pack("<I", position)
     q = r.find(start + b"\x02")
     m = r.find(b"\x10\x27\0\0\x10\x27", q, q + 200) if q >= 0 else -1
@@ -106,6 +123,8 @@ def person(r, position):
     hit = identity(r)
     if hit:
         k, name = hit
+        if rows := club_rows(r, k, clubs):
+            v["clubs"] = rows
         v["dob"] = str(to_date(*struct.unpack_from("<HH", r, k)))
         if name:
             v["Pfln"] = name
@@ -128,7 +147,8 @@ def main():
     for p in glob.glob(DB.src("*_fm13.json")) + glob.glob(DB.src("*_fm08.json")):
         with open(p, encoding="utf-8") as f:
             wanted |= {i for v in json.load(f).values() if (i := v.get("fm13_id") or v.get("fm08_id"))}
-    out = {u: person(r, where[u]) for u, r in records(database(), ids, wanted).items() if u in where}
+    clubs = F.C24.index_table(F.C24.server_tables(F.C24.FM24_DB, ["table_3.dat"])["table_3.dat"])
+    out = {u: person(r, where[u], clubs) for u, r in records(database(), ids, wanted).items() if u in where}
     json.dump(out, open(DB.src("fm24_db_persons.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(f"{len(out):,} of {len(wanted):,} persons:", dict(collections.Counter(p for v in out.values() for p in v)))
 

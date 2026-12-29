@@ -1734,3 +1734,14 @@ FM 2008 row of the open items, as it was:
 - Preferred moves of FM19 that the port lost (user, 2026-12-28: 'recover the moves'; Mascherano, dives into tackles): `layer/moves.py`, check in `silent_check`. Next import: 321 players, 599 moves (Argentina 41 / 86, Brazil 20 / 41,
   Italy 120 / 222, Spain 35 / 55, England 105 / 195); 87 of the players had none. Nearly all come from the FM19 save, not from the MadScientist's XML: they are FM19's own research (2018). Left out: 29, moves that go together
   at most a fifth as often as chance gives in FM13 (72 pairs, among them dives into tackles / does not dive), and moves the file sets to false.
+- Argentina built again for import (user, 2026-12-28), before the merge of the first import: `argentina_fm24_delivered_2026-12-28.xml`, 244,759 records, person and club checks 0. Every reading made again (the roster json was newer than
+  they were): the 32 files came out equal. Against the imported file only personality, declaration (86 players), FM19's moves (41 players) and the clubs' history (`Clhs`) differ. `silent_check`: only the known leftovers.
+- Argentina's second import (user, 2026-12-28): only the expected failures; merged, to be tested in the game. Seen there: Mascherano without Barcelona, a favourite club of his in FM24. The clubs of FM24 were looked for only
+  under the id of the file, so a player the port created again got none. Rule and check added (`layer/favourite_clubs.py`), no XML: Argentina 307 players / 510 clubs, England 256 / 354, Spain 221 / 313, Italy 184 / 261, Brazil 71 / 98.
+  Test build of Argentina: only `Pfvc` / `Pdsc` records added, none gone. Source: `fm24_db_reader` now reads them from the installed database, which also has who is not in a save; of 3,240 persons of the save's reading 3,146
+  are equal, 84 have more in the database, 1 differs by a wrong club of the save's reading (131 for 263), 9 have no name block the reader finds.
+  The same for who keeps FM24's id but is not in the save's reading (user, 2026-12-28; Abbondanzieri, Frey, David James): 207 persons / 299 clubs (Italy 78, England 57, Argentina 51, Spain 15, Brazil 6), written behind the
+  list's clear by `fm24_club_rows`; what the port deletes stays out (David Kitson, 2). Test builds of Argentina and Spain: one clear a list, no club twice, no club lost, `silent_check` without a new finding.
+  And for the 22 persons / 38 clubs of whom the save's reading has only some, its club table lacking River, Boca, Newell's (Samuel, Crespo, Trézéguet; Spain 11, Italy 5, England 4, Brazil 2; user, 2026-12-28). Found by the new check on
+  the way: Michele Anaclerio (FM24 has him under another id than the file), and a wrong club of the save's reading (201052: 131 for 263), which goes. A list the port clears on purpose stays empty (Fernández Sama).
+  Test builds of the five countries: one clear a list, no club twice, none lost but the wrong one, person and club checks 0.

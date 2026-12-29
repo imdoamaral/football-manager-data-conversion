@@ -26,6 +26,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a season missing inside a career that FM13 or CM 03/04 give for sure (Paolo Maldini 1984/85; layer.career_gaps)
     - a person in a club's favourites / disliked whom the rule leaves out (Simeone, player and coach, disliked at Athletic)
     - a player of 2003/04 who coaches later without FM13's staff attributes (Luis Enrique; layer.overlay.players_who_coach)
+    - a favourite / disliked club of FM24 missing on a person the port created again (Mascherano, Barcelona)
+      or whom the save they are read from lacks, or gives only some of his clubs (Abbondanzieri, Walter Samuel; layer.favourite_clubs)
     - a preferred move the FM19 original has and the port lost (Mascherano; layer.moves)
     - a personality that is not the one of the most recent game that has the person (Tevez; layer.personality)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
@@ -82,6 +84,7 @@ from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
 from retro2003.layer.identity import fm08_names
 from retro2003.layer.declared import DECLARED, fm24_second_nations, undeclared
+from retro2003.layer.favourite_clubs import base_persons, deleted_clubs, missing_clubs
 from retro2003.layer.moves import lost_in_the_port, missing_moves
 from retro2003.layer.personality import games, not_from_one_game
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
@@ -612,6 +615,10 @@ def main():
         extinct = {}
     for u in undeclared(records, fm24_second_nations(country)):
         found["player with caps not declared for his country"].append(who(u))
+    with open(DB.src(f"{country}.xml"), encoding="utf-8") as f:
+        taken = deleted_clubs(f.read().split("\n\t\t</record>"))
+    for u, rows in missing_clubs(records, dict(games(country)).get("FM24", {}), base_persons(), taken).items():
+        found["FM24's favourite / disliked club that the file lacks"].append(f"{who(u)}: {', '.join(str(x['club']) for x in rows)}")
     for u, moves in missing_moves(records, lost_in_the_port(country)).items():
         found["preferred move of FM19 that the file lacks"].append(f"{who(u)}: {', '.join(moves)}")
     for u, game in not_from_one_game(records, games(country)):

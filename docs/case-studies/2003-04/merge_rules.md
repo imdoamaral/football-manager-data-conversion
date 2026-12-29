@@ -109,6 +109,8 @@ Positions (user 2026-12-18): a player the file gives positions gets all 14; a po
 
 2026-12-24 (user), three additions:
 - Favourite / disliked clubs of FM 2008 for a person FM13 gives none; a club FM24 lacks is left out.
+- Favourite / disliked clubs of FM24 for a player the port created again (user, 2026-12-28; Mascherano without Barcelona): found by his FM13 / FM 2008 id and the same birth
+  date, read from the installed database. They join the ones he has; a club in either of his lists stays as it is (`layer/favourite_clubs.py`). The same for who keeps FM24's id but is not in the save the clubs are read from (retired), or has only some of them there.
 - Birth date wrong in the retro database and in no other one: `layer.overlay.BIRTH_DATES`, one by one, with the source.
 - Birth date: where FM 2008 and CM 03/04 have the same date for the same id and full name, it replaces the file's (Marques). FM13's
   date, when the pair has one, comes first.

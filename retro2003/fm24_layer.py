@@ -62,6 +62,7 @@ from retro2003.layer.lists import persons_last
 from retro2003.layer.created_legends import created_as_favourites
 from retro2003.layer.positions import natural_position_first
 from retro2003.layer.declared import declare_players, fm24_second_nations
+from retro2003.layer.favourite_clubs import fm24_clubs
 from retro2003.layer.moves import fm19_moves, lost_in_the_port
 from retro2003.layer.personality import games, one_game_personality
 from retro2003.layer.career_gaps import fill_career_gaps
@@ -226,6 +227,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = rebuild_kits(country, out, stats)
     out = cm0304_clubs.complete(country, out, stats)
     out = fill_lost_fields(country, out, stats)
+    out = fm24_clubs(out, stats, dict(games(country)).get("FM24", {}))
     out = one_game_personality(out, stats, games(country))              # over the original's, which fill_lost_fields completes
     out = attributes.repair(country, out, stats, prop_id, from_template, ADDR_ID)
     if "--balance-players" in sys.argv:                 # optional extra, off by default
