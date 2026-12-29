@@ -28,6 +28,7 @@ OWN_HIGH_HALF = {
     64787311624502680: 2992129096639888792,          # Rodolphe Guimard, club 914574; 15084471, deleted
     3632869617898782940: 3008573370983416028,        # Frédéric Sebag; the other: Tagro Baleguhe, Rouen
     253407298713861714: 2859502795756977746,        # Artur Major, Dragões Sandinenses; 59000984, deleted (Portugal, 2026-12-29)
+    365295620590976682: 8759334748470689450,         # Tony Wessberg, club 4300774; 85052014, deleted (Sweden, 2026-12-29)
 }
 _UID_RE = re.compile(r'(?<=")(?:%s)(?=")' % "|".join(map(str, OWN_HIGH_HALF)))
 

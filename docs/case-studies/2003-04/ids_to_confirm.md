@@ -1,6 +1,6 @@
 # Competition ids to confirm in the editor
 
-The 29 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
+The 28 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
 <country>` lists every division): the id and name are FM24's own; "Clubs 2003/04" = clubs the source moves to this division, "Clubs FM24" = clubs in it in FM24's
 installed database. **Not confirmed**: mark a row "yes" when the editor shows the same id. The confirmed ones go to `COMP_NATION` in `fmretro/nations.py` and to
 [ids_confirmed.md](ids_confirmed.md); from then on the country has a file of its own.
@@ -91,12 +91,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 |  | 131235 | South African National First Division Championship | 11 | 16 |  |
 | south_korea | 136407 | Hana 1Q K LEAGUE 1 | 12 | 12 |  |
 |  | 66029602 | Hana 1Q K LEAGUE 2 | 4 | 13 |  |
-| sweden | 8114888 | Swedish First Division North | 17 | 16 |  |
-|  | 52 | Swedish First Division Elite | 16 | 16 |  |
-|  | 8114887 | Swedish First Division South | 16 | 16 |  |
-|  | 50 | Swedish Premier Division | 14 | 16 |  |
-|  | 55 | Swedish Second Division South Svealand | 6 | 14 |  |
-|  | 58 | Swedish Second Division West Götaland | 5 | 14 |  |
 | switzerland | 137889 | Swiss Super League | 6 | 12 |  |
 |  | 137890 | Swiss Challenge League | 7 | 9 |  |
 |  | 98027828 | Swiss Promotion League | 2 | 18 |  |

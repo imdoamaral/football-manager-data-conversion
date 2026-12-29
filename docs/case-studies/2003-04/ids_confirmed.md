@@ -298,6 +298,25 @@ Serie C Group A = 43127172, B = 43127173, C = 43127174 (confirmed in the editors
 | Taça da Liga | 55006606 | cup |
 | Supertaça Cândido de Oliveira | 11505 | cup |
 
+## Competitions — Sweden
+| Competition | ID | Level |
+|---|---|---|
+| Allsvenskan | 50 | 1 |
+| Superettan | 52 | 2 |
+| Division 1 (generic) | 152046 | 3 |
+| Division 1 Norra | 8114888 | 3 |
+| Division 1 Södra | 8114887 | 3 |
+| Division 2 (generic) | 126966 | 4 |
+| Division 2 Norrland | 54 | 4 |
+| Division 2 Norra Svealand | 57 | 4 |
+| Division 2 Södra Svealand | 55 | 4 |
+| Division 2 Norra Götaland | 56 | 4 |
+| Division 2 Västra Götaland | 58 | 4 |
+| Division 2 Södra Götaland | 53 | 4 |
+| Svenska Cupen | 1301424 | cup |
+
+*Confirmed in the FM24 editor by the user, 2026-12-29. The Division 3 groups (6400090 to 6400100 in the editor list) are below the levels tracked; super cup not confirmed — recommended, not required.*
+
 ## Competitions — Spain
 | Competition | ID |
 |---|---|

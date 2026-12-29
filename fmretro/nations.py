@@ -120,6 +120,21 @@ COMP_NATION = {
     1301421: "portugal",    # Taça de Portugal
     55006606: "portugal",   # Taça da Liga
     11505: "portugal",      # Supertaça Cândido de Oliveira
+    # Sweden (IDs confirmed in the FM24 editor by the user, 2026-12-29)
+    50: "sweden",         # Allsvenskan                   (level 1)
+    52: "sweden",         # Superettan                    (level 2)
+    152046: "sweden",     # Division 1 (generic)          (level 3)
+    8114888: "sweden",    # Division 1 Norra              (level 3)
+    8114887: "sweden",    # Division 1 Södra              (level 3)
+    126966: "sweden",     # Division 2 (generic)          (level 4)
+    54: "sweden",         # Division 2 Norrland           (level 4)
+    57: "sweden",         # Division 2 Norra Svealand     (level 4)
+    55: "sweden",         # Division 2 Södra Svealand     (level 4)
+    56: "sweden",         # Division 2 Norra Götaland     (level 4)
+    58: "sweden",         # Division 2 Västra Götaland    (level 4)
+    53: "sweden",         # Division 2 Södra Götaland     (level 4)
+    1301424: "sweden",    # Svenska Cupen
+    # Division 3 (6400090 to 6400100 in the editor list) left out: below the levels tracked. Super cup not seen in the editor list yet: recommended, not required
     # Netherlands (IDs confirmed in the editor)
     29: "netherlands",        # Eredivisie                      (level 1)
     30: "netherlands",        # Keuken Kampioen Divisie         (level 2)

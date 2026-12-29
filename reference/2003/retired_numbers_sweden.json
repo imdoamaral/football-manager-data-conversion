@@ -1,0 +1,73 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat of the installed database, python -m retro2003.fm24_retired_numbers sweden), those not valid in 2003/04 (user 2026-12-25 rule; approved 2026-12-29): deleted with their exact values. Sources read 2026-12-29: en.wikipedia 'List of retired numbers in association football' and the sv.wikipedia pages of the clubs and players; that Gefle's 17 is retired only FM24 says. Left as FM24 has them: GIF Sundsvall 10 (Leif Forsberg, to 2001), Örgryte 4 (Magnus Johansson, 1987-2000), Hammarby 12 (the fans, 2002), the fans' 12 of Helsingborg, Malmö FF, Västerås and probably Norrköping (year not found); no source: 21 (probably Trelleborg), 8, 9 and 11 in Örgryte's list, two numbers 2 and one 1 of clubs not identified (Häcken to Gefle)",
+ "_whole_lists": [
+  "1780",
+  "1792",
+  "1809",
+  "2150",
+  "2175"
+ ],
+ "1780": [
+  {
+   "rsnp": null,
+   "rsnn": 1,
+   "rsnr": 3,
+   "honoree": "the fans",
+   "why": "given to them in April 2009"
+  }
+ ],
+ "1792": [
+  {
+   "rsnp": 34842462635411721,
+   "rsnn": 17,
+   "rsnr": 2,
+   "honoree": "Jonas Lantto",
+   "why": "at Gefle since 2007"
+  }
+ ],
+ "1797": [
+  {
+   "rsnp": 4725877070940713,
+   "rsnn": 10,
+   "rsnr": 2,
+   "honoree": "Kennedy Bakircioglü",
+   "why": "honoree active in 2003"
+  }
+ ],
+ "1798": [
+  {
+   "rsnp": 19610820678102,
+   "rsnn": 17,
+   "rsnr": 2,
+   "honoree": "Henrik Larsson",
+   "why": "honoree active in 2003"
+  }
+ ],
+ "1809": [
+  {
+   "rsnp": 35042638176223,
+   "rsnn": 8,
+   "rsnr": 2,
+   "honoree": "Henrik Rydström",
+   "why": "honoree active in 2003"
+  }
+ ],
+ "2150": [
+  {
+   "rsnp": null,
+   "rsnn": 18,
+   "rsnr": 1,
+   "honoree": "Eddie Moussa",
+   "why": "at Assyriska to 2010"
+  }
+ ],
+ "2175": [
+  {
+   "rsnp": 36089751203231600,
+   "rsnn": 24,
+   "rsnr": 2,
+   "honoree": "Aleksandar Kitić",
+   "why": "at Ljungskile from 2005 to 2019"
+  }
+ ]
+}

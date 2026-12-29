@@ -53,6 +53,9 @@ The next import is still to be confirmed in the game. Divisions accepted by the 
 clubs of the Campeonato de Portugal with fewer than 18 players, many without a goalkeeper (the port has squads for the Liga 3 upwards only); Kleyr and Vlademir Giordani, high PA with 14 attributes; retired numbers without a source left as FM24
 has them (Porto 2, Benfica 10, Sporting 9, Salgueiros 12, Alverca 99); captains of three clubs only.
 
+**Sweden: next country, in preparation (2026-12-29).** Ids confirmed by the user, first split done (1,908 persons, 113,845 records). Divisions approved by the user (`rosters/sweden.json`, 16 / 16 / 16 + 16 / 14 x 6).
+ Split again with them (113,855 records), nation json, a first build for the readers (137,567 records, not to import) and all the readers done. The 16 players the port has twice are joined (`SAME_PERSON`), readers and working build repeated; so are the five findings of `silent_check` (Prahl, Wessberg, Rasmussen, Allyn, Café Opera). 155 players of CM 03/04 and one young player added (30 clubs still without a player), 7 captains and 7 retired numbers written (190,411 records, not to import yet). Finished countries compared: the code changes nothing in them (`log.md`). References saved with these builds. Next: the build for the import. 23 persons at Swedish clubs are still in files split before (Spain 10, Brazil 9, England 3, Portugal 1): split those countries again before their next import, or they are in two files.
+
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the
 others go to "rest of the world" (user, 2026-12-25).

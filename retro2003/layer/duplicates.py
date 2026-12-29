@@ -191,6 +191,25 @@ SAME_PERSON = {
     2608182372114677691: 1235255698960728076,   # Filipe Gonçalves: Espinho / Braga
     3600959127667654395: 1570236231488683360,   # Paulo Gomes: Vizela / Lousada
     4060197706841881787: 2781125389269245334,   # Hamilton Júnior, Marítimo: 2 April and 4 February 1977 (birth date in overlay.py); the career moves
+    # Sweden, before its first import (2026-12-29): one id each in CM 03/04 and FM 2008. The base id is in neither FM23's base nor FM24's and has no
+    # name, so no rule by name sees the pair; its career rows only delete later seasons. Kept: the port's re-creation, with the name
+    107: 294766420730101138,                    # Alexander Östlund, Hammarby
+    120118: 482651483080539628,                 # Max von Schlebrügge, Hammarby
+    15943: 3124039937575665107,                 # Mats Rubarth, AIK
+    4302031: 1839035535643164463,               # Conny Johansson, Halmstad
+    4300640: 3209855492978687790,               # Marcus Lindberg, Helsingborg
+    6410832: 1518251935905783380,               # Markus Rosenberg, Malmö FF
+    4300394: 3034649281458249203,               # Jon Jönsson, Malmö FF
+    10510: 186853249999224252,                  # Magnus Samuelsson, Elfsborg
+    1100279: 936152394055859912,                # Stefan Bärlin, Västerås SK
+    7873: 2858774472382791086,                  # Magnus Johansson, Göteborg
+    10503: 2924517541077630395,                 # Mikael Blomberg, Norrköping
+    8100198: 1542299221574860754,               # Imad Chhadeh, Åtvidaberg
+    1102510: 314562350199127754,                # Erland Hellström, Assyriska
+    121155: 3395112842795850896,                # Chay Hews, Sylvia
+    614260: 3087458124862635570,                # Viktor Rönneklev: Norrköping (from 2004) → Husqvarna, as in CM 03/04 and FM 2008
+    797543323988705247: 614787,                 # Robert Karlsson, today Vilahamn: Boden → Göteborg, as in CM 03/04; kept = the base id FM24 has
+    1952079341161857103: 1100218,               # Tom Prahl, manager of Malmö FF: the base id has FM24's name and lists, CM 03/04's and FM13's id
 }
 
 
