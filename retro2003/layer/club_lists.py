@@ -178,8 +178,12 @@ def legend_records(country, out, stats):
             why = "same person twice, lower ratio"
         elif LEGEND_SINCE <= first.get((t, row["club"]), 0):
             why = f"joined the club from {LEGEND_SINCE}/{LEGEND_SINCE % 100 + 1:02d} on"
-        if t is not None:
-            seen.add((key, t))
+        if t is None and not why and own and (key, own) in seen:
+            # FM24 itself has him twice (Rainer Schütterle, Karlsruhe 95 and 80; 2026-12-28): once when the list is written anew, no reason to write it
+            stats[f"club {row['list']}s: left out (same person twice in FM24, lower ratio)"] += 1
+            continue
+        if t is not None or own and not why:
+            seen.add((key, own if t is None else t))
         if why or t is not None:
             changed.add(key)
         if why:

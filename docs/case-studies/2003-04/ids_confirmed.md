@@ -178,12 +178,13 @@ Serie C Group A = 43127172, B = 43127173, C = 43127174 (confirmed in the editors
 | Bundesliga | 22 |
 | 2. Bundesliga | 23 |
 | Regionalliga North | 26 |
-| Regionalliga Southeast | 27 |
+| Regionalliga Southwest (FM24's name; listed before as Southeast) | 27 |
 | Regionalliga (generic) | 146957 |
 | 3. Liga | 35010926 |
 | DFB-Pokal | 1301410 |
 | Regionalliga Northeast | 91107110 |
-| Regionalliga Southwest | 91107111 |
+| Regionalliga Bavaria (FM24's name; listed before as Southwest) | 91107111 |
+| Regionalliga West | 35010927 (confirmed in the editor by the user, 2026-12-28) |
 | DFL-Supercup | 92030194 |
 
 ## Competitions — England

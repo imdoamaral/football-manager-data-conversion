@@ -1751,6 +1751,32 @@ FM 2008 row of the open items, as it was:
     trimming seen in Brazil and England. 30 more are not there, at clubs outside the divisions or without a club (Bracamonte, Gustavo Pinto, Hugo Castillo, Lavallén, Cuberas).
   - The "duplicate" Daniel Díaz = two persons (born 13 and 16 March 1979; a centre back of CA 137 and a left back of San Martín, Mendoza).
   - Attributes: the game lowers all of a player's by the same amount, as measured before: Tevez 1.0, Mascherano 1.8, Villagra 3.65 (the most of those with 2003's positions).
+- Germany prepared and built (user, 2026-12-28: 'generate the xml'); 258,171 records, person and club checks 0, no import yet.
+  - Divisions 18 / 18 / 20 / 18 x 5: first two and the 36 clubs of the real Regionalliga as in CM 03/04; its 20 clubs whom the port has in the 3. Liga stay there, the rest and the Oberligen's best fill the five groups (rsssf.org duit04, duit03). Provisional.
+    The fifth group, Regionalliga West (35010927), was missing in the configuration: read from the data, to confirm in the editor.
+  - Sachsen Leipzig (35105532) came out with 0 players: the list of FM24's clubs is a save's, and a save leaves out small clubs without a league (680 of Germany's 1,663 of the lowest division). The clubs of the rosters json, read from the installed
+    database, now count as present (`checks.roster_clubs`).
+  - René Schnitzler's birth date (day 177 of month 12 of 1900, corrected by the port's next record) stopped the reader of the FM23 save, and stayed as an old value in the file. Read over, corrected (`port.possible_old_date`), check in `silent_check`.
+  - The old values restored from FM19 went by `db_random_id` alone; 801327086 belongs to two records of different persons, and the build stopped. Now by random id, person and property.
+  - Christian Schwend, a goalkeeper made out of Patrick Milchraum's record (wing back 20, then goalkeeper 20), came out as a wing back: of goalkeeper and outfield with the same value the one written last counts. Walter De Lemos (Argentina,
+    over Gabriel Cela Ruggieri; goalkeeping coach in FM13) was a striker in the delivered file: right in the next build.
+  - Rainer Schütterle is twice in Karlsruhe's legends in FM24 itself: once when the list is written anew.
+  - Sebastian Boenisch shared the high half of his id with a person of Spain's file: own one (`created_ids`). Six more pairs of one person (`SAME_PERSON`): Kuffour, Beckenbauer, Vogts, Callsen-Bracker, Geissler, Hecking.
+  - Captains of ten clubs with a source of the season. Retired numbers: all but two are number 12, the fans'; Wolfsburg's 15 and Burghausen's 11 have no honoree in the data: left.
+  - Players to add, the user chooses: 13 young ones (Thomas Müller, Wollscheid, Diekmeier, Flum, Höger, Matuszczyk, Gebhart, Risse, Ben-Hatira, Sararer, Naki, Grün, Prib). CM 03/04: 856 whom no person of the retro can be, 781 with fewer than
+    5 attributes, 8 with 20 or more: Amos Sasy (116586), Grzegorz Lekki (710859), Janosch Dziwior (2895), Michael Anicic (2019115), Adolphus Ofodile (3201910), Bob Mulder (601092), Michael Rösele (500084), Thomas Richter (12392).
+- Germany, the 21 players added (user, 2026-12-28: 'add the 21'); 260,359 records, checks 0. Against the build before only their records are new; nobody else's values changed.
+  - Clubs of the young ones by public sources (Wikipedia, ligainsider): 11 as proposed; Wollscheid at VfL Primstal (2002 to 2004) instead of Hasborn (2007); Naki was at FC Düren-Niederau, which FM24 lacks: Leverkusen, his first club known (2004).
 - Comparison of the finished countries (user, 2026-12-28: 'once, at the end' and 'keep the last build as the reference'): `retro2003/baseline.py`, references in `output/2003/baseline/`. Equal to the reference = one build a country instead of two.
   The old code is built again only when the result differs and the data changed. Every build reads the `fm23_persons` files of ALL the countries (scales of the attributes), so a new country is a change of data for the others.
   Tested with real differences on a copy (Argentina): Boca's captain taken out = 'the code changes nothing'; the captain and the old rule of positions together = only De Lemos's two records listed.
+- Germany imported and merged (user, 2026-12-28; 260,556 changes in the editor). Regionalliga West (35010927) confirmed in the editor, divisions accepted. No failed change in the clubs, six persons:
+  - Gerhard Glogowski 5, Frank Kapp 2, Frank Rohde 1: positions on persons who are no players (type 1); the numbers are those of the position records. Dropped now (`positions.without_positions_of_non_players`).
+  - Martin Przondziono 1: the port sets "no nation" on a blank second-nation row and then Poland; our set ntin 80 -> 0 went before both, the second one named no row. The empty one is dropped (`records.port_pnrs_to_fm24`).
+  - Christian Heidel 2, Dieter Hecking 1: base persons the Empty Database deletes; gone after the merge, which change is not proven. The other four failed after the merge too.
+  - The same two causes in the finished countries (`baseline check`; Italy, Spain, Brazil without a difference), right in their next build: Argentina Daniel Dobrik (one failed change in his import, until now put down to a favourite person) and
+    Juan Manuel Vinci; England Toby Oshitola and Wayne Daniel (second nation), David Lloyd (position). References saved again, Germany's added.
+  - Both causes are checks of `silent_check`: the imported file has the 8 positions and Przondziono, the next one none. Between the two files only those 10 records differ.
+- Germany's day-one save against the file: position differences 0, favourites / disliked 79 of 79 lists, duplicates 0, deleted persons present 0; 2,041 players compared field by field, only two reputations differ (Endler, Lesch).
+  - Not in the game, an empty record (type 5) in their place: Aytaç Sulu, Nils Petersen, Karim Dietz, Timo Gebhart, André Gumprecht; clubs of the lowest level or outside the divisions, the trimming seen in Brazil, England and Argentina.
+    Theo Bücker, a non-player of a foreign club, is missing too. 20 of the 21 players added are in the game (all but Gebhart, Memmingen).

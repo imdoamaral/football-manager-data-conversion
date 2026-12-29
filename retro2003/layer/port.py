@@ -2,15 +2,19 @@
 port.py
 The records of the port's country file: which are left out and which are put in FM24's form.
 """
+import datetime
 import functools
 import json
 import os
+import re
 
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
 from retro2003.layer.port_history import unnamed_history_operations
 from retro2003.layer.records import (ADDR_ID, COPY_ID, DELE_ID, MULT, PACL_ID, PBNL_ID, PLHS_ID, PNRS_ID, PROP_RE, PWES_ID, RID_RE, UID_RE,
                                      olvl_block, port_history_to_fm24, port_pnrs_to_fm24)
+
+ODVL_DATE_RE = re.compile(r'<date id="odvl" day="(\d+)" month="(\d+)" year="(\d+)"')
 
 # base persons the port deletes after duplicating them (property 'COPY' → a created uid): the copy is the player in the
 # port's game, but its data are the base person's records, which the delete would drop. Kept alive under the base id
@@ -33,7 +37,7 @@ def port_file(path):
     """Records of the country file (split), without the deletes of COPIED_PERSONS and without the port's 'duplicate
     person' operations (COPY): the FM24 editor runs them on import and makes a second person under a new id, from FM24's
     data (Luis Enrique 2002043015, user 2026-12-23). The persons they were for have their own records in the file.
-    Career operations that named no row for the port's author are left out too (port_history)."""
+    Career operations that named no row for the port's author are left out too (port_history). An old value that is no date is corrected."""
     revived = revived_persons(os.path.basename(path)[:-4])
     unnamed = unnamed_history_operations(path)
     for r in H.records(path):
@@ -47,7 +51,19 @@ def port_file(path):
             u = int(UID_RE.search(r).group(1))
             if u % MULT == 0 and u // MULT in revived:
                 continue
-        yield r
+        yield possible_old_date(r)
+
+
+def possible_old_date(rec: str) -> str:
+    """An old value that is no date (day 177 of month 12 of 1900: birth of René Schnitzler, 2026-12-28) → 1 January 1900, FM's "no date"."""
+    m = ODVL_DATE_RE.search(rec)
+    if not m:
+        return rec
+    try:
+        datetime.date(int(m[3]), int(m[2]), int(m[1]))
+    except ValueError:
+        return rec[:m.start()] + '<date id="odvl" day="1" month="1" year="1900"' + rec[m.end():]
+    return rec
 
 
 def port_record(rec, olvl19, layer_cleared, stats, ach_cleared=frozenset(), deleted=frozenset()):
@@ -72,8 +88,10 @@ def port_record(rec, olvl19, layer_cleared, stats, ach_cleared=frozenset(), dele
             stats["port changes of deleted persons dropped"] += 1
             return None
     m = RID_RE.search(rec)
-    if m and m.group(1) in olvl19:
-        rec = rec.replace(olvl_block(rec), olvl19[m.group(1)], 1)
+    # the random id alone is not enough: 801327086 is an achievement of Bayern's 2006 cup and the birth city of another person (Germany, 2026-12-28)
+    key = (m.group(1), UID_RE.search(rec).group(1), PROP_RE.search(rec).group(1)) if m and PROP_RE.search(rec) else None
+    if key in olvl19:
+        rec = rec.replace(olvl_block(rec), olvl19[key], 1)
         stats["port olvl dates restored from FM19"] += 1
     mp = PROP_RE.search(rec)
     if mp and mp.group(1) == PLHS_ID and int(UID_RE.search(rec).group(1)) in layer_cleared:

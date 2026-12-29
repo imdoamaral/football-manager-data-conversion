@@ -78,12 +78,13 @@ COMP_NATION = {
     22: "germany",        # Bundesliga
     23: "germany",        # 2. Bundesliga
     26: "germany",        # Regionalliga North
-    27: "germany",        # Regionalliga Southeast
+    27: "germany",        # Regionalliga Southwest (FM24's name; was "Southeast")
     146957: "germany",    # Regionalliga (generic)
     35010926: "germany",  # 3. Liga
     1301410: "germany",   # DFB-Pokal
     91107110: "germany",  # Regionalliga Northeast
-    91107111: "germany",  # Regionalliga Southwest
+    91107111: "germany",  # Regionalliga Bavaria (FM24's name; was "Southwest")
+    35010927: "germany",  # Regionalliga West (confirmed in the editor by the user, 2026-12-28)
     92030194: "germany",  # DFL-Supercup
     # Scotland (IDs confirmed in the editor)
     45: "scotland",       # Scottish Premiership      (level 1)

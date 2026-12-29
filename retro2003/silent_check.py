@@ -19,6 +19,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player at a club without a career row, a lone clear included, whom FM13 can fill (Fàbregas; layer.careers.empty_careers)
     - a player at a club with no name, or whose contract ends before the game starts
     - an attribute of 100 or more: a typing error the game does not cut to 20 but reads as another number (Paul Ince, leadership 199 -> 16)
+    - a position of a person who is no player (Gerhard Glogowski), a change of a second nation written twice (Martin Przondziono): they fail in the editor
+    - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
@@ -67,6 +69,7 @@ Usage:
         writes output/2003/fm24/<country>_silent_check.md
 """
 import collections
+import datetime
 import glob
 import json
 import os
@@ -93,7 +96,7 @@ from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
 from retro2003.layer.overlay import players_who_coach
 from retro2003.layer.port_history import lost_seasons_of
-from retro2003.layer.positions import POSITIONS, editor_positions
+from retro2003.layer.positions import POSITIONS, editor_positions, positions_of_non_players
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
 from retro2003.layer.records import deleted_persons, prop_id
@@ -540,6 +543,37 @@ def typing_errors(person: typing.Mapping[str, str]) -> list[tuple[str, int]]:
     return [(a, int(x)) for a in dict.fromkeys(fields) if (x := value(person.get(a))) and int(x) >= 100]
 
 
+def impossible_dates(records: typing.Iterable[str]) -> list[tuple[int, str]]:
+    """(owner, day/month/year) of the dates no calendar has: René Schnitzler's birth, day 177 of month 12 of 1900 (Germany, 2026-12-28)."""
+    res = []
+    for r in records:
+        for day, month, year in re.findall(r'<date id="[^"]*" day="(-?\d+)" month="(-?\d+)" year="(-?\d+)"', r):
+            try:
+                datetime.date(int(year), int(month), int(day))
+            except ValueError:
+                owner = re.search(r'db_unique_id" value="(\d+)"', r)
+                res.append((int(owner[1]) if owner else 0, f"{day}/{month}/{year}"))
+    return res
+
+
+def second_nation_set_twice(records: typing.Iterable[str]) -> list[int]:
+    """Persons with the same set of a second nation's column on a blank row twice before the next row: the second one names no row and fails (Martin Przondziono)."""
+    last: dict[int, set[str]] = collections.defaultdict(set)
+    res = []
+    for r in records:
+        if f'"property" value="{prop_id("PNRs")}"' not in r[:400]:
+            continue
+        u = int(re.search(r'db_unique_id" value="(\d+)"', r)[1])
+        if 'id="lsop" value="1"' not in r:
+            last[u].clear()
+            continue
+        change = r.partition('<record id="new_value">')[2].partition('id="version"')[0]
+        if change in last[u] and u not in res:
+            res.append(u)
+        last[u].add(change)
+    return res
+
+
 def retired_numbers_that_stay(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, int]]:
     """(club, number) of the deletes of retired numbers that name a base person in `gone` (deleted by the Empty Database): after the merge
     the row has no name, the delete finds nothing and nobody can wear the number (Maldini, Javier Zanetti, 2026-12-28)."""
@@ -711,6 +745,13 @@ def main():
         found["career rows at a club FM24 has under another id"].append(f"{name} ({old}) = {now} ({new})? {n} rows")
     for u, rows in career_gaps(country, [r + "\n\t\t</record>" for r in records]).items():
         found["season missing inside a career"].append(f"{who(u)} ({u}): {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+    for i in positions_of_non_players(records):
+        u = int(re.search(r'db_unique_id" value="(\d+)"', records[i])[1])
+        found["position of a person who is no player: the editor refuses it"].append(who(u))
+    for u in second_nation_set_twice(records):
+        found["second nation: the same change twice, the second one fails"].append(who(u))
+    for u, day in impossible_dates(records):
+        found["date that does not exist"].append(f"{who(u)}: {day}")
     for club, prop, u in relations_against_the_rule(country, [r + "\n\t\t</record>" for r in records]):
         found["favourite / disliked person the rule leaves out"].append(f"club {int(club) & NONE32} {LISTS[prop]}: {who(u)}")
     for u, lacks in coaches_without_staff(country, persons).items():

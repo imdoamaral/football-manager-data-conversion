@@ -1,0 +1,12 @@
+{
+ "_source": "Club data completed from the Championship Manager 03/04 database (retro2003/cm0304_clubs.py), 2026-12-28. All clubs of rosters/germany.json.",
+ "divisions": ["22", "23", "35010926", "26", "91107110", "35010927", "27", "91107111"],
+ "cm_nation": 145,
+ "_cm_id": "FM24 club → its id in CM 03/04, when they differ: Sachsen Leipzig (121187 is extinct in FM24).",
+ "cm_id": {"35105532": 121187},
+ "stadium": {},
+ "attendance": {},
+ "corrected": {},
+ "last_division": {},
+ "same_level": []
+}

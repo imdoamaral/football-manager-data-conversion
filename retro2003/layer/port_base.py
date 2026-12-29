@@ -123,7 +123,7 @@ def lost_fields(compare: dict, port: Port, out: list, stats: collections.Counter
                     wanted19[int(c["fm19"])].add(k)
     print("reading the FM19 XML...")
     rec19 = {}
-    olvl19 = {}                       # db_random_id → the MadScientist's original olvl (real dates)
+    olvl19 = {}                       # (db_random_id, uid, property) → the MadScientist's original olvl (real dates)
     wage19 = {}                       # FM19 uid → the MadScientist's last current wage (Pcwg)
     for r in H.records(DB.VALIDATION_XML):
         if f'property" value="{PCWG_ID}"' in r[:400] and '<integer id="database_table_type" value="1"/>' in r[:120]:
@@ -133,7 +133,7 @@ def lost_fields(compare: dict, port: Port, out: list, stats: collections.Counter
         m = RID_RE.search(r)
         if m and m.group(1) in dated_olvl and 'id="olvl"' in r and \
                 (UID_RE.search(r).group(1), PROP_RE.search(r).group(1)) == dated_olvl[m.group(1)]:
-            olvl19[m.group(1)] = olvl_block(r)
+            olvl19[(m.group(1), *dated_olvl[m.group(1)])] = olvl_block(r)
         mu =re.search(r'\t\t\t<large id="db_unique_id" value="(\d+)"', r)
         if not mu or int(mu.group(1)) not in wanted19 or 'id="lsop"' in r:
             continue

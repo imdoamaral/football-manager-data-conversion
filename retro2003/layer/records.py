@@ -112,6 +112,7 @@ def port_history_to_fm24(rec):
 
 
 PNRS_ID, NATI_COL, NTIN_COL = "1347310195", "1851880553", "1853122926"
+NO_NATION_RE = re.compile(rf'<unsigned id="id" value="{NATI_COL}"/>\s*<null id="value"/>')
 PNRS_BLANK_RE = re.compile(r'<integer id="info" value="0"/>(\s*)<null id="nation"/>')
 
 
@@ -123,6 +124,11 @@ def port_pnrs_to_fm24(rec, stats):
     kept an empty second-nation row instead of France - no EU passport (Roma test 2026-12-07)."""
     if 'id="info"' not in rec:
         return rec
+    if 'lsop" value="1"' in rec and PNRS_BLANK_RE.search(rec) and NO_NATION_RE.search(rec):
+        # "no nation" set on a blank row changes nothing, but our set ntin 80 → 0 would come twice and the second one fails (Martin Przondziono,
+        # Paderborn: one failed change; user, 2026-12-28)
+        stats["port second nations: empty nation on a blank row dropped"] += 1
+        return None
     extra = ""
     if 'lsop" value="1"' in rec and PNRS_BLANK_RE.search(rec):
         head, tail = rec.split('\t\t\t\t<integer id="lsop"', 1)

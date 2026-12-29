@@ -1,0 +1,13 @@
+{
+ "_source": "de.wikipedia and en.wikipedia, read 2026-12-28, only where the text covers 2003/04: Kahn (en '2003-04 FC Bayern Munich season', squad table), Baumann (de 'Fußball-Bundesliga 2003/04' and the 2004 cup final's lineup), Pflipsen (2004 cup final's lineup), Wałdoch (de: captain 2000 to 2004), Hoogma (de: captain from 2001 until he left in 2004), Lala (en: appointed for 2003-04 by Rangnick; de gives 2004 to 2007), Wosz (de: captain from the promotion of 2002 to the UEFA Cup place of 2004), Keller (de: appointed in 2002, still captain in 2004/05), Metzelder (de: appointed in the summer of 2003, injured for much of the season), Wache (de: captain from 1999, then for long). Not written, no year in the source: Soldo (Stuttgart), Nowotny and Ramelow (Leverkusen), Lottner (Köln), Wörns (Dortmund), Schnoor and Thiam (Wolfsburg), van Burik (Hertha). The other clubs: no source of the season found, left empty (the game picks one)",
+ "900": {"captain": "Karlheinz Pflipsen"},
+ "905": {"captain": "Dariusz Wosz"},
+ "907": {"captain": "Christoph Metzelder"},
+ "912": {"captain": "Jens Keller"},
+ "915": {"captain": "Oliver Kahn"},
+ "918": {"captain": "Dimo Wache"},
+ "920": {"captain": "Tomasz Wałdoch"},
+ "927": {"captain": "Altin Lala"},
+ "947": {"captain": "Nico Jan Hoogma"},
+ "948": {"captain": "Frank Baumann"}
+}

@@ -158,6 +158,14 @@ SAME_PERSON = {
     6704094: 3293285670788177499,         # Angel Amarilla, Valencia: the FM24-less id has a first name only, no surname nor nation
     3305226109367786669: 2975032008653578422,   # Alex Monserrat, Calahorra copy → Villajoyosa
     3836849275706711209: 4135899816938348896,   # Jorge Fernandez, Calahorra copy → Corralejo; the career moves to the kept one
+    # Germany, before its first import (2026-12-28): each one id in FM13 / CM 03/04; kept = the birth year of these, else the one with a career.
+    # Lala, Heynckes and Bordon had a second copy too: base persons absent from the FM23 base, dropped as orphans (fm23_history)
+    2000066469: 4166784222391222290,      # Samuel Kuffour, Bayern: absent orphan, its career moves
+    1300053028739914836: 4089340266917707833,   # Franz Beckenbauer, Bayern
+    1915386697: 3329880097820155096,      # Berti Vogts
+    1157424968795332247: 8701229,         # Jan-Ingwer Callsen-Bracker, Leverkusen
+    624831375986032180: 1031385017442680726,    # Tom Geißler → Geissler: 4 attributes against 40
+    699768079875997272: 3601056,          # Dieter Hecker → Hecking, manager of Lübeck: same birth date
 }
 
 

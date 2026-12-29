@@ -95,7 +95,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina (Spain 8 clubs, Brazil 2, Argentina 2: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany (Spain 8 clubs, Brazil 2, Argentina 2, Germany 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -112,7 +112,7 @@ first build (step 5), before the final one:
    `cm0304_players` too, nor in another country's.
 4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
 
-Done: Italy 13, Spain 37, Brazil 97, England 15. The older lists also have players chosen by FM17's PA, whom the command does not propose.
+Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 

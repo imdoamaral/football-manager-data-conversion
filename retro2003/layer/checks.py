@@ -152,14 +152,26 @@ def manual_edits(country, out, stats):
 CONTRACT_PROPS = {prop_id(x) for x in ("Pcti", "PCJO", "Pcjd", "Pcex", "Pcsd", "Pcwg", "Psnu", "Ppsq", "PCNj", "Pces")}
 
 
-def absent_club_persons(out):
+def roster_clubs(country: str) -> set[int]:
+    """The clubs of the rosters json: read from FM24's installed database, which the editor opens. fm24_club_ids.json is a save's list, and a
+    save leaves out small clubs that do not play (680 of Germany's 1,663 of the lowest division, LFV Sachsen Leipzig 35105532 among
+    them: its 24 players became free agents; 2026-12-28)."""
+    path = DB.ref("rosters", f"{country}.json")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        rosters = json.load(f)
+    return {int(c) for clubs in rosters["target"].values() for c in clubs} - {int(c) for c in rosters.get("absent_fm24") or []}
+
+
+def absent_club_persons(out, country):
     """{person uid: club id} of the persons whose last club (Pcti) is a club the FM24 database lacks and the file
     does not create; club ids of FM24 from output/2003/src/fm24_club_ids.json (retro2003.fm24_save_relations).
     None when that json is missing."""
     path = DB.src("fm24_club_ids.json")
     if not os.path.exists(path):
         return None
-    fm24 = set(json.load(open(path, encoding="utf-8")))
+    fm24 = set(json.load(open(path, encoding="utf-8"))) | roster_clubs(country)
     created = {int(u) & 0xFFFFFFFF for r in out if f'value="{ADDR_ID}"' in r[:400] for u in UID_RE.findall(r)[-1:]}
     key = re.compile(r'<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
     last = {}
@@ -172,12 +184,12 @@ def absent_club_persons(out):
     return {u: c for u, c in last.items() if c and c not in fm24 and c not in created}
 
 
-def free_absent_club_persons(out, stats):
+def free_absent_club_persons(country, out, stats):
     """Persons at a club FM24 lacks become free agents (user 2026-12-16: Valenzana 6100166, 17 persons, nobody of
     high potential): their contract records (club, job, dates, wage, squad number...) and the relation rows naming
     that club are dropped - for a created person nothing then gives him a club; Buglio (FM24 base) has none in
     FM24 either."""
-    bad = absent_club_persons(out)
+    bad = absent_club_persons(out, country)
     if not bad:
         return out
     key = re.compile(r'<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
@@ -203,7 +215,7 @@ def club_check(country, out):
     """Persons the file still puts at a club the FM24 database lacks (user 2026-12-16, HIGH PRIORITY manual work:
     the club cell stays empty and the job / contract changes fail). free_absent_club_persons runs first, so the
     list is empty unless a source is missing. Writes output/2003/fm24/<country>_absent_clubs.md."""
-    bad = absent_club_persons(out)
+    bad = absent_club_persons(out, country)
     if bad is None:
         print("CLUB CHECK - skipped: run retro2003.fm24_save_relations first")
         return

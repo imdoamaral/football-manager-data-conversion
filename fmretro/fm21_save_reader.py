@@ -524,7 +524,8 @@ def decode(r, names, tables):
 def read_patch_persons(xml_path):
     rec_re = re.compile(r"\t\t<record>\n(.*?)\n\t\t</record>", re.S)
     vals, created = defaultdict(dict), set()
-    txt = open(xml_path, encoding="utf-8").read()
+    with open(xml_path, encoding="utf-8") as f:
+        txt = f.read()
     for r in rec_re.findall(txt):
         m = re.search(r'<unsigned id="property" value="(\d+)"/>', r)
         if not m:
@@ -544,7 +545,10 @@ def read_patch_persons(xml_path):
             vals[uid][fc] = nv.group(1)
         d = re.search(r'<date id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', r)
         if d:
-            vals[uid][fc] = datetime.date(int(d[3]), int(d[2]), int(d[1])).isoformat()
+            try:
+                vals[uid][fc] = datetime.date(int(d[3]), int(d[2]), int(d[1])).isoformat()
+            except ValueError:      # no such day (René Schnitzler: day 177 of month 12 of 1900, corrected by the port's next record; 2026-12-28)
+                pass
         # FM23 file form: <unsigned id="id"/> line first, <large> uid refs for created entities
         inner = re.search(r'<record id="new_value">\s*(?:<unsigned id="id" value="\d+"/>\s*)?'
                           r'<(?:integer|large) id="(Nnat|city|Ttea)" value="(\d+)"', r)

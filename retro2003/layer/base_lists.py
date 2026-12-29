@@ -224,7 +224,7 @@ def drop_ops_on_empty_lists(out, stats):
     return res
 
 
-LOW_REPUTATION = {"argentina", "brazil", "england", "italy", "spain"}        # tried in Brazil first, wages right in the game (user 2026-12-24)
+LOW_REPUTATION = {"argentina", "brazil", "england", "germany", "italy", "spain"}        # tried in Brazil first, wages right in the game (user 2026-12-24)
 
 
 def drop_low_reputations(country, out, stats):

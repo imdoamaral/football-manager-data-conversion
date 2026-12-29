@@ -40,6 +40,29 @@ def editor_positions(rows):
     return p
 
 
+def positions_of_non_players(records: list[str]) -> list[int]:
+    """The indexes of the position records of persons whose type (the last Ptyp) is non-player: the editor refuses them. Gerhard Glogowski (5),
+    Frank Kapp (2) and Frank Rohde (1), old players and managers in the port: as many failed changes, before and after the merge (user, 2026-12-28)."""
+    pid, ptyp = {prop_id(f) for f in POSITIONS}, prop_id("Ptyp")
+    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
+    kind, positions = {}, []
+    for i, r in enumerate(records):
+        m = key.search(r[:400])
+        if m and m[2] == ptyp:
+            v = re.search(r'<integer id="new_value" value="(\d+)"/>', r)
+            kind[m[1]] = v and v[1]
+        elif m and m[2] in pid:
+            positions.append((i, m[1]))
+    return [i for i, u in positions if kind.get(u) == "1"]
+
+
+def without_positions_of_non_players(records: list[str], stats: collections.Counter) -> list[str]:
+    drop = set(positions_of_non_players(records))
+    if drop:
+        stats["positions of non-players dropped"] += len(drop)
+    return [r for i, r in enumerate(records) if i not in drop]
+
+
 def natural_position_first(out, stats):
     """The position records of a player in the order natural position (20) → the others by value → centre back when it is
     not natural, because of what the editor does with them (editor_positions). A player with no 20 gets it in his best
@@ -49,16 +72,19 @@ def natural_position_first(out, stats):
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
                      r'<unsigned id="property" value="(\d+)"')
     val = re.compile(r'<integer id="new_value" value="(\d+)"/>')
-    slots, last = collections.defaultdict(list), collections.defaultdict(dict)
+    slots, last, seq = collections.defaultdict(list), collections.defaultdict(dict), collections.defaultdict(dict)
     for i, r in enumerate(out):
         m = key.search(r[:400])
         if m and m.group(2) in pid and val.search(r):
             slots[int(m.group(1))].append(i)
-            last[int(m.group(1))][pid[m.group(2)]] = r
+            last[int(m.group(1))][pid[m.group(2)]], seq[int(m.group(1))][pid[m.group(2)]] = r, i
     drop, res = set(), list(out)
     for u, recs in last.items():
         v = {f: int(val.search(r).group(1)) for f, r in recs.items()}
         best = max(v, key=v.get)
+        tied = [f for f in v if v[f] == v[best] > 1]
+        if "Pgoa" in tied:           # goalkeeper and outfield alike: the last written (Christian Schwend, over Patrick Milchraum's profile; 2026-12-28)
+            best = max(tied, key=seq[u].get)
         if 1 < v[best] < 20:
             stats[f"no natural position: best one raised to 20 ({'15 or more' if v[best] >= 15 else 'under 15'})"] += 1
             recs[best], v[best] = val.sub('<integer id="new_value" value="20"/>', recs[best], count=1), 20

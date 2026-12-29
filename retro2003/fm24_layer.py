@@ -60,7 +60,7 @@ from retro2003.layer.port_base import (Port, achievements, careers_the_port_dele
 from retro2003.layer.records import ADDR_ID, FOOTER, HEADER, MULT, PLHS_ID, UID_RE, from_template, prop_id
 from retro2003.layer.lists import persons_last
 from retro2003.layer.created_legends import created_as_favourites
-from retro2003.layer.positions import natural_position_first
+from retro2003.layer.positions import natural_position_first, without_positions_of_non_players
 from retro2003.layer.declared import declare_players, fm24_second_nations
 from retro2003.layer.favourite_clubs import fm24_clubs
 from retro2003.layer.moves import fm19_moves, lost_in_the_port
@@ -218,7 +218,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = language_ops_after_clear(out, stats)
     out = ops_that_cannot_apply(out, stats)
     out = fixed_achievement_deletes(port_person_refs(out, stats), stats)
-    out = free_absent_club_persons(out, stats)
+    out = free_absent_club_persons(country, out, stats)
     out = unit_weights(country, out, stats)
     out = mancini_venezia(out, stats)
     out = missing_birth_dates(out, stats)               # before the balancing, which needs the age
@@ -241,7 +241,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = pa_below_ca(out, stats)
     out = declare_players(out, stats, fm24_second_nations(country))                  # after every rule that writes caps or a second nation
     out = manual_edits(country, out, stats)            # last: the user's editor values win
-    out = natural_position_first(out, stats)
+    out = natural_position_first(without_positions_of_non_players(out, stats), stats)
     out = late_person_refs_last(out, stats)
     anew = club_relation_records(country, out, stats)[len(out):] + legends
     anew = created_as_favourites(anew, stats)

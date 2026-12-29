@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -28,6 +28,10 @@ cause not found), Benoît Cheyrou (no club; to be settled with France). Not chec
 checks 0): declaration, personality, FM19's moves, history of 6 clubs. Failures, exactly the expected ones: Gimnasia 3, Lanús 2, Tigre 1 (retired numbers), 3 persons.
 First import (user, 2026-12-28), not merged: kept as `argentina_fm24_imported_2026-12-28.xml` (244,272 records), with the 19 young players and 27 of CM 03/04. Failed changes: 17 clubs (history or retired numbers), 3 persons, none serious (log, end). Left there: one later season in the history of 6 clubs. 28 / 19 + 18 / 17 / 36 clubs; every club of the first two divisions has a squad, the 53 clubs with fewer
 than 18 players are all of the third level. Captains: Boca and Independiente only. Next import: FM24's favourite / disliked clubs (below).
+
+**Germany: done by the permanent rule (imported, merged, day-one save against the file; user, 2026-12-28; log, end).** Imported file kept as `germany_fm24_imported_2026-12-28.xml` (260,359 records). For a next import only:
+`germany_fm24_delivered_2026-12-28.xml` (260,349 records), without the failed changes of four persons. Divisions accepted by the user. Known leftovers: 83 clubs with fewer than 18 players, all of the
+Regionalliga level, 18 of them without a goalkeeper; 64 players with a high PA and few attributes.
 
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the

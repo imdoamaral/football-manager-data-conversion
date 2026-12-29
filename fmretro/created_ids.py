@@ -22,6 +22,7 @@ OWN_HIGH_HALF = {
     2792327658241196: 3075262788477287596,           # Gerardo Cardone, Ferro; 650139
     348023602796985378: 8972196205201882146,         # Nicolás Demaldé, Atlético de Rafaela; 81030559
     36213899224587838: 8195083540215799358,          # Oscar López (born 1936), Ferro; 8431705
+    4068210432275715760: 4894836524011820720,        # Sebastian Boenisch, Schalke; the other: 4068210432273719294, in Spain's file (2026-12-28)
 }
 _UID_RE = re.compile(r'(?<=")(?:%s)(?=")' % "|".join(map(str, OWN_HIGH_HALF)))
 
