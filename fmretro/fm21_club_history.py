@@ -533,7 +533,11 @@ def chst_delete_record(comp_id, r, version=2959):
         lines.append('\t<null id="host"/>')
     else:
         lines += ['\t<record id="host">', f'\t\t<integer id="stad" value="{r["host"]}"/>', "\t</record>"]
-    lines += ['\t<null id="stgn"/>', f'\t<integer id="yror" value="{r["yror"]}"/>']
+    if r.get("stgn") is None:
+        lines.append('\t<null id="stgn"/>')
+    else:                                # Apertura / Clausura: two champions a season (Argentina, 2026-12-28)
+        lines += ['\t<record id="stgn">', f'\t\t<integer id="stgn" value="{r["stgn"]}"/>', "\t</record>"]
+    lines.append(f'\t<integer id="yror" value="{r["yror"]}"/>')
     for slot, tid in zip(("hst1", "hst2", "hst3"), r.get("hosts") or (None, None, None)):
         lines += ref(slot, tid)
     lines += ['\t<boolean id="hjtw" value="false"/>',

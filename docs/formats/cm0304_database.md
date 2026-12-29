@@ -71,7 +71,8 @@ Reader: `retro2003/cm0304_clubs.py`. Records are closed by their trailer, so the
   [u32 average][u32 minimum][u32 maximum attendance][u8 training]`, staff lists, `[i32 balance] 00 x6 01 00 09`. Facilities 1-20, 0 = not
   known. The two youth values are FM24's Cyfb and Crcb: equal to the FM19 retro in 9 of 11 and 12 of 13 clubs. The retro databases hold the same balance in 37 of 43 Italian clubs and most attendances of Serie A and B.
 - Team fields, after the previous team's `[position][team position][club id]`: `0a`, u8 last position, u16 reputation, u32 division, u32 last
-  division, u32 -1, u32 stadium position.
+  division, u32 -1, u32 stadium position. Read by `club_divisions` (16,042 clubs); divisions are the game's own positions, without a name:
+  `python -m retro2003.cm0304_divisions <country>` sets them against a country's club lists.
 - Stadiums: `[position][stadium id][00][u32][u32]`, two capacities that do not always agree (total and seats, or the reverse). The ids are
   FM24's.
 - Not decoded: competitions, colours, rivals.

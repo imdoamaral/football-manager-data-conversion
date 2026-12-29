@@ -1,0 +1,14 @@
+{
+ "_source": "Club data completed from the Championship Manager 03/04 database (retro2003/cm0304_clubs.py), 2026-12-28. All clubs of rosters/argentina.json.",
+ "divisions": ["102421", "2000298336", "2000298338", "108508", "108509"],
+ "cm_nation": 187,
+ "cm_id": {},
+ "_two_tournaments": "FM24's table has two rows a season, Apertura then Clausura: the last position is the Clausura 2003's.",
+ "two_tournaments": true,
+ "_stadium": "Club → stadium of 2003 (CM 03/04's id, name read in FM24): Godoy Cruz Feliciano Gambarte (left in 2004, en.wikipedia 'Estadio Feliciano Gambarte'), Juventud Antoniana Fray Honorato Pistoia (en.wikipedia, 2002-03 and 2003-04 Primera B Nacional), Sportivo Italiano Fragata Presidente Sarmiento (Almirante Brown's; its own is of 2005, promiedos.com.ar). FM24's kept though CM 03/04 has another: Argentinos (Maradona reopened on 2003-12-26; CM: Ferro's), Belgrano and Aldosivi (Alberdi, Minella in the 2003-04 season tables), Deportivo Morón, San Martín (M) and Huracán (LH) (CM's ids are other clubs' grounds in FM24). The present-day grounds of the season tables are not proof alone: they give Argentinos the Maradona in 2002-03.",
+ "stadium": {"102491": 102492, "108538": 3100078, "102479": 102471},
+ "attendance": {},
+ "corrected": {},
+ "last_division": {},
+ "same_level": []
+}

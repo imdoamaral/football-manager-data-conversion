@@ -13,6 +13,8 @@ want in a newer game. Each page has the question, the method, and what happened 
 | 5 | How do I write it, and check it before the slow import? | [Writing and checking](5-writing-and-checking.md) |
 | 6 | The editor refused some changes: now what? | [Learning from failures](6-learning-from-failures.md) |
 
+Which version to take as a reference, and what each one is good for: [Reference versions](reference-versions.md).
+
 To start your own conversion: [Adapting to another version, database or task](adapting.md).
 
 ## Principles

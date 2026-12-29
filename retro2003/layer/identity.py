@@ -159,7 +159,7 @@ def absent_person_fill(country, out, stats):
     """The persons create_absent_persons creates start EMPTY in FM24 (Buffon, user's import 2026-12-12: no
     height, no birth city, not declared for his nation): every field the file does not write comes from the
     FM19 save (2003 values, same id) - ethnicity / hair / skin, personality, height / weight, reputations,
-    positions, international caps (+ declared for the nation, PnrI 83), attributes, heritage nation; birth
+    positions, international caps (declared for the nation: layer/declared.py), attributes, heritage nation; birth
     city / nationality where the FM19 index maps (identity_fm19). Records go after the person's last one."""
     from fmretro import person_builder as PB
     f19 = json.load(open(DB.src("fm19_save_persons.json"), encoding="utf-8"))
@@ -240,8 +240,6 @@ def absent_person_fill(country, out, stats):
         for prop, v in intl.items():
             if v and prop not in h:
                 b.rec(prop, [f'<integer id="new_value" value="{v}"/>', '<unsigned id="odvl" value="0"/>'])
-        if (intl.get("Piap") or intl.get("Puia")) and "PnrI" not in h:
-            b.integer("PnrI", 83)                       # declared for his nation (person_builder: 83)
         for group in ("attributes_ca_shifted_1_100", "attributes_non_ca_1_100"):
             for prop, v in (p.get(group) or {}).items():
                 if prop not in h:

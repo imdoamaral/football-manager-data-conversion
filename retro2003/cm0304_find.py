@@ -30,6 +30,7 @@ import struct
 import sys
 
 from fmretro import db_profile as DB
+from fmretro.nations import CM0304_COUNTRIES
 from retro2003 import cm0304_clubs as C
 from fmretro.readers import cm0304 as R
 from retro2003 import cm0304_reader as P
@@ -38,7 +39,8 @@ from retro2003.layer.port import revived_persons
 
 MULT, NONE = P.MULT, P.NONE
 MIN_CA, LAST_BIRTH_YEAR = 60, 1986
-COUNTRIES = ("italy", "spain", "brazil", "england")
+# the countries with a built file: a fixed list left the players of a new one "outside this file" (Argentina, 1,270; 2026-12-28)
+COUNTRIES = tuple(c for c in CM0304_COUNTRIES if os.path.exists(DB.ref("rosters", f"{c}.json")) and os.path.exists(DB.out(f"{c}_fm24_final.xml")))
 XMLS = {"fm19": (DB.VALIDATION_XML, 15), "fm23": (DB.MASTER, 19)}            # file, years added to the real birth date
 
 

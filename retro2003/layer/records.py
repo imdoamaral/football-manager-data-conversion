@@ -137,6 +137,8 @@ def port_pnrs_to_fm24(rec, stats):
 
 
 RID_RE = re.compile(r'db_random_id" value="(\d+)"')
+# a person's record: (uid, property)
+KEY = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
 UID_RE = re.compile(r'<large id="db_unique_id" value="(\d+)"')
 PROP_RE = re.compile(r'<unsigned id="property" value="(\d+)"')
 OLVL_END = "\n\t\t\t\t</record>"

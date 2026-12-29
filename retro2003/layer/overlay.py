@@ -75,9 +75,8 @@ def born_from_1984(k, dob):
 def fm08_fill(country, data, stats, out):
     """FM 2008 overlay (merge_rules.md; the game's own database, user 2026-12-24 - before that a 2007/08 retro XML built on
     it, since 2026-12-16): for each 2003/04 person, the field groups FM13 gives no value for (positions / feet / hidden all
-    0 or absent, no personality, no staff, no moves) take FM 2008's (<country>_fm08.json, fm08_db_reader.py) - only the
-    fields it names (a partial personality = those fields only); FM13's groups are kept as they are (Maldini: FM13
-    personality). Exception: injury proneness also over FM13's (user 2026-12-18), but for persons born 1984 or later (user
+    0 or absent, no staff, no moves) take FM 2008's (<country>_fm08.json, fm08_db_reader.py) - only the fields it names;
+    FM13's groups are kept as they are. Personality: layer/personality.py. Exception: injury proneness also over FM13's (user 2026-12-18), but for persons born 1984 or later (user
     2026-12-23). Positions of POSITIONS_FROM_PORT: neither source; of POSITIONS_DECIDED: the user's. FM13's give way to
     2003's where FM 2008 supports 2003 (positions_of_2003). FM 2008's
     positions are not taken when no main one (18 or more) is a main one of 2003 (user 2026-12-24: Zé Maria, right back, a
@@ -146,9 +145,9 @@ def fm08_fill(country, data, stats, out):
             # Buffon 17 → 10, Nesta 19 → 9); the other hidden attributes stay FM13's
             v["hidden"] = dict(v["hidden"], PDij=pdij)
             stats["FM 2008: injury proneness over FM13"] += 1
-        for grp in ("personality", "positions", "feet", "hidden", "staff"):
+        for grp in ("positions", "feet", "hidden", "staff"):
             mine = v.get(grp) or {}
-            if g.get(grp) and not any(x for x in mine.values() if x) and not (grp == "personality" and mine):
+            if g.get(grp) and not any(x for x in mine.values() if x):
                 v[grp] = g[grp]
                 stats[f"FM 2008: {grp} (persons)"] += 1
                 used = True
@@ -181,15 +180,14 @@ def of_the_file(data: dict[str, dict], out: list[str], stats: collections.Counte
 
 
 def fm13_records(country, out, stats):
-    """FM13 late overlay (user 2026-12-13, merge_rules.md): REPLACE fields - personality, positions, feet,
+    """FM13 late overlay (user 2026-12-13, merge_rules.md): REPLACE fields - positions, feet (personality: layer/personality.py),
     staff attributes and staff CA / PA (non-players in 2003/04: the port's / FM19's game type 1), preferred
     moves ADDED (a true set per FM13 move; FM24's / the port's moves stay),
     hidden attributes (consistency, dirtiness, important matches, injury proneness, versatility) and the birth
     day where FM13 differs on a first name + surname + year match - from <country>_fm13.json
     (fm13_db_reader.py, FM13 database 13.3). The file's records of those properties for the person are dropped,
     one set record with the FM13 value is written (template = any record of the property). Scales: all 1-20
-    in the file; FM13 personality / position 0 written as 0 (user 2026-12-15: the game draws the personality value
-    at start; a position 0 shows 0)."""
+    in the file; FM13 position 0 written as 0 (user 2026-12-15: it shows 0)."""
     path = DB.src(f"{country}_fm13.json")
     if not os.path.exists(path):
         print(f"  FM13: {path} missing - run fm13_db_reader.py {country}")
@@ -224,10 +222,7 @@ def fm13_records(country, out, stats):
     for k, v in data.items():
         u = int(k) * MULT if int(k) < 2 ** 32 else int(k)
         vals = {}
-        # 0 written as 0 (user 2026-12-15): personality 0 = the game draws a value at start (Totti's adaptability);
-        # position 0 = none, shown 0 in the game (1 showed as 1 in the editor)
-        for f, x in (v.get("personality") or {}).items():
-            vals[f] = x
+        # 0 written as 0 (user 2026-12-15): position 0 = none, shown 0 in the game (1 showed as 1 in the editor)
         if v.get("positions") and any(v["positions"].values()):
             vals.update(v["positions"])
         if v.get("feet") and any(v["feet"].values()):

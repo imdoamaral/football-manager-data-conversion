@@ -1664,3 +1664,90 @@ FM 2008 row of the open items, as it was:
     (1819751463196606486, same club, outside the four countries). So the copy is looked for in the whole port and by any word of the name.
   - Found by the rule in England, for its next build: Leigh Cowlishaw (1201468), Mark Proctor (4000618), Derek Shaw (5108104), all three staff without CA. Italy and Spain: nobody.
   - Test: `tests/test_fm08_names.py`. New check in `silent_check`: a person of `<country>_fm08_names.json` who is not in the file.
+
+## 2026-12-28 - Argentina prepared (user: "prepare a argentina")
+- 'Squads' of leagues.md = clubs with 16 players or more: a threshold of that count only, no source or decision behind it is recorded; no rule of the build uses it.
+- Split 2,498 persons, 137,730 records. Working build 239,524 records, checks 0.
+- Divisions. FM24 has the second level in two groups, 2000298336 (19) and 2000298338 (18), ids read from its data; the port moves 34 clubs to 102422, which
+  FM24 gives no club. 34 + Almagro, Defensores de Belgrano, Gimnasia (J), there already = 37. The port leaves 27 clubs in the first division; the 28th is Olimpo (108542): not moved
+  by the port, 28 players there, and one of the 20 clubs of the real season (es.wikipedia, RSSSF). The FM23 save keeps no club list for Argentina (its league files have another form).
+- Title rows of the Apertura and Clausura: the last unknown column of table_26 is the stage's name, index of table_23 (95 -> 97 Opening Stage, 96 -> 98 Closing Stage, names in the
+  language file). 22 rows that were left to delete by hand are now deleted by the file. Not yet seen in the editor. The port's own deletes name 97 / 98 in one version and 98 / 156 in another.
+- A new country's first build stopped: `fm13_histories` and `attributes.anchors` asked for the FM13 data, which is made from the built file. Now they say so and go on.
+- `history_records`: rows with games or goals empty stopped the build; they stay empty.
+- `cm0304_find` / `young_find` had a fixed list of the four countries: 1,270 players of Argentina's own file counted as outside it. Now every country with a built file.
+- `silent_check` found, corrected: four created persons with the id of a deleted base person as the high half (Peppino, Cardone, Demaldé, Oscar López: ids of their own in `created_ids`);
+  Miguel Ángel González twice at Ferro (kept = FM13's birth year). FM13 pairs confirmed: Belforti, Edilio.
+- Left as they are: Mascherano and Oscar Ariel González without a career, 11 with PA 140+ and few attributes, Primerano's left foot 122, Jair Benitez's club history row of 2010, a favourite person of 2000067741 who is nobody.
+- Argentina added to LOW_REPUTATION, as the other four.
+- Shared code changed: Italy, Spain, Brazil and England built with the code before and after, in a temporary folder and with the same data: same records, same order. 162 tests pass.
+- Players added (user, 2026-12-28: 'as suggested'): 27 of the 155 of CM 03/04 (20 or more of the 50 attributes in CM 03/04 + FM 2008 + FM13; 126 of the others have none in any source) and
+  the 19 young players of FM13. Clubs of the young in 2003/04 by public sources (en / es.wikipedia, press):
+  - with years that cover it: Canteros, Matías Rodríguez, Sara, Vecchio; same youth club without years: Tobio, Cerro, Lisandro López, Broun, Monetti, Canuto, Villalba, Bella, Cháves, Carniello, Corvalán;
+  - changed: Laso, Olimpo instead of Banfield (youth club there, no years);
+  - not confirmed, FM13's first club kept: Matías Martínez (Racing Club), Cristian García (Banfield; before it Atlético San Luis and Monte Comán, no years), Neira (Gimnasia (LP), came at 15, so perhaps in 2004).
+  - Working build 243,821 records, person and club checks 0; the 46 are in the file at their clubs, no duplicate found; silent_check's counts as before.
+- Argentina, retired numbers, club data and captains (user, 2026-12-28: 'do the three'). Working build 244,121 records: 310 club records more, 10 replaced, nothing else changed; checks 0.
+  - Retired numbers: 25 rows of 12 clubs go (9 lists cleared, 6 rows deleted without the honoree). The reader is now a script, `retro2003/fm24_retired_numbers.py`: it finds all 83 rows the
+    four other countries' files name. Kept: Independiente's five, Gimnasia (LP) 21 (Troglio, end of career not found), rows without a name.
+  - Club data: 81 of the 118 clubs are in CM 03/04 with values, same ids; the other 37 have none, 23 of them no club of CM 03/04. FM24's table has two rows a season, Apertura then Clausura (checked: each a full 1-20):
+    `two_tournaments` takes the Clausura's; before it River was 3rd instead of 1st. Position 255 = unknown, no longer read as a position. The other four countries' values: unchanged.
+  - Stadiums: Godoy Cruz, Juventud Antoniana, Sportivo Italiano; the doubtful ones are listed in `reference/2003/clubs/argentina.json`.
+  - Captains: Cagna (Boca), Daniel Quinteros (Independiente). Sources of other seasons only, not written: Banfield Javier Sanguinetti (captain 'for many years'; 2004/05), Colón Fuertes ('several seasons', no years),
+    Vélez Fabricio Fuentes (Clausura 2005), Newell's Sebastián Domínguez (Apertura 2004), River Cavenaghi (vice in the Clausura 2003) and Coudet (third).
+- Vacancies of a division, global rule (user, 2026-12-28: 'adopt and swap'; `new_country.md`): real clubs, FM19's own, relegated of the season before, best placed below. Argentina: Almagro in the first division, Ferro in group A.
+  - FM19's save (`rgman/comp_102421.dat`, list after `ytCC`) has 26 clubs: the 20 real ones + Argentinos, Belgrano, Godoy Cruz, Huracán, Unión, Tigre, which its XML does not name (left from FM19's own database). The FM23 port
+    has no Tigre, adds Ferro, Instituto, Huracán (TA) and leaves Olimpo out.
+  - The other countries: Spain and England have no vacancy; Italy's first division (18 real, 20 places) was filled by the port with Torino and Palermo; Brazil's third with the best placed.
+- Argentina, second and third level (user, 2026-12-28: 'apply the three'). Tables: rsssf.org arg2-04, arg3-04, arg3-int04, arg4-04, arg4-int04. Working build 244,274 records, checks 0; only the records of the 42 clubs moved changed.
+  - Groups: in neither port. Zona Metropolitana (19) = A, Zona Interior (18) = B, instead of the squads' CA. The port filled its second division with 15 clubs of the Metropolitana B and 10 of the Argentino A.
+  - Third level: the 7 other clubs of the real Metropolitana B and the 10 of the Argentino A are all in now (new: Laferrere, La Florida, Ñuñorco, 13 de Junio, Brown (Arrecifes)); the 8 places left by the fourth level's results:
+    Argentino (R); Candelaria, Rosario Puerto Belgrano, Desamparados, Concepción FC, Atlético Uruguay, Mac Allister, Juventud (Pergamino). Out: the 13 clubs that were there only because FM24 has them there today.
+  - 12 of the port's 35 are in no table of the third or fourth level that season: Riestra, Fénix, Sp. Barracas, Berazategui; San Martín (T), Dep. Maipú, Central Córdoba (SdE), Camioneros, Estudiantes (SL), Mitre (SdE), Güemes, Agropecuario.
+- Rule of the divisions in two questions (user, 2026-12-28: 'adjust and review'; `new_country.md`): who really played (CM 03/04 first, then the season's tables) wins over the port; who fills FM24's extra places is a choice. The 12 clubs stay.
+  - CM 03/04 has each club's division (`retro2003.cm0304_divisions`): Argentina 20 / 20 / 42, the same clubs as the real tables; Brazil 24 / 24. Its 'last division' is not always the season before (Belgrano, down in 2002).
+  - The 8 places of the third level again, relegated of 2002/03 first (rsssf.org arg3-03, arg3-int03): in Juventud Alianza, Independiente (VO), 9 de Julio (Rafaela); out Atlético Uruguay, Mac Allister, Juventud (Pergamino). Argentino (R) stays:
+    relegated too, with a better average than San Miguel. Ituzaingó, Huracán (LH) and Liniers (BB) are 'relegated' in CM 03/04 only, not in the 2002/03 third level. Working build 244,272 records, checks 0.
+- Argentina: ids 2000298336 (Second Division Group A) and 2000298338 (Group B) confirmed in the editor by the user, 2026-12-28.
+- Argentina imported (user's prints, 2026-12-28; 244,435 changes in the editor). Failed changes in the clubs: Lanús 3, Gimnasia (LP) 3, 1 each in Tigre, Boca, River, Racing, Independiente, San Lorenzo, Vélez, Estudiantes (LP), Newell's,
+  Rafaela, General Belgrano, Américo Tesorieri, Andino, El Linqueño, Luján de Cuyo.
+  - Retired numbers: 6, as expected (Gimnasia 3, Lanús 2, Tigre 1); they pass after the merge.
+  - Season 2013 of the first division: 10 (Lanús the third). The port's delete has orde 1, FM24's row 2. `club_history_records` did not compare it. Nine of the clubs have the list cleared later: nothing left. Rafaela keeps 2013.
+  - Federal B with a position over 127 (129 to 160): 5 rows, 5 clubs. The editor refuses them, each club keeps that season (2016 or 2017).
+  - Fixed: the orde is compared; a list all of whose rows go, one of them over 127, is cleared (`fm24_club_history`, "clear"). New check in `silent_check` (`refused_history_deletes`): 6 clubs in the imported file, 0 in the next one, and no such case in the other four countries.
+  - Persons, 1 each: Daniel Dobrik (2000067741, the favourite-person set `silent_check` had named), Martín Romagnoli and Ricardo La Volpe (which change is not proven). The Empty Database deletes all three and the merge writes them again.
+- Declared for the country (user, 2026-12-28: 'adopt it'): senior caps, or youth caps with one nationality -> PnrI 83; youth caps with two -> not written. Model: before 2004 an official match of any age group tied a
+  player for good (FIFA's commentary on the eligibility rules); friendlies cannot be told apart in the data. Seen in the day-one saves: 66 players with senior caps undeclared in England (Riise, Rooney, Tim Howard), 12 in Italy
+  (Coloccini, Pandev). `layer/declared.py`, check in `silent_check` (file and save, byte 122 of the player's record). For the next import of the five countries.
+- Reference versions (user, 2026-12-28): report in `docs/approach/reference-versions.md`. Tevez's FM13 personality (professionalism 2) is contradicted by CM 03/04, FM 2008, FM17 and FM24; 28 persons of the five countries are in that case.
+- Old local files removed (user, 2026-12-28; 28.8 GB, not in the repository): the builds this log names as `*_final_before_*`, `*_final_manual_edits_*`, `italy_layer_fm24.xml`, the replaced `delivered` / `next_import` files
+  (England 2026-12-26 and 27, Italy's next_import 2026-12-26, Spain up to v3, Brazil 2026-12-26), the `*_test_fm24.xml` files, the `calibration` and `fm0708` files, identical copies of caches, temporary folders of old sessions.
+  Kept: each country's `_final` and last delivered file, the imported files, Argentina's next import, `anexos-claude/`, `output/extract/`, the rest of `output/2001/`.
+- Personality from one game (user, 2026-12-28: 'apply and update'): FM24 -> FM13 -> FM 2008 -> original, whole, never field by field; FM17 out. `layer/personality.py`, tests, check in `silent_check` (file; save: the 8 bytes from the birth date + 17).
+  - First version wrong, found the same day (Tevez, Mascherano): FM24 was searched by the file's id only, and whom the port created again has another one there. Now also by the id of his FM13 / FM 2008 pair, with the same birth date
+    (`by_file_id`; `fm24_db_reader` reads them too). 125 with the same id and another birth date are left to FM13.
+  - Persons by source (FM24 / FM13 / FM 2008 / original): Argentina 872 / 360 / 55 / 1,146, Brazil 543 / 954 / 259 / 592, Italy 1,643 / 831 / 206 / 536, Spain 1,158 / 600 / 274 / 1,393, England 2,438 / 1,579 / 569 / 1,284.
+  - Changed against the current files: 3,307 persons (3,071 to FM24, 235 to FM 2008, 1 to FM13). 293 of them lose 439 values to a draw, where the chosen game leaves a field empty (André Cruz's adaptability 15 -> 0, FM 2008).
+  - The four day-one saves: no personality field differs from the file in the 13,303 players compared. Argentina built aside as a test: only personality and declaration change; no XML delivered. For the next import of the five countries.
+- What 'original' means for CA and attributes (measured 2026-12-28; Argentina, Brazil, Italy, Spain): the port's value, not CM 03/04's. Of 7,823 players paired with CM 03/04 the port has the same CA in 41 % (within 5: 55 %) and
+  76 % of the attributes equal. The build keeps the port's CA in 92 % (the rest: rule of the young). Mascherano: CA 115 in CM 03/04, 125 in the port, 139 in the file.
+- Preferred moves of FM19 that the port lost (user, 2026-12-28: 'recover the moves'; Mascherano, dives into tackles): `layer/moves.py`, check in `silent_check`. Next import: 321 players, 599 moves (Argentina 41 / 86, Brazil 20 / 41,
+  Italy 120 / 222, Spain 35 / 55, England 105 / 195); 87 of the players had none. Nearly all come from the FM19 save, not from the MadScientist's XML: they are FM19's own research (2018). Left out: 29, moves that go together
+  at most a fifth as often as chance gives in FM13 (72 pairs, among them dives into tackles / does not dive), and moves the file sets to false.
+- Argentina built again for import (user, 2026-12-28), before the merge of the first import: `argentina_fm24_delivered_2026-12-28.xml`, 244,759 records, person and club checks 0. Every reading made again (the roster json was newer than
+  they were): the 32 files came out equal. Against the imported file only personality, declaration (86 players), FM19's moves (41 players) and the clubs' history (`Clhs`) differ. `silent_check`: only the known leftovers.
+- Argentina's second import (user, 2026-12-28): only the expected failures; merged, to be tested in the game. Seen there: Mascherano without Barcelona, a favourite club of his in FM24. The clubs of FM24 were looked for only
+  under the id of the file, so a player the port created again got none. Rule and check added (`layer/favourite_clubs.py`), no XML: Argentina 307 players / 510 clubs, England 256 / 354, Spain 221 / 313, Italy 184 / 261, Brazil 71 / 98.
+  Test build of Argentina: only `Pfvc` / `Pdsc` records added, none gone. Source: `fm24_db_reader` now reads them from the installed database, which also has who is not in a save; of 3,240 persons of the save's reading 3,146
+  are equal, 84 have more in the database, 1 differs by a wrong club of the save's reading (131 for 263), 9 have no name block the reader finds.
+  The same for who keeps FM24's id but is not in the save's reading (user, 2026-12-28; Abbondanzieri, Frey, David James): 207 persons / 299 clubs (Italy 78, England 57, Argentina 51, Spain 15, Brazil 6), written behind the
+  list's clear by `fm24_club_rows`; what the port deletes stays out (David Kitson, 2). Test builds of Argentina and Spain: one clear a list, no club twice, no club lost, `silent_check` without a new finding.
+  And for the 22 persons / 38 clubs of whom the save's reading has only some, its club table lacking River, Boca, Newell's (Samuel, Crespo, Trézéguet; Spain 11, Italy 5, England 4, Brazil 2; user, 2026-12-28). Found by the new check on
+  the way: Michele Anaclerio (FM24 has him under another id than the file), and a wrong club of the save's reading (201052: 131 for 263), which goes. A list the port clears on purpose stays empty (Fernández Sama).
+  Test builds of the five countries: one clear a list, no club twice, none lost but the wrong one, person and club checks 0.
+- Argentina's day-one save (2026-12-28) against the file: position differences 0, favourites / disliked 123 of 123 lists, deleted persons present 0; 2,309 players compared field by field, only reputations differ (115 values of 59 players,
+  all higher in the game, as in Brazil). The 118 players declared for Argentina are declared in the game, no personality differs (Tevez 13 / 7 / 14, Mascherano).
+  - Players of the first two divisions 2,069 of 2,069. Of the third level 6 of 84 are missing (Dávila, Ferrantino, Cambi, Galant, Berra, Abad): of the list of CM 03/04, reputation 0, persons of FM24's base the Empty Database deletes; the
+    trimming seen in Brazil and England. 30 more are not there, at clubs outside the divisions or without a club (Bracamonte, Gustavo Pinto, Hugo Castillo, Lavallén, Cuberas).
+  - The "duplicate" Daniel Díaz = two persons (born 13 and 16 March 1979; a centre back of CA 137 and a left back of San Martín, Mendoza).
+  - Attributes: the game lowers all of a player's by the same amount, as measured before: Tevez 1.0, Mascherano 1.8, Villagra 3.65 (the most of those with 2003's positions).

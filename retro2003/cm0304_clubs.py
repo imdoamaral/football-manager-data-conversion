@@ -92,6 +92,22 @@ def stadium_moves(x, teams):
     return {teams.get(u32(x, o + 1)) for o in range(13, len(x) - 78, 79)}
 
 
+UNKNOWN_POSITION = 255
+
+
+def season_tables(rows, teams, comps, leagues, last_of_two=False):
+    """{club id: (competition, position)} of the season before the case's. last_of_two: a season of two tournaments has two tables with the same
+    year and competition, the Apertura's first (Argentina: River 3rd, then 1st in the Clausura 2003): the last one played counts."""
+    season = {}
+    for r in rows:
+        club, comp = teams.get(r["team_index"]), comps.get(r["comp_index"])
+        if r["year"] != DB.SEASON_END_YEAR - 1 or not r["posi"] or r["posi"] == UNKNOWN_POSITION or comp not in leagues.get(club, [comp]):
+            continue
+        if club not in season or last_of_two and season[club][0] == comp:
+            season[club] = (comp, r["posi"])
+    return season
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -106,12 +122,10 @@ def main():
     t = H.server_tables(H.FM24_DB, ["table_22.dat", "table_24.dat", "table_25.dat", "table_37.dat"])
     t24, t25, t37 = (t[f"table_{n}.dat"] for n in (24, 25, 37))
     teams, comps, base = H.index_table(t24), H.index_table(t25), team_values(t24)
-    moves, season = stadium_moves(t["table_22.dat"], teams), {}
+    moves = stadium_moves(t["table_22.dat"], teams)
     # where cups and state championships have tables too (Brazil), only these count as the club's division
     leagues = {c: ref["leagues"] for c in clubs} if ref.get("leagues") else {}
-    for r in H.history_rows(t37):
-        if r["year"] == DB.SEASON_END_YEAR - 1 and r["posi"] and comps.get(r["comp_index"]) in leagues.get(teams.get(r["team_index"]), [comps.get(r["comp_index"])]):
-            season.setdefault(teams.get(r["team_index"]), (comps.get(r["comp_index"]), r["posi"]))
+    season = season_tables(H.history_rows(t37), teams, comps, leagues, ref.get("two_tournaments", False))
     out = {}
     for c in clubs:
         b = base.get(c)

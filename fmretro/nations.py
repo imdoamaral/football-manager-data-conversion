@@ -207,6 +207,8 @@ COMP_NATION = {
     74: "argentina",      # Primera División - Apertura       (level 1)
     75: "argentina",      # Primera División - Clausura       (level 1)
     102422: "argentina",  # Segunda División                  (level 2)
+    2000298336: "argentina",  # Second Division Group A       (level 2; read from FM24's data, confirmed in the editor 2026-12-28)
+    2000298338: "argentina",  # Second Division Group B       (level 2; idem)
     108508: "argentina",  # Liga Metropolitana B              (level 3)
     108573: "argentina",  # Third Division (generic)          (level 3)
     108509: "argentina",  # Liga Interior A                   (level 3/4 regional)

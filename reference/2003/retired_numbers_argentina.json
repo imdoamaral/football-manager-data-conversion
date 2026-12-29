@@ -1,0 +1,213 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat of the installed database, python -m retro2003.fm24_retired_numbers argentina), those not valid in 2003/04 (user 2026-12-25 rule): deleted with their exact values. Honorees named by FM13's data. Godoy Cruz 18: retired in February 2021 (elgrafico.com.ar, diariodecuyo.com.ar), read 2026-12-28. Left as FM24 has them: Independiente's five (players of the 1970s and 80s), Gimnasia (LP) 21 Troglio (end of his career not found), and the rows without a person: Argentinos 5, Gimnasia (LP) 10, Huracán 7, Lanús 3, Talleres (C) or All Boys 10, Tigre 8, Patronato 1 and 2",
+ "_whole_lists": [
+  "82",
+  "85",
+  "93",
+  "96",
+  "102462",
+  "102476",
+  "102490",
+  "3101435",
+  "102491"
+ ],
+ "82": [
+  {
+   "rsnp": 8590467169944828,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Guillermo Barros Schelotto",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 8590810767328588,
+   "rsnn": 9,
+   "rsnr": 4,
+   "honoree": "Martín Palermo",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 8590845127066964,
+   "rsnn": 10,
+   "rsnr": 4,
+   "honoree": "Juan Román Riquelme",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "85": [
+  {
+   "rsnp": 53880364740865,
+   "rsnn": 11,
+   "rsnr": 2,
+   "honoree": "Juan Sebastián Verón",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "87": [
+  {
+   "rsnp": 13316219686833928,
+   "rsnn": 2,
+   "rsnr": 4,
+   "honoree": "Jorge San Esteban",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 13316245456637710,
+   "rsnn": 4,
+   "rsnr": 4,
+   "honoree": "Guillermo Sanguinetti",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 8590467169944828,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Guillermo Barros Schelotto",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "90": [
+  {
+   "rsnp": 60135086960780427,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Lautaro Acosta",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 13315360693374528,
+   "rsnn": 9,
+   "rsnr": 4,
+   "honoree": "José Sand",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "93": [
+  {
+   "rsnp": 4080601184239433,
+   "rsnn": 22,
+   "rsnr": 4,
+   "honoree": "Diego Milito",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "96": [
+  {
+   "rsnp": 13317289133690881,
+   "rsnn": 9,
+   "rsnr": 4,
+   "honoree": "Alberto Acosta",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 27058873791685095,
+   "rsnn": 10,
+   "rsnr": 4,
+   "honoree": "Leandro Romagnoli",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 4094250590309299,
+   "rsnn": 12,
+   "rsnr": 4,
+   "honoree": "Sebastián Torrico",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 4128863731755822,
+   "rsnn": 20,
+   "rsnr": 4,
+   "honoree": "Néstor Ortigoza",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "102462": [
+  {
+   "rsnp": 60177349438982907,
+   "rsnn": 10,
+   "rsnr": 4,
+   "honoree": "Luis Rodríguez",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 13315450887687765,
+   "rsnn": 20,
+   "rsnr": 4,
+   "honoree": "Esteban Fuertes",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 60402723552925685,
+   "rsnn": 23,
+   "rsnr": 4,
+   "honoree": "Christian Bernardi",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 60434824138503463,
+   "rsnn": 29,
+   "rsnr": 4,
+   "honoree": "Rodrigo Aliendro",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 60381764112516325,
+   "rsnn": 30,
+   "rsnr": 4,
+   "honoree": "Germán Conti",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "102476": [
+  {
+   "rsnp": 4107964420888620,
+   "rsnn": 24,
+   "rsnr": 4,
+   "honoree": "Javier Yacuzzi",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "102490": [
+  {
+   "rsnp": 13325651435018140,
+   "rsnn": 1,
+   "rsnr": 4,
+   "honoree": "Nicolás Cambiasso",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 13324427369338495,
+   "rsnn": 8,
+   "rsnr": 4,
+   "honoree": "Fernando Sánchez",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "3100018": [
+  {
+   "rsnp": 4103308676338672,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Carlos Luna",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "3101435": [
+  {
+   "rsnp": 8590411335369967,
+   "rsnn": 10,
+   "rsnr": 4,
+   "honoree": "Pablo Aimar",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "102491": [
+  {
+   "rsnp": null,
+   "rsnn": 18,
+   "rsnr": 1,
+   "honoree": "Santiago García",
+   "why": "retired after 2003/04"
+  }
+ ]
+}

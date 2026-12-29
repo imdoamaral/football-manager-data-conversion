@@ -74,7 +74,11 @@ def fm24_club_ids():
 
 def fm13_histories(country):
     """{uid: FM13's career rows} of the country's persons, the clubs under the id FM24 has them by (rosters json "successor")."""
-    with open(DB.src(f"{country}_fm13.json"), encoding="utf-8") as f:
+    path = DB.src(f"{country}_fm13.json")
+    if not os.path.exists(path):                   # the first build of a country, which the FM13 reader reads (Argentina, 2026-12-28)
+        print(f"  FM13 careers: {path} missing - run python -m retro2003.fm13_db_reader {country}")
+        return {}
+    with open(path, encoding="utf-8") as f:
         fm13 = {int(k) * MULT if int(k) < 2 ** 32 else int(k): v["history"] for k, v in json.load(f).items() if v.get("history")}
     with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
         successor = {int(a): int(b) for a, b in (json.load(f).get("successor") or {}).items()}

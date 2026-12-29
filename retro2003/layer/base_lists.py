@@ -9,6 +9,8 @@ import re
 
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
+from retro2003.layer.favourite_clubs import completed, missing_clubs
+from retro2003.layer.personality import games
 from retro2003.layer.persons import person_facts, save_type
 from retro2003.layer.records import ADDR_ID, CLHS_ID, DELE_ID, MULT, PTYP_ID, UID_RE, clear_record, fourcc, prop_id, to_fm24
 
@@ -222,7 +224,7 @@ def drop_ops_on_empty_lists(out, stats):
     return res
 
 
-LOW_REPUTATION = {"brazil", "england", "italy", "spain"}        # tried in Brazil first, wages right in the game (user 2026-12-24)
+LOW_REPUTATION = {"argentina", "brazil", "england", "italy", "spain"}        # tried in Brazil first, wages right in the game (user 2026-12-24)
 
 
 def drop_low_reputations(country, out, stats):
@@ -342,7 +344,8 @@ def fm24_club_rows(country, out, persons, cleared, stats):
     Database deletes, written into the file behind a clear of the list. The editor shows FM24's rows, but the merge
     keeps only what the file writes (Ronaldo and Messi without their clubs in game; merged Italy save: 0 of 1,495
     rows only FM24 had, user 2026-12-23). They go in front of the file's own rows of the list, whose sets and
-    deletes then find the same list as in FM24. A disliked club that is the person's 2003/04 club is left out."""
+    deletes then find the same list as in FM24. A disliked club that is the person's 2003/04 club is left out.
+    What the save lacks (the retired, some clubs) comes from the installed database, beside the clubs the file has (user, 2026-12-28)."""
     from fmretro import person_builder as PB
     path = DB.src(f"{country}_fm24_relations.json")
     if not os.path.exists(path):
@@ -358,14 +361,22 @@ def fm24_club_rows(country, out, persons, cleared, stats):
                 club[u] = int(d.group(1)) // MULT if int(d.group(1)) >= 2 ** 32 else int(d.group(1))
     res = {}
     gone = port_club_deletes(out)
-    for k, rows in json.load(open(path, encoding="utf-8")).items():
+    fm24 = json.load(open(path, encoding="utf-8"))
+    held = {(k, x["list"]) for k, rows in fm24.items() for x in rows}      # cleared even when no row of the save's stays (201052)
+    base = dict(games(country)).get("FM24")          # also under the file's id where FM24's is another (Michele Anaclerio)
+    if base:
+        kept = {u: rows for u, rows in missing_clubs(out, base, persons).items() if u in persons}
+        full = completed(fm24, kept, base)
+        stats["FM24 clubs: persons completed from the installed database"] += sum(full[k] != fm24.get(k) for k in full)
+        fm24 = full
+    for k, rows in fm24.items():
         u = int(k) * MULT if int(k) < 2 ** 32 else int(k)
         if u not in persons or u in deleted:
             continue
         recs = []
         for lst in ("Pfvc", "Pdsc"):
             mine = [x for x in rows if x["list"] == lst]
-            if not mine or (u, prop_id(lst)) in cleared:
+            if (not mine and (k, lst) not in held) or (u, prop_id(lst)) in cleared:
                 continue
             b = PB.Builder(u)
             for x in mine:
@@ -434,7 +445,7 @@ def fm24_list_clears(country, out, stats):
                  if any(f'"property" value="{prop_id(p)}"' in r[:400] for r in clubs[u])}
     for u in persons:
         props = lists_all + (lists_absent if in_save is not None and str(u // MULT) not in in_save else [])
-        props = [p for p in props if (u, p) not in cleared]
+        props = [p for p in props if (u, p) not in cleared and (u, p) not in rewritten]     # the rows bring their own clear
         props += [p for p in map(prop_id, PERSON_LISTS) if (u, p) in only_deletes]
         if props or u in clubs:
             todo[u] = props

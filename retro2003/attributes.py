@@ -71,7 +71,10 @@ def original(v):
 def anchors(country, only13=False):
     """(function file key, attribute → (value or None, "FM13" / "FM 2008"), {file key: (CA, PA)} of FM13, function
     file key → source of the person's anchor or None)."""
-    fm13 = json.load(open(DB.src(f"{country}_fm13.json"), encoding="utf-8"))
+    fm13_path = DB.src(f"{country}_fm13.json")
+    if not os.path.exists(fm13_path):              # the first build of a country, which the FM13 reader reads (Argentina, 2026-12-28)
+        print(f"  FM13 attributes: {fm13_path} missing - run python -m retro2003.fm13_db_reader {country}")
+    fm13 = json.load(open(fm13_path, encoding="utf-8")) if os.path.exists(fm13_path) else {}
     attrs13, able13 = fm13_values(fm13)
     path, fm08 = DB.src(f"{country}_fm08.json"), {}
     if os.path.exists(path) and not only13:
