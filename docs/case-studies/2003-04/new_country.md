@@ -102,7 +102,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal (Portugal 3 clubs, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden (Sweden 7 clubs, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
