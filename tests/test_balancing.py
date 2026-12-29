@@ -25,5 +25,17 @@ class Thirds(unittest.TestCase):
         self.assertEqual(B.thirds("PDnf", 14, 11, 1978, "FM13"), 12)              # Riquelme
 
 
+class Decided(unittest.TestCase):
+    """Values the user set for one player (2026-12-29)."""
+
+    def test_vieri_only_the_ca(self):
+        self.assertEqual(B.DECIDED[1643805958957481944][:2], (160, 195))
+        self.assertNotIn(1643805958957481944, B.DECIDED_ATTRIBUTES)
+
+    def test_shevchenko_only_the_attributes(self):
+        self.assertEqual(B.DECIDED_ATTRIBUTES[455206403939842], {"PDac": 17, "PDpc": 17, "PDfn": 18})
+        self.assertNotIn(455206403939842, B.DECIDED)
+
+
 if __name__ == "__main__":
     unittest.main()

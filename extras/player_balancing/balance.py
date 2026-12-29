@@ -43,9 +43,14 @@ RECOMMENDED_CA = {3100367: 162, 821112: 150, 814555: 178}
 # {file uid: (CA, PA, reason)} decided by the user for one player: they replace the CA / PA rules
 DECIDED = {383181612376557411: (72, 172, "decided by the user: 13, turns 14 in September; PA = FM13's, CA = PA - 100"),  # Pato
            # Messi (2026-12-27): off the ball and work rate raised by the thirds take about 4 CA, which the game took from the others
-           7458500 * MULT: (144, 200, "decided by the user: 140 + what off the ball and work rate cost")}
+           7458500 * MULT: (144, 200, "decided by the user: 140 + what off the ball and work rate cost"),
+           # Christian Vieri (2026-12-29): with 188 the game added 1.6 to every CA-weighted attribute (pace 16 shown as 18); the
+           # shift stands for a recommended CA of about 154. Only the CA moves, the PA is his own
+           1643805958957481944: (160, 195, "decided by the user: near the recommended CA, about 154")}
 # {file uid: {attribute: value}} decided by the user for one player: they replace the rule of thirds
-DECIDED_ATTRIBUTES = {108625 * MULT: {"PDac": 12, "PDal": 11, "PDpc": 11}}     # John Terry: FM 2008's (2026-12-26)
+DECIDED_ATTRIBUTES = {108625 * MULT: {"PDac": 12, "PDal": 11, "PDpc": 11},     # John Terry: FM 2008's (2026-12-26)
+                      # Andriy Shevchenko (2026-12-29): a finisher, not a sprinter; 19 / 19 / 17 by the thirds, FM 2008 13 / 14 / 16
+                      105986 * MULT: {"PDac": 17, "PDpc": 17, "PDfn": 18}}
 # file keys, aged 14-21, whose CA was already estimated when a 2007/08 retro XML (same values) stood between FM13 and FM 2008:
 # kept (user 2026-12-24)
 ESTIMATE_FROM_08 = {"2767818390795615914", "780805939428752531", "2147901043427152002", "956111862907960608", "4247331695461047910",

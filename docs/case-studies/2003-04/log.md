@@ -1780,3 +1780,10 @@ FM 2008 row of the open items, as it was:
 - Germany's day-one save against the file: position differences 0, favourites / disliked 79 of 79 lists, duplicates 0, deleted persons present 0; 2,041 players compared field by field, only two reputations differ (Endler, Lesch).
   - Not in the game, an empty record (type 5) in their place: Aytaç Sulu, Nils Petersen, Karim Dietz, Timo Gebhart, André Gumprecht; clubs of the lowest level or outside the divisions, the trimming seen in Brazil, England and Argentina.
     Theo Bücker, a non-player of a foreign club, is missing too. 20 of the 21 players added are in the game (all but Gebhart, Memmingen).
+- Vieri and Shevchenko set by hand (user, 2026-12-29; extras/player_balancing/README.md), in the code, no XML built. It replaces 'left as it is' of 2026-12-23 and 2026-12-28.
+  - Vieri: CA 188 → 160, attributes and PA 195 as they are (`DECIDED`). Recommended CA: 149 in the editor (2026-12-23, before his off the ball went up), 154 by the shift in the day-one save, 161 by the build's estimate.
+    By the model any CA up to about 164 shows the same numbers.
+  - Shevchenko: acceleration and pace 17, finishing 18, CA 186 as before (`DECIDED_ATTRIBUTES`). CM 03/04 and the retro database have 19 / 19 / 19, FM 2008 13 / 14 / 16.
+  - Tried and left out (user: only these two, at least for now): the CA of every player of 22 and older near the recommended one, never above the PA. The build's estimate foretells the game's shift in the
+    day-one saves of five countries with a mean error of 0.13 (3,948 players, r 0.97-0.99). Italy: 417 of 1,248 shown 1 point or more too high, 321 too low. A margin of 5 above the recommended CA leaves 122 of 1,019 still too high, 2 leaves 31.
+  - To be seen in the next day-one save: Vieri with pace 16, Shevchenko with 17 / 17 / 18.

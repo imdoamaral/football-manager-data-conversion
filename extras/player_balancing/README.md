@@ -71,8 +71,16 @@ Steps 4-6 in short. Below the reference: original difference 1-2 → the referen
 more → 3 away. Above: 1-4 → 1 away; 5 → 2 away; 6 or more → 3 away.
 Examples: 6 with reference 15 → 9 → 10 → 12; 20 with reference 12 → 17 → 16 → 15 (dribbling, work rate, off the ball: 17).
 
-**3. CA:** no manual compensation; the game shifts the CA-weighted attributes to fit the CA when a save starts. Ages 14-21:
-see the downward exception in the next section.
+**3. CA:** the game shifts the CA-weighted attributes to fit the CA when a save starts. Ages 14-21: see the downward exception in the
+next section; older players keep theirs, but for one below.
+
+**Decided for one player** (`DECIDED_ATTRIBUTES` in balance.py): John Terry's speed (FM 2008's); Andriy Shevchenko, acceleration and pace 17,
+finishing 18 (user 2026-12-29). The rule kept his speed (19 / 19; FM 2008 13 / 14) and lowered his finishing (19 → 17), the reverse of the player.
+His CA stays 186.
+
+Christian Vieri, CA 188 → 160 (`DECIDED`; user 2026-12-29), attributes and PA as they are. When a save starts the game adds the same amount to every
+CA-weighted attribute, about 0.0535 x (CA - recommended CA), and the rounding hides it up to 0.4. His was 1.6 (recommended about 154): pace 16 shown
+as 18. A rule for every player of 22 and older was tried the same day and left out by the user.
 
 **Known risk:** an original that is simply too high also stays (Carew: acceleration 15, FM13 10, FM07-08 7) - check by eye.
 
@@ -82,7 +90,7 @@ The editor's recommended CA is not in the file: the build estimates it and write
 
 Goal: keep high-PA youngsters from starting with very low attributes, developing out of character and never getting
 near the player they became. Scope: ages 14 to 21 (14 = the game's minimum; 19-21
-added by the user 2026-12-23). Older players: the CA is never edited, but for the 22-23 case below. Applied AFTER the rule of thirds.
+added by the user 2026-12-23). Older players: the CA is never edited, but for the 22-23 case below and Vieri (above). Applied AFTER the rule of thirds.
 
 **Minimum profile (user 2026-12-24):** the rule takes the PA as true, so it needs a profile that supports it. A player with fewer than
 20 of the 50 attributes (hidden and goalkeeping ones included; a complete outfield player has about 39) keeps the original CA and PA. The
