@@ -1751,3 +1751,6 @@ FM 2008 row of the open items, as it was:
     trimming seen in Brazil and England. 30 more are not there, at clubs outside the divisions or without a club (Bracamonte, Gustavo Pinto, Hugo Castillo, Lavallén, Cuberas).
   - The "duplicate" Daniel Díaz = two persons (born 13 and 16 March 1979; a centre back of CA 137 and a left back of San Martín, Mendoza).
   - Attributes: the game lowers all of a player's by the same amount, as measured before: Tevez 1.0, Mascherano 1.8, Villagra 3.65 (the most of those with 2003's positions).
+- Comparison of the finished countries (user, 2026-12-28: 'once, at the end' and 'keep the last build as the reference'): `retro2003/baseline.py`, references in `output/2003/baseline/`. Equal to the reference = one build a country instead of two.
+  The old code is built again only when the result differs and the data changed. Every build reads the `fm23_persons` files of ALL the countries (scales of the attributes), so a new country is a change of data for the others.
+  Tested with real differences on a copy (Argentina): Boca's captain taken out = 'the code changes nothing'; the captain and the old rule of positions together = only De Lemos's two records listed.

@@ -51,8 +51,9 @@ The approach comes first; the converted databases are its examples. Write public
   captured via `rtype=25`, nations via `rtype=9` — never add a shared ID to both sets. Persons, clubs and competitions share the uid
   formula too: always select by `database_table_type` as well.
 - Never put the user's name, e-mail or save names that contain them in committed files.
-- After a refactoring, build every country and compare with the previous build: `python -m fmretro.compare_builds <old.xml> <new.xml>`
-  must end in "same records, same order". `db_random_id` comes only from `fmretro/record_ids.py`, never from `random`.
+- After a refactoring, build every country and compare with the last accepted build: `python -m retro2003.baseline check` (two files by hand:
+  `python -m fmretro.compare_builds <old.xml> <new.xml>`) must end in "same records, same order". While a new country is prepared, changes of shared code are collected and the finished countries
+  compared ONCE, at the end, before the delivery (user, 2026-12-28); no shared code changed = no comparison. Differences explained: `python -m retro2003.baseline save`. `db_random_id` comes only from `fmretro/record_ids.py`, never from `random`.
 
 ## Code standards
 - New code: one subject per module, about 500 lines at most; look again at functions over 60 lines. Old code: only when it is touched.

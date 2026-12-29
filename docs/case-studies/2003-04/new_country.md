@@ -135,6 +135,11 @@ Ask for all failed changes at once (Persons / Clubs list filtered by number of c
 - PERSON CHECK (two lists) and CLUB CHECK: 0.
 - A country built before: `python -m fmretro.compare_builds <previous build> output/2003/fm24/<country>_fm24_final.xml` lists only the
   properties of what was changed on purpose. Copy the previous build first: the build writes over it.
+- Shared code changed for the new country: `python -m retro2003.baseline check` ONCE, at the end, with all the corrections together (user,
+  2026-12-28), not after each one, and with no other build or reader running. It builds the finished countries aside and compares them with the
+  last accepted build; when they differ and the data changed too, it tells the code's differences from the data's. Every difference of the code is
+  explained or corrected; then `python -m retro2003.baseline save` makes the checked builds the new reference. Only data of the new country
+  changed: no comparison. A country just finished: add it to `COUNTRIES` in `retro2003/baseline.py` and save it.
 - "expected clubs per division": the sizes FM24's rules ask for.
 - No person shared with another country's file; review lists in `output/2003/fm24/<country>_*.md`.
 
