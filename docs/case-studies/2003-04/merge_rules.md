@@ -25,7 +25,7 @@ work the same mechanics apply to every source, the ORDER of sources per field is
 | Favourite / disliked clubs | Pfvc, Pdsc | same; a disliked club that is the person's retro club is left out — for every person, retro rows too (Cassano / Roma, Vieri / Inter). For persons the Empty Database deletes, FM24's own clubs are written into the file too (the merge loses them; Ronaldo, Messi, user 2026-12-23) |
 | Achievements ("Feitos") | Pacl | added, seasons up to the retro season only |
 | Career plans | Pcpl | added; only the "wants to be / player / club" layout decoded; low priority (rarely filled) |
-| Second nationality | PNRs | only pertinent cases (naturalised and capped: Camoranesi) |
+| Second nationality | PNRs | only pertinent cases (naturalised and capped: Camoranesi). FM24's own, which the merge loses, are written as `P2ni`, less those the port deletes (`layer/second_nations.py`, user 2026-12-29) |
 | Job preference | PP* | value 20 for the source's job (future coaches, groups A/B/C/S); other preferences left as FM24 has them ; 2003/04: FM13 job (2012) first, else FM24 job (2023); group A cut born <= 1973 with FM13 staff attributes + CA/PA (user 2026-12-15) |
 
 **NOT taken from an overlay**: career history (stays as the retro data; user 2026-12-05), hair length (Phln, dropped

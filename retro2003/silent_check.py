@@ -81,7 +81,7 @@ import typing
 from extras.player_balancing import balance as B
 from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
-from retro2003 import editor_edits
+from retro2003 import editor_edits, fm24_identity
 from retro2003 import attributes
 from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
@@ -91,6 +91,7 @@ from retro2003.layer.favourite_clubs import base_persons, deleted_clubs, missing
 from retro2003.layer.moves import lost_in_the_port, missing_moves
 from retro2003.layer.personality import games, not_from_one_game
 from retro2003.layer.checks import empty_db_deleted
+from retro2003.layer.second_nations import NATION, P2NI, lost_second_nations, nation_of
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
@@ -412,6 +413,29 @@ def game_drops(b, saved, persons, wanted):
                 if (keeper or a not in attributes.FM13_GK_BYTES) and (v := value(p.get(a))) and int(v) > 0]
         if rows:
             res[same[0]] = (sum(rows) / len(rows), len(rows))
+    return res
+
+
+def game_second_nations(b, saved, records) -> list[tuple[int, int]]:
+    """[(uid, nation)] of the second nations the file adds to persons under an FM24 id and the save does not have (Javier Zanetti, 2026-12-29)."""
+    names, nations = R.find_name_tables(b), R.walk_index_table(b, b.find(struct.pack("<III", 150, 776, 776)))
+    wanted = collections.defaultdict(set)
+    for r in records:
+        if f'"property" value="{P2NI}"' in r[:400]:
+            u = int(re.search(r'db_unique_id" value="(\d+)"', r)[1])
+            if 'id="lsop" value="3"' in r:
+                wanted[u].clear()
+            elif NATION.search(r):
+                wanted[u].add(nation_of(r))
+    res, compared = [], 0
+    for u in (u for u, n in wanted.items() if n and u % MULT == 0 and u in saved):
+        s, e = saved[u]
+        x = fm24_identity.identity(b[s:e], *names)
+        if x:
+            compared += 1
+            there = {row["nation"] for row in fm24_identity.other_nations(b[s:s + x[0] + 40 + 16 * 64], x[0], nations)}
+            res += [(u, n) for n in sorted(wanted[u] - there)]
+    print(f"  second nations: {compared} persons compared")
     return res
 
 
@@ -770,6 +794,8 @@ def main():
         found["position of a person who is no player: the editor refuses it"].append(who(u))
     for u in second_nation_set_twice(records):
         found["second nation: the same change twice, the second one fails"].append(who(u))
+    for u, nation in lost_second_nations(country, [r + "\n\t\t</record>" for r in records]):
+        found["second nation of FM24 the merge loses: not in the file"].append(f"{who(u)}: {nation}")
     for u, what in refused_after_merge(records, empty_db_deleted()):
         found["change refused after the merge, whose value the Empty Database has emptied"].append(f"{who(u)}: {what}")
     for u, day in impossible_dates(records):
@@ -808,6 +834,8 @@ def main():
         for u in missing:                        # the others: mostly clubs of leagues the game did not load
             if int(value(persons[u].get("PCAB")) or 0) >= 100:
                 found["player of CA 100+ not found in the save"].append(f"{who(u)} ({u})")
+        for u, nation in game_second_nations(b, saved, records):
+            found["second nation missing in the game"].append(f"{who(u)}: {nation}")
         for club, prop, u in game_lists(b, saved, intended):
             found["person missing from a club list in the game"].append(f"club {club} {LISTS[prop]}: {who(u)}")
 

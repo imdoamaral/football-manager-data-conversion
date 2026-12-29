@@ -24,6 +24,8 @@ RECOVER = {"Pwes", "Pcex", "Psnu", "Ppsq", "Piap", "Pigl", "Puia", "Puig",
            "PDcy", "PDdt", "PDim", "PDij", "PDvt", "Pcwg"}
 PERSONALITY = {"Pada", "Pamb", "Ploy", "Ppre", "Ppro", "Pspo", "Ptem", "Pcvy"}
 PCWG_ID = "1348695911"   # Pcwg, current wage
+# FM13's place of a title → FM24's: a relegation is 6 there, 50 here (572 rows of one person, team, competition and year in both; 2026-12-29)
+FM13_PLACES = {6: 50}
 # (person uid, team, competition) → year of an achievement FM19 holds without one (user 2026-12-22)
 ACHIEVEMENT_YEARS = {
     (4200618 * MULT, 796, 150783): 1998,    # Salgado: under-21 title with Spain, year of his team-mates' rows
@@ -336,7 +338,7 @@ def achievements(country: str, compare: dict, save19: dict, port: Port, out: lis
         for r in f13:
             if r.get("date", f"{r['year']}-01-01") >= ach_cutoff or (r["team"], r["comp"], r["year"]) in have:
                 continue
-            rows.append({"team": r["team"], "comp": r["comp"], "plac": r["plac"], "year": r["year"]})
+            rows.append({"team": r["team"], "comp": r["comp"], "plac": FM13_PLACES.get(r["plac"], r["plac"]), "year": r["year"]})
             have.add((r["team"], r["comp"], r["year"]))
             stats["achievements rows added from FM13"] += 1
         # rows without a year (FM19: 1900): the editor stores no year, then the competition / team sets that name

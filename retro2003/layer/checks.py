@@ -82,7 +82,7 @@ def refused_records(out, stats):
             job[u] = v and v.group(1)
         elif k == "PElg" and 'id="lsop" value="3"' in r:
             clear[u] = i
-    res, done = [], set()
+    res, done, nations = [], set(), set()
     for i, (r, (k, u)) in enumerate(zip(out, rows)):
         why = None
         if k == "Pcex" and not club.get(u) and '<date id="new_value"' in r:
@@ -91,6 +91,11 @@ def refused_records(out, stats):
             why = "contract expiry emptied without a club"
         elif k == "P2ni" and 'id="lsop" value="2"' in r and u in gone:
             why = "second nation deleted, the merge empties the list"
+            if u not in nations:                 # a clear passes and still says that the port took a nation out (lost_second_nations)
+                nations.add(u)
+                res.append(clear_record(u, prop_id("P2ni")))
+        elif k == "P2ni":
+            nations.add(u)                       # a clear after the port's own add would undo it (Margiotta, Venezuela)
         elif (k in ("Pcex", "Pcsd", "Pmfr") and u % MULT == 0 and kind.get(u) == "1"
               and (job.get(u) in BOARD_JOBS or u // MULT in BOARD_PERSONS)):
             why = "contract date / clause of a board member"

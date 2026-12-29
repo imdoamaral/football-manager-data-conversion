@@ -101,7 +101,9 @@ class RefusedAfterTheMerge(unittest.TestCase):
 
     def test_dropped(self):
         both = [self.NATION, self.EXPIRY]
-        self.assertEqual(self.left(both, {self.COURTOIS, self.STASSIN}), [])
+        left = self.left(both, {self.COURTOIS, self.STASSIN})
+        self.assertEqual(left, [mock.ANY])                 # a clear in the place of Courtois's delete
+        self.assertIn('id="lsop" value="3"', left[0])
         self.assertEqual({u for u, _ in refused_after_merge(both, {self.COURTOIS, self.STASSIN})}, {self.COURTOIS, self.STASSIN})
 
     def test_a_person_who_stays_keeps_them(self):

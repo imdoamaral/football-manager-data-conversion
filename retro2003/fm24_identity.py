@@ -16,8 +16,8 @@ FM24 person record (save game_db, 2026-12-11; FM21 layout with one u32 more):
   index][u32 id][u32 id] records (nation anchored on Italy 150 → 776, city on the port's Pcbi pairs).
 Checked against the FM21 save's values of 754 Italian persons (same uids): nationality 752, birth city 741,
 names 733 (the rest: FM24 corrections - accents, other cities).
-Second nationalities (PNRs): the relation list after the birth city (other_nations). Read but not written: the
-merge keeps FM24's rows of the persons it re-creates (user's Roma test 2026-12-12: Samuel got Spain twice).
+Second nationalities (PNRs): the relation list after the birth city (other_nations). The
+merge loses FM24's rows of the persons it re-creates (day-one saves, 2026-12-29): written by layer/second_nations.py.
 Not read yet: ethnicity / hair / skin (their FM24 offsets do not match the FM21 ones).
 
 Usage (FM23 names): python -m retro2003.fm24_identity --fm23-names <country>

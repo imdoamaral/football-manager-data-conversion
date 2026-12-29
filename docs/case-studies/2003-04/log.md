@@ -1815,3 +1815,13 @@ FM 2008 row of the open items, as it was:
 - Signature set pieces kept by the player balancing (user, 2026-12-29; Beckham's free kicks 20 → 18, Juninho Pernambucano's 20 → 17): free kicks, corners and penalties of 18 or more stay when FM 2008 gives 18 or more too and FM13 is at most
   5 points below. FM 2008 had both at 20 at 32 years old; FM13 has them at 37, and its high values are about 2 points lower at every age. Reach: 49 values of 43 players in the seven countries; seven more were left out by the limit (Zecchin,
   Parratt, Coudet, Palacio, Jorge Pérez, Lockwood, Pendín). The XMLs were not built again: in effect from the next build of each country.
+- France's day-one save against the file (user, 2026-12-29): `merged_check` missing 3, duplicates 0, deleted present 0; positions of 2,699 players, 0 differences; 2,959 compared field by field, 0 differ; favourites / disliked 62 of 62.
+  - Missing: Titi Buengo (Grenoble) and two of the young players, Grégory Sertic (Brétigny) and Loïc Poujol (Millau), at clubs outside the divisions: the trimming seen in the other countries. The other 23 and the 17 of CM 03/04 are there.
+- The two open points above, corrected for every country (user, 2026-12-29: 'yes'; Zanetti has no Italian nationality in the game of Italy):
+  - Second nationalities: `layer/second_nations.py`. In the four saves none of the rows the file is silent on is left (476 persons); about 50 show one of info 85, which the game itself gives to who was born in that country
+    (Videira, France). No row twice where the file writes a nation FM24 has (Bernt Haas, Austria). Rows written: Italy 61, Spain 124, Brazil 39, England 220, Argentina 113, Germany 78, France 182. They are those of FM24, so also
+    nationalities obtained after 2003. A delete of the port becomes a clear, which passes, unless the port has added a nation before it (Margiotta).
+  - Relegations: FM13's place 6 is FM24's 50 (572 rows of the same person, team, competition and year in the FM19 database, 1 other). Records changed: Italy 460, Spain 168, England 300, Germany 120, France 560. FM13's 0 looks like
+    a promotion (52), 8 rows of one team and year only: left as it is.
+  - Found on the way: `declared` did not see the port's form of a second nation (`P2ni`), so players with youth caps only and two nations were declared: Italy 5, Spain 9, Brazil 1, England 32, Argentina 1, Germany 9, France 14.
+  - Checks: `lost_second_nations` (file) and `game_second_nations` (day-one save) in `silent_check`; France's old save against the new file shows 156 missing, as it must. References saved, France among them.

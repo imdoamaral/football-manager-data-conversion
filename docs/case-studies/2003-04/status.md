@@ -33,7 +33,7 @@ than 18 players are all of the third level. Captains: Boca and Independiente onl
 `germany_fm24_delivered_2026-12-28.xml` (260,349 records), without the failed changes of four persons. Divisions accepted by the user. Known leftovers: 83 clubs with fewer than 18 players, all of the
 Regionalliga level, 18 of them without a goalkeeper; 64 players with a high PA and few attributes.
 
-**France: imported and merged** (user, 2026-12-29; `france_fm24_delivered_2026-12-29.xml`, 366,835 records; three failed changes, harmless, repaired for the next build (366,855); missing: the day-one save. Open for every country: the second nationalities the merge loses; person and club checks 0; log, end). To review: the divisions, provisional (18 / 20 / 18 / 14 x 4; the season had 20 / 20 / 20 / 18 x 4, so Le Mans
+**France: done by the permanent rule (imported, merged, day-one save against the file; user, 2026-12-29; log, end)** (imported file: `france_fm24_delivered_2026-12-29.xml`, 366,835 records; `_final`, 367,024, has the corrections for a next import). To review: the divisions, provisional (18 / 20 / 18 / 14 x 4; the season had 20 / 20 / 20 / 18 x 4, so Le Mans
 and Montpellier start in the Ligue 2, eight clubs in all one division down). With the 25 young players and 17 of CM 03/04 the user chose. Known leftovers: 28 clubs of the
 National 2 with fewer than 18 players, Saint-Priest without a goalkeeper, three players with a high PA and few attributes (Cyprien, Loko, Sorin), Rudy Carlier's PA of 185, the port's.
 
@@ -46,6 +46,7 @@ others go to "rest of the world" (user, 2026-12-25).
   Waiting for a build: Spain and England, the favourite / disliked clubs of 17 clubs FM13's reader had under a wrong id (Alavés, Torquay; about 55 and
   33 records expected; `<country>_fm13.json` already read again). All five: players with caps declared for their country (`layer/declared.py`; about
   335 Italy, 270 Spain, 109 Brazil, 603 England, 86 Argentina).
+- Next import of every country, France too: the second nationalities the merge loses (817 rows; `layer/second_nations.py`), relegations of FM13 with FM24's place 50, 71 players with youth caps and two nations no longer declared (user, 2026-12-29).
 - Next import of the five countries: personality whole from one game, FM24 → FM13 → FM 2008 → original (`layer/personality.py`, user 2026-12-28; about 3,300 persons change) and FM19's preferred moves that the port lost (`layer/moves.py`, 321 players). Speed towards FM 2008: not adopted. Why: [reference versions](../../approach/reference-versions.md).
 - Next import of every country, Argentina too: FM24's favourite / disliked clubs of the players the port created again (1,039) and of who keeps the id but is not in the save's reading, or only in part (207 + 22) (`layer/favourite_clubs.py`, user 2026-12-28).
 - Persons at a club the FM24 database lacks become free agents (`free_absent_club_persons`); CLUB CHECK must be 0

@@ -29,7 +29,7 @@ def wants_declaration(senior: int, youth: int, second_nation: bool) -> bool:
 
 def _facts(records: typing.Iterable[str]) -> dict[str, typing.Any]:
     """What the file ends up with: CA, caps and declaration of each person, who has a second nation and who is declared for that one."""
-    watched = {str(prop_id(p)): p for p in ("PCAB", "Piap", "Puia", "PnrI", "PNRs")}
+    watched = {str(prop_id(p)): p for p in ("PCAB", "Piap", "Puia", "PnrI", "PNRs", "P2ni")}
     values, second, elsewhere = collections.defaultdict(dict), set(), set()
     # an element can hold two records (the port's second nation, `port_pnrs_to_fm24`: Zabaleta, Garay)
     for r in (x for element in records for x in re.split(r'(?<=\n\t\t</record>)\n', element)):
@@ -38,7 +38,7 @@ def _facts(records: typing.Iterable[str]) -> dict[str, typing.Any]:
         if not prop:
             continue
         u = int(m[1])
-        if prop != "PNRs":
+        if prop not in ("PNRs", "P2ni"):          # "P2ni": the port's form (25 players of 2026-12-29 declared by mistake)
             if v := NEW_INTEGER.search(r):
                 values[u][prop] = int(v[1])
             continue
@@ -54,7 +54,7 @@ def _facts(records: typing.Iterable[str]) -> dict[str, typing.Any]:
 
 
 def fm24_second_nations(country: str) -> set[int]:
-    """Base persons with a second nation in FM24: the merge keeps it and the file does not name it (Samuel, 2026-12-12)."""
+    """Base persons with a second nation in FM24 (written by second_nations.py unless the port deletes it)."""
     path = DB.src(f"{country}_fm24_identity.json")
     if not os.path.exists(path):
         raise FileNotFoundError(f"{path}: missing, run python -m retro2003.fm24_identity (second nations of the base persons)")

@@ -11,7 +11,7 @@ import re
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
 from retro2003.layer.persons import ORPHAN_ABSENT
-from retro2003.layer.records import ADDR_ID, DELE_ID, MULT, NATI_COL, NTIN_COL, PNRS_ID, UID_RE, shift_new_value_date, to_fm24
+from retro2003.layer.records import ADDR_ID, DELE_ID, MULT, UID_RE, shift_new_value_date, to_fm24
 
 FM23_TO_FM24_YEARS = DB.DATE_SHIFT_YEARS
 
@@ -322,9 +322,6 @@ def persons_without_creation(country, out, stats):
     return res
 
 
-WRITE_PNRS = False
-
-
 def identity_records(country, out, stats):
     """Identity of the FM24-base persons of the file (fm24_identity.py → <country>_fm24_identity.json): the
     merge with the Empty Database creates the persons it deletes anew with only the fields the file carries
@@ -369,12 +366,7 @@ def identity_records(country, out, stats):
             new.append(to_fm24(rec))
             stats[f"identity (FM24 save): {k} written"] += 1
         # (FM19 fallback below)
-        # second nationalities: NOT written. The merge keeps FM24's rows of the persons it re-creates (user's
-        # Roma test 2026-12-12: Samuel got Spain twice, no failed change) - pnrs_row kept for a case that needs it
-        if WRITE_PNRS and v.get("empty_db_deleted") and (u, PNRS_ID) not in have:
-            for row in v.get("PNRs") or []:
-                new += pnrs_row(u, row["nation"], row["ntin"])
-                stats["identity (FM24 save): second nationalities added"] += 1
+        # second nationalities: second_nations.py
     new += identity_fm19(json.load(open(path, encoding="utf-8")), have, uids, deleted, stats)
     return new
 
@@ -425,25 +417,3 @@ def identity_fm19(ident24, have, uids, deleted, stats):
     stats["identity: FM19 nation / city index maps"] = len(maps["Pnti"]) * 10000 + len(maps["Pcbi"])
     IDENT_MAPS.update(maps)
     return new
-
-
-def pnrs_row(u, nation, ntin):
-    def rec(body):
-        return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>',
-                          f'\t\t\t<large id="db_unique_id" value="{u}"/>',
-                          f'\t\t\t<unsigned id="property" value="{PNRS_ID}"/>', '\t\t\t<record id="new_value">',
-                          *["\t\t\t\t" + x for x in body], "\t\t\t</record>",
-                          '\t\t\t<integer id="version" value="3569"/>',
-                          f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
-                          "\t\t</record>"])
-
-    def olvl(n):
-        return ['<record id="olvl">', f'\t<integer id="ntin" value="{n}"/>', '\t<null id="nation"/>', "</record>"]
-    out = [rec(['<integer id="lsop" value="0"/>'])]
-    if ntin != 80:
-        out.append(rec([f'<unsigned id="id" value="{NTIN_COL}"/>', f'<integer id="value" value="{ntin}"/>',
-                        '<integer id="lsop" value="1"/>', *olvl(80)]))
-    out.append(rec([f'<unsigned id="id" value="{NATI_COL}"/>', '<record id="value">',
-                    f'\t<large id="Nnat" value="{nation * MULT}"/>', f'\t<integer id="DBID" value="{nation}"/>',
-                    "</record>", '<integer id="lsop" value="1"/>', *olvl(ntin)]))
-    return out
