@@ -17,6 +17,17 @@ row lost, no position the editor would change, no person in two files. Italy is 
 Granada), high PA with few attributes (Italy 7, Spain 18, Brazil 63), Álex Monserrat at two clubs (Calahorra, Villajoyosa; no source for the
 right one), a favourite person of Elpys José Espinal (Italy) whom the file deletes. Diego / Diogo Barcelos and the Flaño brothers are two persons each.
 
+**Careers corrected after every delivered file (2026-12-29; `layer/installed_careers.py`, end of the log):** FM24's own career no longer shows for players
+left without one (Fernandinho), and FM 2008 completes short careers (Alex Mineiro). In effect from the next build of each country; the row that keeps FM24's
+career out is still to be seen in the game.
+
+**Pilot with the next country (user, 2026-12-29): one decision per player for the careers.** In place of the steps from `cm0304_careers` to `complete_careers`: all sources' rows of a
+player gathered, years aligned, each season chosen once, written once. Stage 1 gives the same records as the present steps; stage 2 has one criterion of trust, and its gains and
+losses are counted against the present steps before it is adopted. Keep: the port's rows stay and only differences are written; legends and favourites see only the careers they see
+today; the cases already decided (Fàbregas, Kaká). The finished countries stay with the present steps until then.
+Before it, in the same pilot (user, 2026-12-29): **one table of pairs per country**, each person with his id in each game, the proof and how sure it is, in place of the rules of each reader (FM13,
+FM 2008, CM 03/04, FM19, duplicates). At first only compared with the present pairs.
+
 **England: confirmed in the game (user, 2026-12-26).** Imported file: 638,331 records, no failed change in the editor, merged, day-one save
 compared with the file (log, end). Kept as `output/2003/fm24/england_fm24_imported_2026-12-26.xml`. Corrected after it, for a next import
 only (file removed 2026-12-28, replaced by `england_fm24_delivered_2026-12-28.xml`; it had 659,164 records; when: the user's choice): Mário Jardel, twice at Bolton; the positions of 194

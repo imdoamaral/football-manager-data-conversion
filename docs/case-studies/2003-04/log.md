@@ -1828,3 +1828,23 @@ FM 2008 row of the open items, as it was:
 - More clubs than FM24's places: the rule used for France is now the rule of every country, and France's divisions are final (user, 2026-12-29: 'adopt as a rule'; `new_country.md`). FM24's format stays, the lowest of the season's final table go one division down.
   - The FM19 original does not answer it: FM19's Ligue 1 and Ligue 2 have 20 places. It moves 7 clubs in and 7 out of the first, 12 and 12 of the second, and does not rebuild the National. The FM23 port has the same clubs in both as the season.
   - Not adopted: the season's own formats (20 / 20 / 20 / 18 x 4) by a competition rules file, a work of its own.
+- Two careers of Brazil seen in the game (user, 2026-12-29):
+  - Fernandinho (8825061, Atlético Paranaense) with Shakhtar and Manchester City, to 2022. The file had his clear and the day-one save has no row of his: for a person without rows in the save the game reads the installed database by id. The
+    conclusion of 2026-12-26 ("without career rows in the file he has none in the game") came from the save alone and was wrong. 454 players of the eight countries: Italy 106, Brazil 84, England 77, France 58, Spain 58, Argentina 45, Germany 21,
+    Portugal 5. 34 get FM24's own seasons before 2003/04, 420 one row, 2003/04 at their club without games (our choice: true, and no season invented). Not seen in the game yet.
+  - Left as they are: 19148958 (Brazil, no club in the file), 8602374 (England) and 7450515 (Spain), no players.
+  - Alex Mineiro (4046432018830621831) only with 2001 and 2002: the rows of CM 03/04. FM 2008 has him from 1994, the two seasons equal. FM 2008 was not a source of careers: now the last one: first only the seasons before the file's first one, 879 players, 3,156 seasons (263 had no career before 2003/04).
+    Left out: pairs with most seasons in common at other clubs (14: a wrong pair or shifted years).
+  - Checks in `silent_check`: both in the file, and FM24's career shown in the game with `--save`. Counted on the present files; none built again for delivery.
+  - Four more of Atlético Mineiro (user, 2026-12-29). Rafael Scheidt (2742680754752634190) lacked 1995-1996, 1998, Grêmio 1999 and Corinthians 2000-2002: FM 2008 now also gives the seasons inside and after the file's: 1,784 players, 4,443 seasons.
+    Marcelo Silva and Marquinhos: every source has the same rows, nothing to add.
+  - Alexandre (1973117611309434683): the first version of the rule would have written his 1993 a second time, the port has it as 1994. Such players take nothing. OPEN: 258 players have two seasons or more one year off against FM 2008 (England 88,
+    Italy 42, Brazil 33, Spain 29, Germany 27, France 24, Argentina 8, Portugal 7); the years are not corrected.
+  - His first touch of 6: the port, CM 03/04 and FM 2008 all have 6 (FM13 lacks him); no rule of ours touched it. Passing 16, technique 15: probably an error of the research, but it stays at 6 (user, 2026-12-29: the value of the three sources).
+- Seasons one year off corrected with two sources (user, 2026-12-29): 362 players, 1,123 seasons: England 123, Spain 58, Italy 49, France 47, Germany 38, Brazil 25, Argentina 12, Portugal 10. Builds of the eight countries made for comparison only: outside the
+  careers nothing changes but 14 title records of Italy (person 1156, clubs FM24 lacks: Portugal's rule). No season of the port lost. The records removed are numbers the FM13 step had taken from the wrong year.
+  - The "258 players" above were counted on files where that step had already changed numbers.
+  - `lost_seasons` knows a season that moved by its games and goals.
+- Doubtful careers, now lists of `silent_check` (`layer.career_doubts`); no rule corrects them. Players, in the last accepted builds → now: a season at another club than two sources 455 → 336; the same numbers in two years in a row 132 → 72; one season and
+  club twice 212 → 217. 14 of today's cases are new, from the added seasons. OPEN: to be decided in the pilot of the next country.
+- Order of the flows to rebuild (user asked, 2026-12-29): pairs and careers in the pilot; legends / favourites and positions: proposal made, not decided.

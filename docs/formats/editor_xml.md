@@ -46,6 +46,8 @@ date one day back):
   4.5 million career rows of FM24's own database. Written after the club set, so that a refusal costs only the empty cell.
 - **Career rows of an FM24 save**: `pl_hist_dt.cmt`, 40 bytes a row as in FM23; a person with rows has bit 3 of the byte 6 before the trailer
   (England's save: 3,211 persons flagged, 3,211 blocks, in person order).
+  A save of FM24's own database has no such file: **for a person without rows in the save the game reads the installed database, by id**. A base
+  person whose career is cleared (lsop 3) and left empty shows FM24's career in the game (Fernandinho 8825061, 2026-12-29); one row is enough to keep it out.
 - **Transfer fee**: Plhs column `cash` (1667330920), `<integer id="value">` = stored value (857,465 shown as
   €1,000,000, same rate as wages). person_builder.py writes the save's fee (+7) → 246 rows in Italy.
 - **Valor estimado** = scalar `PbvE` (1348630085): cleared = new_value 0, odvl = the old value (Dybala 504).

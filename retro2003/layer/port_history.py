@@ -71,12 +71,22 @@ def written_seasons(records: list[str]) -> set[tuple[int, int]]:
     return seen
 
 
+def moved(records: list[str], built: list[dict], season: tuple[int, int]) -> bool:
+    """The port's season stands in the built file one year off, with the same games and goals: layer.shifted_years moved it, it is not lost."""
+    number = lambda v: int(v or 0)
+    numbers = {(number(x["apps"]), number(x["gols"])) for x in replay_history([port_history_to_fm24(r) for r in records], new_on_blank=True) or []
+               if x["year"] and x["clid"] and (int(x["year"]), int(x["clid"]) % 2 ** 32) == season}
+    return any(int(x["clid"]) % 2 ** 32 == season[1] and abs(int(x["year"]) - season[0]) == 1 and (number(x["apps"]), number(x["gols"])) in numbers
+               for x in built if x["year"] and x["clid"])
+
+
 def lost_seasons(source: typing.Iterable[str], built: typing.Iterable[str]) -> dict[int, list[tuple[int, int]]]:
     """{person: (year, club) of the seasons the port writes and the built file has no row of that year for}."""
     source, built, res = created_careers(source), created_careers(built), {}
     for u in source.keys() & built.keys():
-        years = {int(x["year"]) for x in replay_history(built[u], new_on_blank=True) or [] if x["year"]}
-        lost = sorted(s for s in written_seasons(source[u]) if s[0] not in years)
+        rows = replay_history(built[u], new_on_blank=True) or []
+        years = {int(x["year"]) for x in rows if x["year"]}
+        lost = sorted(s for s in written_seasons(source[u]) if s[0] not in years and not moved(source[u], rows, s))
         if lost:
             res[u] = lost
     return res

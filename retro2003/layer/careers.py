@@ -3,6 +3,7 @@ careers.py
 Club careers the file lacks or starts late: from CM 03/04 and from FM13 (docs/case-studies/2003-04/merge_rules.md).
 """
 import collections
+import functools
 import json
 import os
 import re
@@ -73,6 +74,14 @@ def fm24_club_ids():
         return {int(c) for c in json.load(f)}
 
 
+@functools.cache
+def installed_clubs() -> frozenset[int]:
+    """Every club and team of FM24's installed database, which the editor opens; fm24_club_ids has only those of a save."""
+    from retro2003 import fm24_club_history as C24, fm24_club_relations as FR      # here: they are scripts that import the layer's modules
+    tables = C24.server_tables(C24.FM24_DB, ["table_3.dat", "table_24.dat"])
+    return frozenset(FR.club_records(tables["table_3.dat"])[1]) | frozenset(C24.index_table(tables["table_24.dat"]).values())
+
+
 def fm13_histories(country):
     """{uid: FM13's career rows} of the country's persons, the clubs under the id FM24 has them by (rosters json "successor")."""
     path = DB.src(f"{country}_fm13.json")
@@ -115,8 +124,8 @@ def empty_careers(country, out):
 
 
 def fm13_careers_of_empty(country, out, stats):
-    """The careers of empty_careers, after CM 03/04's. No clear is needed: a person under an FM24 id without career rows in the file has
-    none in the game (England's day-one save: 0 of 108). Unknown games and goals stay empty."""
+    """The careers of empty_careers, after CM 03/04's. No clear is needed: the rows written here
+    keep FM24's own career out of the game (layer.installed_careers). Unknown games and goals stay empty."""
     from fmretro import person_builder as PB
     res = []
     for u, career in empty_careers(country, out):

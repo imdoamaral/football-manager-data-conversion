@@ -24,6 +24,12 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
     - a career that starts later than FM13's, with a season in common (César, Lazio; layer.careers.late_careers)
+    - seasons one year off, by FM 2008 and FM13 or CM 03/04 (Alexandre, Atlético Mineiro; layer.shifted_years)
+    - to look at, no rule corrects them: one season and club twice, the same numbers in two years in a row, a season at another club than
+      two sources (layer.career_doubts)
+    - seasons of FM 2008 the file lacks (Alex Mineiro, from 1994; Rafael Scheidt, Corinthians; layer.installed_careers.fm08_careers)
+    - a base person without a career row, in whose place the game shows FM24's career after 2003 (Fernandinho, Shakhtar and
+      Manchester City; layer.installed_careers.shown_instead)
     - a season the port writes for a person it creates and the file does not have (Carboni, Roma 1990-1996; layer.port_history)
     - a season missing inside a career that FM13 or CM 03/04 give for sure (Paolo Maldini 1984/85; layer.career_gaps)
     - a person in a club's favourites / disliked whom the rule leaves out (Simeone, player and coach, disliked at Athletic)
@@ -46,6 +52,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a created person whose high half is the id of a base person the merge deletes and the file does not write again (Rodolfo, Fluminense)
   in the game (only with a save of a game started with the file)
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
+    - a player without career rows in the save whose FM24 career goes on after 2003: the game shows that one
     - a favourite / disliked person under his FM24 id who is missing from the club's list
     - a player's CA, PA, reputations, height, weight, feet, hidden attributes, personality, skin and hair other than the file's (a PA of 12)
     - a player who keeps 2003's positions (layer.positions.positions_of_2003) and whose CA-weighted attributes the game lowered by more
@@ -95,7 +102,10 @@ from retro2003.layer.second_nations import NATION, P2NI, lost_second_nations, na
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
-from retro2003.layer.careers import empty_careers, fm24_club_ids, late_careers
+from retro2003.layer.careers import _cell_number, empty_careers, fm24_club_ids, installed_clubs, late_careers
+from retro2003.layer.shifted_years import shifted_seasons
+from retro2003.layer.career_doubts import doubts
+from retro2003.layer.installed_careers import file_careers, fm08_careers, installed_careers, own_row, shown_instead
 from retro2003.layer.overlay import players_who_coach
 from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions, positions_of_non_players
@@ -470,6 +480,13 @@ def game_lists(b, saved, lists):
     return res
 
 
+def game_shows_fm24_career(b: bytes, saved: dict[int, tuple[int, int]], persons: typing.Container[int]) -> list[int]:
+    """The players of the file without career rows in the save (bit 3 of the byte 6 before the trailer) whose career in the installed database
+    goes on after 2003: the game shows that one (Fernandinho, Brazil's save of 2026-12-28)."""
+    without = {u // MULT for u, (s, e) in saved.items() if u % MULT == 0 and u in persons and b[s] in (2, 3) and not b[e - 6] >> 3 & 1}
+    return sorted(i * MULT for i, rows in installed_careers(without).items() if any(r["year"] >= DB.SEASON_END_YEAR - 1 for r in rows))
+
+
 def foreign_squads(country: str, squad: typing.Mapping[int, int]) -> dict[int, int]:
     """{club: players} of the clubs of another nation (retro2003.fm24_nations) with FOREIGN_SQUAD players or more in the file."""
     with open(DB.ref("nations", f"{country}.json"), encoding="utf-8") as f:
@@ -782,6 +799,16 @@ def main():
         found["empty club history FM13 can fill"].append(f"{who(u)}: {len(career)} rows from {career[0]['year']}")
     for u, career, _ in late_careers(country, [r + "\n\t\t</record>" for r in records]):
         found["career FM13 starts earlier"].append(f"{who(u)}: {len(career)} rows from {min(r['year'] for r in career)}")
+    with_careers = file_careers(r + "\n\t\t</record>" for r in records)
+    for kind, u, what in doubts(country, with_careers):
+        found[kind].append(f"{who(u)} ({u}): {', '.join(str(x) if isinstance(x, int) else f'{x[0]} (club {x[1]})' for x in what)}")
+    for u, moves in shifted_seasons(country, (r + "\n\t\t</record>" for r in records)).items():
+        found["seasons one year off"].append(f"{who(u)} ({u}): {', '.join(f'{_cell_number(x["year"])} is {y}' for x, y in moves)}")
+    for u, rows in fm08_careers(country, with_careers).items():
+        found["seasons of FM 2008 the file lacks"].append(f"{who(u)}: {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+    for u, installed in shown_instead(with_careers).items():
+        if own_row(with_careers[u], installed, installed_clubs()):
+            found["no career row: the game shows FM24's career"].append(f"{who(u)} ({u // MULT}): to {max(r['year'] for r in installed)}")
     for u, p in persons.items():
         if u % MULT and "PCAB" in p and "Pdob" not in p:
             found["created player without a birth date (the game leaves him out)"].append(who(u))
@@ -836,6 +863,8 @@ def main():
                 found["player of CA 100+ not found in the save"].append(f"{who(u)} ({u})")
         for u, nation in game_second_nations(b, saved, records):
             found["second nation missing in the game"].append(f"{who(u)}: {nation}")
+        for u in game_shows_fm24_career(b, saved, persons):
+            found["FM24's career shown in the game"].append(f"{who(u)} ({u // MULT})")
         for club, prop, u in game_lists(b, saved, intended):
             found["person missing from a club list in the game"].append(f"club {club} {LISTS[prop]}: {who(u)}")
 

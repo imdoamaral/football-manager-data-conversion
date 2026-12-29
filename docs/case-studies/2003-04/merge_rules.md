@@ -89,6 +89,19 @@ or unknown games too (they count for the days in the nation and at the club), wh
 and two rows of one season and club are left alone. Written after the clubs' lists, which do not use them (a youth row without a game would make Iniesta
 a legend). Not covered: players without a comparable season (100).
 
+**Seasons one year off (Alexandre, user 2026-12-29; `layer.shifted_years`):** a season moves by one year when FM 2008 and FM13 or CM 03/04 have the same club, games and goals in that year and
+none of them in the file's. One of fewer than 3 games only with another that moves the same way. It stays when a season that does not move would share the new year with it without FM 2008 having both.
+Before every step that compares seasons by year: those of FM13 had corrected numbers with the wrong season's.
+
+**Careers from FM 2008 (Alex Mineiro, Rafael Scheidt, user 2026-12-29; `layer.installed_careers.fm08_careers`):** after the sources above, a player at a club takes the
+seasons before 2003/04 that FM 2008 has and the file lacks; all of them when he has no career. With a career: a season in common (year and club) with known games, and most seasons
+in common at the same club. From the file's first season on, only rows with games, in a year without a row, with one of FM 2008's clubs, or with rows of 0 games only (Scheidt, Celtic
+2000: lent to Corinthians). Nothing for who has a season to add under another year in the file (Alexandre, Atlético Mineiro: 1993 as 1994). No number of the file is changed.
+
+**No career may stay empty where FM24 has one (Fernandinho, user 2026-12-29; `layer.installed_careers.shown_instead`):** the game shows FM24's whole career, to 2022, for a base
+person without a career row in the file; a clear alone does not remove it. He takes FM24's own seasons before 2003/04; without one, a single row: 2003/04 at his
+club, games and goals empty. It is written for players at a club only.
+
 **Seasons missing inside a career (user, 2026-12-27; `layer.career_gaps`):** the seasons between the file's first and last one that the file lacks and FM13,
 else CM 03/04, has with known games (not 0). Only when it is sure: at least two seasons in common, all of them with the same club, and the missing season at
 a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
