@@ -212,6 +212,62 @@ AFFILIATION_EDITED = """\t\t<record>
 \t\t\t<integer id="db_random_id" value="76616622"/>
 \t\t</record>"""
 
+# Filip Apelstav (Sweden, 2026-12-29): trained at the club 93082517, which FM24 lacks, then at Västra Frölunda
+TRAINED_AT = ("""\t\t<record>
+\t\t\t<integer id="database_table_type" value="1"/>
+\t\t\t<large id="db_unique_id" value="45131516356876"/>
+\t\t\t<unsigned id="property" value="1349019491"/>
+\t\t\t<record id="new_value">
+\t\t\t\t<unsigned id="id" value="1853322860"/>
+\t\t\t\t<integer id="lsop" value="0"/>
+\t\t\t</record>
+\t\t\t<integer id="version" value="2773"/>
+\t\t\t<integer id="db_random_id" value="660412252"/>
+\t\t</record>""",
+              """\t\t<record>
+\t\t\t<integer id="database_table_type" value="1"/>
+\t\t\t<large id="db_unique_id" value="45131516356876"/>
+\t\t\t<unsigned id="property" value="1349019491"/>
+\t\t\t<record id="new_value">
+\t\t\t\t<unsigned id="id" value="1668052322"/>
+\t\t\t\t<record id="value">
+\t\t\t\t\t<unsigned id="id" value="1986096245"/>
+\t\t\t\t\t<integer id="Cclu" value="93082517"/>
+\t\t\t\t</record>
+\t\t\t\t<integer id="lsop" value="1"/>
+\t\t\t\t<record id="olvl">
+\t\t\t\t\t<unsigned id="id" value="1869379180"/>
+\t\t\t\t\t<integer id="hgty" value="1"/>
+\t\t\t\t\t<null id="club"/>
+\t\t\t\t</record>
+\t\t\t</record>
+\t\t\t<integer id="version" value="2773"/>
+\t\t\t<integer id="db_random_id" value="347559451"/>
+\t\t</record>""",
+              """\t\t<record>
+\t\t\t<integer id="database_table_type" value="1"/>
+\t\t\t<large id="db_unique_id" value="45131516356876"/>
+\t\t\t<unsigned id="property" value="1349019491"/>
+\t\t\t<record id="new_value">
+\t\t\t\t<unsigned id="id" value="1668052322"/>
+\t\t\t\t<record id="value">
+\t\t\t\t\t<unsigned id="id" value="1986096245"/>
+\t\t\t\t\t<integer id="Cclu" value="1840"/>
+\t\t\t\t</record>
+\t\t\t\t<integer id="lsop" value="1"/>
+\t\t\t\t<record id="olvl">
+\t\t\t\t\t<unsigned id="id" value="1869379180"/>
+\t\t\t\t\t<integer id="hgty" value="1"/>
+\t\t\t\t\t<record id="club">
+\t\t\t\t\t\t<unsigned id="id" value="1668052322"/>
+\t\t\t\t\t\t<large id="Cclu" value="399786366437446549"/>
+\t\t\t\t\t</record>
+\t\t\t\t</record>
+\t\t\t</record>
+\t\t\t<integer id="version" value="2773"/>
+\t\t\t<integer id="db_random_id" value="140358732"/>
+\t\t</record>""")
+
 
 def fourcc(name):
     return str(int.from_bytes(name.encode("latin1"), "big"))

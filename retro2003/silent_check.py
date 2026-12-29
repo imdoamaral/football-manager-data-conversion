@@ -22,6 +22,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - an attribute of 100 or more: a typing error the game does not cut to 20 but reads as another number (Paul Ince, leadership 199 -> 16)
     - a position of a person who is no player (Gerhard Glogowski), a change of a second nation written twice (Martin Przondziono): they fail in the editor
     - an achievement at or against a club FM24 lacks: the row stays empty and its later changes fail (André Cunha, 2026-12-29)
+    - trained at a club FM24 lacks: the same (Filip Apelstav, Sweden, 2026-12-29)
     - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
@@ -319,17 +320,20 @@ def identity(r, F, SU, C):
 def load_save(path, persons):
     """(data, {uid: (start, end)} of the persons of the save). The walk starts at a person of the file kept under his FM24 id."""
     b = R.load_game_db(path)
-    base = {u for u, p in persons.items() if u % MULT == 0 and "PCAB" in p}
-    for u in sorted(base):
-        if b.find(struct.pack("<Q", u)) < 0:
-            continue
-        try:
-            saved = R.walk_person_records(b, u)
-        except SystemExit:                       # his id is there, his record is not
-            continue
-        if len(base & saved.keys()) > len(base) / 2:          # an id can also be found in another table, and the walk goes on there
-            return b, saved
-    sys.exit("no person of the file found in the save: is it a game of this file?")
+    base = [u for u in sorted(persons) if u % MULT == 0 and "PCAB" in persons[u] and b.find(struct.pack("<Q", u)) >= 0]
+    saved = under_file_ids(fm24_identity.person_records(b, R.find_name_tables(b), base[::max(1, len(base) // 6)][:6]), persons)
+    if len(persons.keys() & saved.keys()) <= len(persons) / 2:
+        sys.exit(f"{path}: {len(persons.keys() & saved.keys())} of the file's {len(persons)} persons found, more than half expected: "
+                 "is it a game of this file?")
+    return b, saved
+
+
+def under_file_ids(saved: dict[int, tuple[int, int]], persons: typing.Collection[int]) -> dict[int, tuple[int, int]]:
+    """The records of the save under the file's ids: the merge gives a created person a new uid that keeps the file's high half (188 of the
+    288 players of Sweden the file has under an FM24 id, Källström among them; 2026-12-29). A high half two persons share is left alone."""
+    halves, in_file = collections.Counter(u >> 32 for u in saved), collections.Counter(u >> 32 for u in persons)
+    file = {u >> 32: u for u in persons if in_file[u >> 32] == 1}
+    return {file[u >> 32] if halves[u >> 32] == 1 and u not in persons and u >> 32 in file else u: at for u, at in saved.items()}
 
 
 def game_positions(b, saved, persons):
@@ -576,6 +580,18 @@ def achievements_of_absent_clubs(records: typing.Iterable[str], clubs: typing.Co
         m = re.search(r'db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
         if m and m[2] == PACL_ID and 'database_table_type" value="1"' in r[:200]:
             club = re.search(r'<large id="Ttea" value="(\d+)"', r.split('<record id="olvl">')[0])
+            if club and int(club[1]) & NONE32 not in clubs:
+                res[int(m[1])].add(int(club[1]) & NONE32)
+    return dict(res)
+
+
+def trained_at_absent_clubs(records: typing.Iterable[str], clubs: typing.Container[int]) -> dict[int, set[int]]:
+    """{person: the clubs FM24 lacks} of the trained-at-club changes (Phgc) that set one (Apelstav, Sweden, 2026-12-29)."""
+    phgc, res = prop_id("Phgc"), collections.defaultdict(set)
+    for r in records:
+        m = re.search(r'db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
+        if m and m[2] == phgc and 'database_table_type" value="1"' in r[:200]:
+            club = re.search(r'id="Cclu" value="(\d+)"', r.split('<record id="olvl">')[0])
             if club and int(club[1]) & NONE32 not in clubs:
                 res[int(m[1])].add(int(club[1]) & NONE32)
     return dict(res)
@@ -890,6 +906,8 @@ def main():
         found["change refused after the merge, whose value the Empty Database has emptied"].append(f"{who(u)}: {what}")
     for u, absent in achievements_of_absent_clubs(records, installed_clubs()).items():
         found["achievement of a club FM24 lacks: its row fails"].append(f"{who(u)}: club {', '.join(map(str, sorted(absent)))}")
+    for u, absent in trained_at_absent_clubs(records, installed_clubs()).items():
+        found["trained at a club FM24 lacks: the row stays empty"].append(f"{who(u)}: club {', '.join(map(str, sorted(absent)))}")
     for u, day in impossible_dates(records):
         found["date that does not exist"].append(f"{who(u)}: {day}")
     for club, prop, u in relations_against_the_rule(country, [r + "\n\t\t</record>" for r in records]):

@@ -5,6 +5,7 @@ The lists of a person in the port's records: order, type first, clears before ro
 import collections
 import json
 import re
+import typing
 
 from fmretro import db_profile as DB
 from fmretro.person_builder import Builder
@@ -83,6 +84,32 @@ def clears_before_adds(records, stats):
                 kept.add(id(r))
             out.append(r)
     return out, kept
+
+
+def trained_at_known_clubs(out: list[str], clubs: typing.Container[int], stats: collections.Counter) -> list[str]:
+    """The trained-at-club rows (Phgc) whose club FM24 has. The editor says yes to the change that names an absent club and stores none, so
+    the change from it to the next club fails (Filip Apelstav 10508: 93082517, then Västra Frölunda; Sweden's import, 2026-12-29). That
+    change now starts from the empty row; a row with an absent club alone goes whole."""
+    phgc, lists = prop_id("Phgc"), collections.defaultdict(list)
+    for n, r in enumerate(out):
+        if '"database_table_type" value="1"' in r[:120] and f'<unsigned id="property" value="{phgc}"/>' in r[:400]:
+            lists[UID_RE.search(r).group(1)].append(n)
+    drop, anew = set(), {}
+    for idx in lists.values():
+        for at, n in enumerate(idx):
+            new, _, old = out[n].partition('<record id="olvl">')
+            club = re.search(r'id="Cclu" value="(\d+)"', new)
+            if not club or int(club[1]) & 0xFFFFFFFF in clubs or 'id="lsop" value="1"' not in new or 'id="Cclu"' in old:
+                continue
+            following = out[idx[at + 1]] if at + 1 < len(idx) else ""
+            drop.add(n)
+            if f'<large id="Cclu" value="{(int(club[1]) & 0xFFFFFFFF) * MULT}"/>' in following.partition('<record id="olvl">')[2]:
+                anew[idx[at + 1]] = re.sub(r'<record id="club">.*?</record>', '<null id="club"/>', following, count=1, flags=re.S)
+                stats["trained at a club FM24 lacks: only the next club of the row written"] += 1
+            elif at and 'id="lsop" value="0"' in out[idx[at - 1]]:
+                drop.add(idx[at - 1])
+                stats["trained at a club FM24 lacks: row dropped"] += 1
+    return [anew.get(n, r) for n, r in enumerate(out) if n not in drop]
 
 
 def repeated_history_sets(out, stats):

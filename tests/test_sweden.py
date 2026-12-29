@@ -10,6 +10,7 @@ from retro2003 import silent_check as Q
 from retro2003.cm0304_find import Finder
 from retro2003.fm24_club_links import linked_clubs
 from retro2003.layer.duplicates import SAME_PERSON, merge_port_duplicates
+from retro2003.layer.person_lists import trained_at_known_clubs
 from retro2003.layer.records import port_pnrs_to_fm24
 from retro2003.layer.second_nations import without_repeated_blank_sets
 from tests import records as S
@@ -35,6 +36,39 @@ class PlayersThePortHasTwice(unittest.TestCase):
 
     def test_nobody_kept_is_dropped(self):
         self.assertFalse(set(SAME_PERSON) & set(SAME_PERSON.values()))
+
+
+class TrainedAtAClubFm24Lacks(unittest.TestCase):
+    ABSENT, FROLUNDA = 93082517, 1840
+
+    def test_the_next_club_starts_from_the_empty_row(self):
+        """Filip Apelstav: the change to Västra Frölunda failed in the import, as the club before it is not in FM24."""
+        add, absent, known = S.TRAINED_AT
+        out = trained_at_known_clubs([add, absent, known], {self.FROLUNDA}, collections.Counter())
+        self.assertEqual(out[0], add)
+        self.assertEqual(len(out), 2)
+        self.assertIn('<null id="club"/>', out[1])
+        self.assertIn(f'value="{self.FROLUNDA}"', out[1])
+        self.assertNotIn(str(self.ABSENT * MULT), out[1])
+
+    def test_a_row_with_the_absent_club_alone_goes(self):
+        self.assertEqual(trained_at_known_clubs(list(S.TRAINED_AT[:2]), {self.FROLUNDA}, collections.Counter()), [])
+
+    def test_known_clubs_stay(self):
+        rows = list(S.TRAINED_AT)
+        self.assertEqual(trained_at_known_clubs(rows, {self.ABSENT, self.FROLUNDA}, collections.Counter()), rows)
+
+    def test_the_check_names_the_club(self):
+        self.assertEqual(Q.trained_at_absent_clubs(S.TRAINED_AT, {self.FROLUNDA}), {10508 * MULT: {self.ABSENT}})
+
+
+class PersonsTheMergeRenumbered(unittest.TestCase):
+    def test_found_by_the_high_half(self):
+        """Kim Källström, 4300331 in the file, has another low half in the merged game; a half two persons share says nothing."""
+        kallstrom, wendt, two = 4300331 * MULT, 8105594 * MULT, 5 * MULT
+        saved = {(4300331 << 32) + 2002042001: (0, 1), wendt: (1, 2), (5 << 32) + 7: (2, 3), (5 << 32) + 8: (3, 4)}
+        found = Q.under_file_ids(saved, {kallstrom, wendt, two})
+        self.assertEqual({u: found.get(u) for u in (kallstrom, wendt, two)}, {kallstrom: (0, 1), wendt: (1, 2), two: None})
 
 
 class SecondNationChangedOnTheSameRow(unittest.TestCase):

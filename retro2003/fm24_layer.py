@@ -68,7 +68,7 @@ from retro2003.layer.personality import games, one_game_personality
 from retro2003.layer.career_gaps import fill_career_gaps
 from retro2003.layer.installed_careers import complete_careers
 from retro2003.layer.shifted_years import right_years
-from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late
+from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late, installed_clubs
 from retro2003.layer.port import port_file, port_record
 from retro2003.layer.persons import ORPHAN_ABSENT
 from retro2003.layer.identity import create_absent_persons, fix_person_refs, fix_surnames, identity_records, persons_without_creation
@@ -78,7 +78,7 @@ from retro2003.layer.club_lists import club_relation_records, drop_rewritten, le
 from retro2003.layer.clubs import (clear_finance_lists, club_history_records, club_nulls, club_record_nulls, comp_history_records,
                                    division_records, drop_extinct_roster_clubs, extinct_records, rebuild_kits)
 from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
-                                          ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets)
+                                          ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets, trained_at_known_clubs)
 from retro2003.layer.affiliations import reserve_team_links
 from retro2003.layer.base_lists import (days_in_nation_clears, deletes_only_lists_to_clear, drop_low_reputations, drop_ops_on_empty_lists,
                                         favourite_club_duplicates, fm24_list_clears, language_ops_after_clear, retired_number_deletes)
@@ -214,6 +214,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = fm24_list_clears(country, out, stats)
     out = language_ops_after_clear(out, stats)
     out = ops_that_cannot_apply(out, stats)
+    out = trained_at_known_clubs(out, installed_clubs(), stats)         # after successor_refs, which gives some a club FM24 has
     out = fixed_achievement_deletes(port_person_refs(out, stats), stats)
     out = free_absent_club_persons(country, out, stats)
     out = unit_weights(country, out, stats)
