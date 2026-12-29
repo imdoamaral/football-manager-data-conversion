@@ -1,12 +1,12 @@
 """
 fm08.py
-Reader of FM 2008's installed database: everything it can decode, with no country and no case.
+Reader of FM 2008's database: everything it can decode, with no country and no case.
 
     python -m fmretro.readers.fm08 [--db "<FM 2008 db folder>"]
     -> output/extract/fm08/persons.json             {person id: values}
        output/extract/fm08/clubs.json, nations.json  {id: name, short name}
 
-Patch 8.0.2, completed by the release database for players the patch retired: always the one of the default installation
+Patch 8.0.2, completed by the release database for players the patch retired: always the one of the default folder
 (RELEASE_DB), also with --db, and favourite clubs are read only without --db. Keys are the property names of the editor
 XML. "nation", "club" and "team" are ids; competitions are not decoded. Format notes: docs/formats/fm08_database.md.
 """
@@ -23,8 +23,10 @@ from fmretro.readers.fm13 import NAME_RE, PERSONALITY, PREFERRED_MOVES, RELATION
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT_DIR = os.path.join(BASE_DIR, "output", "extract", "fm08")
-DEFAULT_DB = r"C:\Program Files (x86)\Sports Interactive\Football Manager 2008\data\updates\update-802\db\802"
-RELEASE_DB = r"C:\Program Files (x86)\Sports Interactive\Football Manager 2008\data\db\800"
+# a copy, not the installation: the game was uninstalled on 2026-12-29 and no country could be built (its careers are read by every build)
+SOURCE = os.path.join(BASE_DIR, "anexos-claude", "FM 2008 - Original database (8.0.0 and 8.0.2)")
+DEFAULT_DB = os.path.join(SOURCE, "802")                 # data/updates/update-802/db/802 of an installation
+RELEASE_DB = os.path.join(SOURCE, "800")                 # data/db/800
 NONE = 0xFFFFFFFF
 RELATIONS = re.compile(rb"(?s)\x00\x19.\x00{5}\x01")
 POSITIONS = {1: "Pgoa", 13: "Pdls", 14: "Pdce", 15: "Pdrs", 16: "Pdmc", 17: "Pmls", 18: "Pmce", 19: "Pmrs", 20: "Paml",

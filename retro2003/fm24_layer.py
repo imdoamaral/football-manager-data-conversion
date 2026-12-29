@@ -87,7 +87,7 @@ from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, l
 from retro2003.layer.fields import (attribute_reset, contract_ends, contract_expiry_odvl, contract_leftovers, drop_impossible_body,
                                     fill_lost_fields, pa_below_ca, positions_complete, save_attributes, unit_weights,
                                     typed_feet)
-from retro2003.layer.second_nations import second_nations
+from retro2003.layer.second_nations import second_nations, without_repeated_blank_sets
 from retro2003.layer.checks import club_check, free_absent_club_persons, mancini_venezia, manual_edits, person_check, refused_records
 
 CHST_ID = str(int.from_bytes(b"chst", "big"))
@@ -232,7 +232,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
         out = balance(country, out, stats, prop_id, from_template, ADDR_ID)
     out = drop_low_reputations(country, out, stats)
     out = contract_leftovers(out, wage19, stats)
-    out = second_nations(country, out, stats)
+    out = without_repeated_blank_sets(second_nations(country, out, stats), stats)
     out = refused_records(out, stats)
     out = birth_dates(out, stats)
     out = contract_ends(out, stats)

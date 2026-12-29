@@ -43,11 +43,7 @@ def load(country):
     names = R.find_name_tables(b)
     vals, created = R.read_patch_persons(DB.src(f"{country}.xml"))
     base = [u for u in vals if u % MULT == 0]
-    recs = {}
-    for anchor in [u for u in base if b.find(struct.pack("<Q", u)) >= 0][::max(1, len(base) // 6)][:6]:
-        w = R.walk_person_records(b, anchor)
-        if len(w) > len(recs):
-            recs = w
+    recs = I.person_records(b, names, [u for u in base if b.find(struct.pack("<Q", u)) >= 0][::max(1, len(base) // 6)][:6])
     return b, names, vals, created, recs
 
 

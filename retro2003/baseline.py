@@ -31,10 +31,11 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT = os.path.join(HERE, "output", "2003")
 CODE = ("fmretro", "retro2003", "extras")
 # as the user's own files are built (new_country.md)
-COUNTRIES = {c: ["--balance-players"] for c in ("italy", "spain", "brazil", "england", "argentina", "germany", "france")}
+COUNTRIES = {c: ["--balance-players"] for c in ("italy", "spain", "brazil", "england", "argentina", "germany", "france", "portugal")}
 COUNTRIES["italy"] = ["--no-manual-edits", "--balance-players"]
 # read of every country by each build (attributes.py, player_balancing/balance.py): a new country adds one
 EVERY_COUNTRY = ("_fm23_persons.json", "_fm23_created_persons.json")
+FM08 = "FM 2008 - Original database (8.0.0 and 8.0.2)"         # of fm08.SOURCE
 JOBS = 2                         # a build of England takes some GB of memory
 
 
@@ -131,6 +132,10 @@ def child(root: str, folder: str, country: str, args: list[str]) -> None:
     DB.SAVE_CACHE = os.path.join(DB.SRC_DIR, "save_cache")
     for name in ("MASTER", "VALIDATION_XML", "SAVE"):
         setattr(DB, name, os.path.join(HERE, "anexos-claude", os.path.basename(getattr(DB, name))))
+    # the copy of FM 2008, also for a reference whose code still looks for the installation (uninstalled on 2026-12-29)
+    from fmretro.readers import fm08
+    for name, version in (("DEFAULT_DB", "802"), ("RELEASE_DB", "800")):
+        setattr(fm08, name, os.path.join(HERE, "anexos-claude", FM08, version))
     files = files_of_the_country(country)
     sys.addaudithook(opened)
     sys.argv = ["fm24_layer", country, *args]

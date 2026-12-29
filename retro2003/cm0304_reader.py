@@ -21,7 +21,7 @@ import sys
 from fmretro import db_profile as DB
 from fmretro.person_builder import Builder
 from fmretro.readers import cm0304 as R
-from fmretro.readers.cm0304 import (ATTRIBUTES, NONE, PERSONALITY, TABLES, day, load, name_tables, nation_ids, person,
+from fmretro.readers.cm0304 import (ATTRIBUTES, NONE, PERSONALITY, TABLES, day, decode, load, name_tables, nation_ids, persons_at,
                                     positions, u32)
 from retro2003.layer.careers import history_rows
 
@@ -80,10 +80,11 @@ def main():
     with open(DB.ref("nations", f"{country}.json"), encoding="utf-8") as f:
         home = json.load(f)["nation"]
     p, names, career, nations = load("people_db.dat"), name_tables(server), careers(), nation_ids(server)
+    at = persons_at(p, names)
     out, stats = [], collections.Counter()
     for w in wanted:
         uid = int(w["cm_id"])
-        v = person(p, uid, names, TABLES)
+        v = decode(p, *at[uid], names, TABLES) if uid in at else None
         full = " ".join(n for n in v["names"][:2] if n) if v else None
         if not v or not w["person"].startswith(full) or v["birth"].isoformat() != w["birth"]:
             raise SystemExit(f"{uid} {w['person']} {w['birth']}: the database has {full} {v and v['birth']}")

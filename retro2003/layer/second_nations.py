@@ -67,6 +67,36 @@ def lost_second_nations(country: str, records: typing.Iterable[str]) -> list[tup
             for n in dict.fromkeys(row["nation"] for row in v["PNRs"]) if n not in named[u] and n != own.get(u, v.get("Pnti"))]
 
 
+def without_repeated_blank_sets(out: list[str], stats: collections.Counter) -> list[str]:
+    """The "ntin 80 → 0" that port_pnrs_to_fm24 writes before a nation, left out when no blank row of the person still has 80: it would fail.
+    Michael Allyn (2780361134198660178): the port sets Estonia, empties it and sets another nation on the same row (Sweden, 2026-12-29).
+    Persons without an added row in the file are left alone: the row may be FM24's. So is a nation set on a row the port writes with 80
+    (653773013196783537 and four persons of France's and Portugal's files)"""
+    blank: dict[int, int] = {}
+
+    def keep(r: str) -> bool:
+        m = KEY.search(r[:400])
+        if not m or m[2] != PNRS_ID:
+            return True
+        u = int(m[1])
+        if 'id="lsop" value="0"' in r:
+            blank[u] = blank.get(u, 0) + 1
+        elif u in blank and '<integer id="value" value="0"/>' in r and 'id="ntin" value="80"' in r and '<null id="nation"/>' in r:
+            blank[u] -= 1
+            if blank[u] < 0:
+                blank[u] = 0
+                stats["second nations: ntin 80 → 0 set twice on one row dropped"] += 1
+                return False
+        return True
+
+    res = []
+    for element in out:         # one element can hold two records (records.port_pnrs_to_fm24)
+        kept = [r for r in re.split(r'(?<=\n\t\t</record>)\n', element) if keep(r)]
+        if kept:
+            res.append("\n".join(kept))
+    return res
+
+
 def second_nations(country: str, out: list[str], stats: collections.Counter) -> list[str]:
     """The records of lost_second_nations. Before checks.refused_records, which drops the port's deletes they depend on."""
     lost = lost_second_nations(country, out)

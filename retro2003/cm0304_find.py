@@ -192,6 +192,8 @@ class Finder:
             variant = any(X.similar(a, b) for a in surname for b in last)
             if u == uid * MULT and (mine & theirs or variant or not theirs):
                 out.append((True, "same id", person))
+            elif u == uid * MULT:       # the port gave the id to somebody else: the player would delete him (Heamed 1100322 = Ken Fagerberg, 2026-12-29)
+                out.append((False, "the id is another person's in the retro", person))
             elif born in dates and X.names_agree(names, other):
                 out.append((True, "same date and name", person))
             elif born in dates and (mine & theirs or variant):

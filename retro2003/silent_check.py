@@ -117,6 +117,7 @@ from retro2003.layer.created_legends import created_as_favourites, lost as lost_
 from retro2003.layer.records import PACL_ID, deleted_persons, prop_id
 from retro2003 import fm24_club_history as C24
 from retro2003 import fm24_club_relations as FR
+from retro2003.fm24_club_links import linked_clubs
 from retro2003.fm24_club_relations import ROW
 
 RETIRED = f'"property" value="{prop_id("Cren")}"'
@@ -534,9 +535,10 @@ def high_halves_elsewhere(elsewhere: dict[str, set[int]], uids: typing.Iterable[
             for group in shared_high_halves(uids | persons) for u in group if u in uids for v in group if v in persons and v != u]
 
 
-def affiliations_without_mark(records: list[str]) -> dict[int, int]:
+def affiliations_without_mark(records: list[str], unlinked: typing.Container[int] = ()) -> dict[int, int]:
     """{club: affiliation edits after its record "not extinct", with no "extinct" before it}. The mark removes the club's
-    affiliations and the port writes them again; if they were not removed, the edits find no row or a club already there."""
+    affiliations and the port writes them again; if they were not removed, the edits find no row or a club already there. unlinked: clubs FM24 has as
+    extinct and without any link (extinct_without_links): nothing to remove, the edits write a new row (Café Opera 2533, false alarm, 2026-12-29)."""
     marked, revived, res = set(), set(), collections.Counter()
     for r in records:
         m = CLUB_RECORD.search(r[:400])
@@ -546,7 +548,7 @@ def affiliations_without_mark(records: list[str]) -> dict[int, int]:
         if prop == "Cext":
             if 'id="new_value" value="true"' in r:
                 marked.add(club)
-            elif club not in marked:
+            elif club not in marked and club & NONE32 not in unlinked:
                 revived.add(club)
         elif prop == "Cafl" and revived and re.search(r'id="lsop" value="1"', r):
             res.update(revived & ({club} | {int(c) if int(c) > NONE32 else int(c) * MULT for c in re.findall(r'id="Cclu" value="(\d+)"', r)}))
@@ -559,6 +561,12 @@ def fm24_extinct_clubs() -> set[int]:
     first eight countries, but for reserve teams, which have no nation of their own either."""
     clubs = FR.club_records(C24.server_tables(C24.FM24_DB, ["table_3.dat"])["table_3.dat"])[1]
     return {club for club, record in clubs.items() if record[1:5] == b"\xff" * 4}
+
+
+def extinct_without_links() -> set[int]:
+    """The clubs FM24's installed database has as extinct and in no row of club_links.dat, on either side."""
+    t = C24.server_tables(C24.FM24_DB, ["table_3.dat", "club_links.dat"])
+    return fm24_extinct_clubs() - linked_clubs(t["club_links.dat"], C24.index_table(t["table_3.dat"]))
 
 
 def achievements_of_absent_clubs(records: typing.Iterable[str], clubs: typing.Container[int]) -> dict[int, set[int]]:
@@ -945,7 +953,7 @@ def main():
         found["created person among the club's legends / icons and favourites: shows twice"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
     for club, prop, u in sorted(lost_legends(intended)):
         found["created legend / icon whose number the merge gives to another person: does not show"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
-    for club, n in affiliations_without_mark(records).items():
+    for club, n in affiliations_without_mark(records, extinct_without_links()).items():
         found["affiliations edited without the extinct mark (the edits fail)"].append(f"club {club & NONE32}: {n} edits")
     for c in sorted(left_extinct(records, playing, fm24_extinct_clubs())):
         found["club of the divisions that stays extinct"].append(f"{roster['names'].get(str(c), c)} ({c})")

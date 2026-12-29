@@ -121,24 +121,6 @@ def decode(p, o, q, names, tables):
             "expires": day(*struct.unpack_from("<HH", p, raw + 83))}
 
 
-def person(p, uid, names, tables):
-    """One person record, found by its closing [u32 position][u32 id] (the record starts with the same position)."""
-    first, sur, com = names
-    for m in re.finditer(re.escape(struct.pack("<I", uid)), p[:tables["personality"]]):
-        pos = p[m.start() - 4:m.start()]
-        o = p.rfind(pos, max(0, m.start() - 6000), m.start() - 4)
-        while o > 0:
-            for d in IDENT_AT.get(p[o + 4], ()):
-                q = o + d
-                a = struct.unpack_from("<III", p, q)
-                dd, y = struct.unpack_from("<HH", p, q + 12)
-                if all(i == NONE or i in t for i, t in zip(a, names)) and a[1] != NONE and 1930 < y < 1995 and dd < 367 \
-                        and u32(p, q + 16) < 400:
-                    return decode(p, o, q, names, tables)
-            o = p.rfind(pos, max(0, m.start() - 6000), o)
-    return None
-
-
 def careers():
     """{person id: history rows} (season start year, club id, games, goals)."""
     rows, first, index = (load(f"pl_hist_{x}.dat") for x in ("dt", "id", "index"))
@@ -220,6 +202,12 @@ def scan(p, names):
             break
         yield o, q, u32(p, e + 4)
         o = e + 8 + gap
+
+
+def persons_at(p: bytes, names: tuple) -> dict[int, tuple[int, int]]:
+    """{person id: (record offset, identity block offset)}. A search for the bytes of one id found 10000 (Jonas Lindstrand) as a value inside
+    Sandy Martens' record (Sweden, 2026-12-29); read in order, the id is always the one that closes the record."""
+    return {uid: (o, q) for o, q, uid in scan(p, names)}
 
 
 def club_divisions(s: bytes, clubs: set[int]) -> dict[int, tuple[int, int, int, int]]:

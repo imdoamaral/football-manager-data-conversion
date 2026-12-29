@@ -34,6 +34,7 @@ import re
 import struct
 import sys
 from collections import Counter
+from collections.abc import Iterable
 
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
@@ -41,6 +42,7 @@ from fmretro import fm21_save_reader as R
 MULT = 2 ** 32 + 1
 NONE32 = 0xFFFFFFFF
 PCBI, PNTI = "1348690537", "1349416041"
+ANCELOTTI = 20178 * MULT          # a base person in every database
 
 
 def identity(r, F, SU, C):
@@ -59,6 +61,21 @@ def identity(r, F, SU, C):
             if (f in F or f == NONE32) and s in SU and (c in C or c == NONE32):
                 return p, f, s, c
     return None
+
+
+def person_records(b: bytes, tables: tuple[dict, dict, dict], anchors: Iterable[int]) -> dict[int, tuple[int, int]]:
+    """{uid: (start, end)}: the longest walk of the person table among those from `anchors`. The walk from some persons runs through another
+    table, and one of their ids may be in the save without a record (Italy, 2026-12-26): only a walk whose records decode as persons counts
+    (sample of 50). When none does, Ancelotti is the anchor: all six of Sweden's led to a table of 56,292 records without a name (2026-12-29)."""
+    def walk(anchor: int) -> dict[int, tuple[int, int]]:
+        try:
+            w = R.walk_person_records(b, anchor)
+        except SystemExit:
+            return {}
+        sample = list(w.values())[::max(1, len(w) // 50)][:50]
+        return w if sum(1 for s, e in sample if identity(b[s:e], *tables)) >= 5 else {}
+
+    return max(map(walk, anchors), key=len, default={}) or walk(ANCELOTTI)
 
 
 def other_nations(r, p, nations):
@@ -110,14 +127,7 @@ def fm23_names(country):
     rx = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"')
     base = {int(m.group(1)) for rec in H.records(DB.src(f"{country}.xml")) for m in [rx.search(rec, 0, 400)]
             if m and int(m.group(1)) % MULT == 0}
-    recs = {}
-    for anchor in [u for u in sorted(base) if b.find(struct.pack("<Q", u)) >= 0][::max(1, len(base) // 6)][:6]:
-        try:
-            w = R.walk_person_records(b, anchor)
-        except SystemExit:                  # his id is in the save, his record is not (Italy, 2026-12-26)
-            continue
-        if len(w) > len(recs):
-            recs = w
+    recs = person_records(b, (F, SU, C), [u for u in sorted(base) if b.find(struct.pack("<Q", u)) >= 0][::max(1, len(base) // 6)][:6])
     out = {}
     for u in base & set(recs):
         s, e = recs[u]
@@ -168,17 +178,10 @@ def main():
                 port_city[int(m.group(1))] = int(v.group(1)) // MULT if int(v.group(1)) > 2 ** 32 else int(v.group(1))
     # the person walk from one anchor can stop at an odd record: several anchors, the longest walk wins
     # (from Montella 12533: 389,641 records)
-    recs = {}
     ordered = sorted(base)                    # evenly spaced candidates first; stop at six found (each find reads the save)
     step = max(1, len(ordered) // 40)
     spread = [u for k in range(step) for u in ordered[k::step]]
-    for anchor in itertools.islice((u for u in spread if b.find(struct.pack("<Q", u)) >= 0), 6):
-        try:
-            w = R.walk_person_records(b, anchor)
-        except SystemExit:                  # his id is in the save, his record is not (Italy, 2026-12-26)
-            continue
-        if len(w) > len(recs):
-            recs = w
+    recs = person_records(b, (F, SU, C), itertools.islice((u for u in spread if b.find(struct.pack("<Q", u)) >= 0), 6))
     print(f"{country}: {len(base)} base persons in the file; FM24 save person records {len(recs):,}")
     found = {}
     for u in base:

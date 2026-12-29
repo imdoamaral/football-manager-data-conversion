@@ -40,6 +40,12 @@ def read_links(table: bytes, clubs: dict[int, int]) -> list[dict]:
     return out
 
 
+def linked_clubs(table: bytes, clubs: dict[int, int]) -> set[int]:
+    """The clubs of every link of any type, on either side. clubs: {position: club id}."""
+    rows = (struct.unpack_from("<IBII", table, o) for o in range(HEAD, len(table), ROW))
+    return {clubs[c] for main_club, _, _, other in rows for c in (main_club, other) if c in clubs}
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         sys.exit(__doc__)
