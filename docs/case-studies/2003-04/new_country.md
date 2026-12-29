@@ -34,6 +34,9 @@ CM 03/04 does not help with question 2: below the lowest league it plays it has 
 A division that FM24 splits in groups and the season did not: the zones the season itself used (Argentina: the relegation tables), not the squads' CA.
 Countries already built stay as they are (Italy's Torino and Palermo follow the order).
 
+**Clubs extinct in FM24** (2026-12-29; every new country): `silent_check` lists the clubs of the divisions FM24's installed database has as extinct and the file does not bring back; they go to `revived` in the rosters json. First look for the
+same club under another id or name (Chievo → F.C. Clivense): it may have closed and opened again; both alive at once is the user's decision.
+
 The competition history deletes read `output/2003/src/<country>_save_comp_history.json`, written by
 `python -m fmretro.fm21_club_history "<FM21-format save>" <country> "<FM24 save>"` (Italy and Spain have it from the 2001/02
 work). Without an FM21-format save: `python -m retro2003.fm24_comp_history <country>`, after the split, reads the rows from the installed
@@ -99,7 +102,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France (Spain 8 clubs, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal (Portugal 3 clubs, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -116,7 +119,7 @@ first build (step 5), before the final one:
    `cm0304_players` too, nor in another country's.
 4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
 
-Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25. The older lists also have players chosen by FM17's PA, whom the command does not propose.
+Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 
@@ -124,7 +127,7 @@ Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25. The olde
    can correct it), and the check runs on EVERY country's file, not only on the one where the error was seen. A rule of the code that was
    wrong also gets a small test in `tests/`, with the person of the case; `python -m unittest` runs them all.
 2. No country is done before a save of the first day has been compared with the file:
-   `python -m retro2003.silent_check <country> <imported file> --save "<save>"` and `python -m retro2003.merged_check "<save>" <country>`.
+   `python -m retro2003.silent_check <country> <imported file> --save "<save>"` and `python -m retro2003.merged_check "<save>" <country> <imported file>`.
    A file without failed changes in the editor is not proof: the merge and the game change values without a message.
 3. The save must come from the file it is compared with: keep a copy of each file delivered for import.
 4. Step 10 of the build is not optional: a country without its `fm13_matches` file has players without FM13's data (England: 187).

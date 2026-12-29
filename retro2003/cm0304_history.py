@@ -26,6 +26,9 @@ from retro2003 import fm13_db_reader as X
 from retro2003.layer.identity import fm08_names
 
 MULT = 2 ** 32 + 1
+# pairs read by hand, the full name written in another way than in CM 03/04 (Portugal, 2026-12-29): birth date, common name and club agree
+CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Santos = Hugo Santos, Olivais e Moscavide
+             1570236231488683360: 3503397}         # Carlos Paulo Cardoso Gomes = Carlos Paulo Gomes, Lousada
 
 
 def pairs(persons, cm, known, base=frozenset()):
@@ -70,6 +73,8 @@ def main():
         for k, v in (json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}).items():
             if v.get(field):
                 known[int(k) * MULT if int(k) < 2 ** 32 else int(k)].append(v[field])
+    for u, i in CONFIRMED.items():
+        known[u].insert(0, i)
     base = {int(k) * MULT for k in fm08_names(country)}
     hit, career = pairs(persons, F.cm_players(), known, base), P.careers()
     clubs = set(json.load(open(DB.src("fm24_club_ids.json"), encoding="utf-8")))

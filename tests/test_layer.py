@@ -341,7 +341,7 @@ class History(unittest.TestCase):
 
 class Reference(unittest.TestCase):
     """reference/2003/: errors in the data the build would not report."""
-    COUNTRIES = ("italy", "spain", "brazil", "england", "argentina", "germany", "france")
+    COUNTRIES = ("italy", "spain", "brazil", "england", "argentina", "germany", "france", "portugal")
 
     def load(self, country):
         with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:

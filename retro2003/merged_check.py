@@ -1,7 +1,7 @@
 """Mass check of the merged database (item 4): reads a day-one save started on the merged FM24 database
 (file imported + Empty Database merge) and compares its persons with the persons of the country's FM24 file.
 
-    python -m retro2003.merged_check "<merged save .fm>" <country>
+    python -m retro2003.merged_check "<merged save .fm>" <country> [imported file.xml]    (default: the country's final file)
     → output/2003/fm24/<country>_merged_check.md
 
 Persons are matched by NAME + BIRTH DATE, never by uid: the merge gives the persons it re-creates new ids
@@ -50,8 +50,8 @@ def keys(first, sur, common):
     return [k for k in out if k]
 
 
-def file_persons(country):
-    path = DB.out(f"{country}_fm24_final.xml")
+def file_persons(country: str, path: str | None = None):
+    path = path or DB.out(f"{country}_fm24_final.xml")
     text = open(path, encoding="utf-8").read()
     p = defaultdict(dict)
     for rec in text.split("\t\t<record>"):
@@ -152,7 +152,7 @@ def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     save, country = sys.argv[1], sys.argv[2].lower()
-    fp, clubs = file_persons(country)
+    fp, clubs = file_persons(country, sys.argv[3] if len(sys.argv) > 3 else None)
     anchors = [u for u in sorted(fp) if u % MULT == 0][::40]
     b, recs, gp = game_persons(save, anchors)
     n_recs = len(recs)

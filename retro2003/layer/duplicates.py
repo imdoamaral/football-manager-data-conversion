@@ -173,6 +173,24 @@ SAME_PERSON = {
     3632869617898782832: 3315676288700284361,   # Tagro Baleguhe → Baléguhé, Rouen: the spelling of FM13
     3218659600323214717: 792410150875217932,    # Ali Doumbouya: Sannois copy → Pontivy, his first club of 2003/04 in FM13
     1967700575302098274: 916481,          # Thibault Marchal: Clermont copy (from 2005) → Bordeaux, as in FM13 and CM 03/04
+    # Portugal, before its first import (2026-12-29): each pair one birth date and one club; the first four one id in FM13 too. Kept = the one with
+    # the attributes, but the base id where FM24 has the person (Marcos, Pontes)
+    236229695325553064: 2393474465904631464,    # Bruno Pereirinha, Sporting
+    38128709618071004: 2864917310703190015,     # Fábio Coentrão, Rio Ave
+    236235828538853180: 96704661005058061,      # Nuno Coelho, Sporting da Covilhã; the career moves
+    473069741753670753: 4100910,                # Vítor Pontes, coach of Leiria (birth year 1958 / 1959)
+    140304467457646005: 3300732,                # Sebastião Marcos de Oliveira, Marítimo; the attributes move
+    1123983709185556351: 522129293457014238,    # Artur Filipe Simões, Fátima
+    523307505978866701: 2332721513552584103,    # Osmar Genovês Neto, Feirense
+    4021084947210730523: 4170686268899114538,   # Zuela, Académica: 34 attributes against 42; the career moves
+    # twice in the day-one save of Portugal (2026-12-29): one common name and birth date, the full name written in two ways. Kept: the one at
+    # the club of CM 03/04 (Filipe Gonçalves, whom it lacks: of FM13, Braga); the career moves
+    97876852069416253: 2589186749585063027,     # Hélder Sousa: Gondomar / Braga
+    2804048553145966011: 1100210846072208600,   # Rómulo: União da Madeira / Nacional
+    2209105615970016655: 828471263228116788,    # Hugo Santos: Estoril / Olivais e Moscavide
+    2608182372114677691: 1235255698960728076,   # Filipe Gonçalves: Espinho / Braga
+    3600959127667654395: 1570236231488683360,   # Paulo Gomes: Vizela / Lousada
+    4060197706841881787: 2781125389269245334,   # Hamilton Júnior, Marítimo: 2 April and 4 February 1977 (birth date in overlay.py); the career moves
 }
 
 

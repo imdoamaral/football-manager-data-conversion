@@ -15,6 +15,7 @@ from retro2003.layer.records import ADDR_ID, MULT, fourcc, from_template, prop_i
 # Birth dates the retro database has wrong and no database corrects: {uid: real date}
 BIRTH_DATES = {21874309008622156: (1984, 12, 17),       # Andrew Davies, Middlesbrough: the file has 1979 (Wikipedia, 11v11; 2026-12-26)
                2753661804925844969: (1940, 1, 4),        # Aldo Spinelli: the file has 1936 and 1937 (FM13)
+               2781125389269245334: (1977, 4, 2),        # Hamilton Júnior, Marítimo: the file has 4 February (FM13, FM 2008, CM 03/04; 2026-12-29)
                1497174697348594882: (1962, 3, 27)}      # Ricardo Annes Guimarães, president of Atlético Mineiro: the port has 1991; date of
                                                         # Banco BMG's public reference form of 2019 (user 2026-12-25)
 

@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -47,6 +47,11 @@ Regionalliga level, 18 of them without a goalkeeper; 64 players with a high PA a
 **France: done by the permanent rule (imported, merged, day-one save against the file; user, 2026-12-29; log, end)** (imported file: `france_fm24_delivered_2026-12-29.xml`, 366,835 records; `_final`, 367,024, has the corrections for a next import). Divisions accepted by the user (18 / 20 / 18 / 14 x 4; the season had 20 / 20 / 20 / 18 x 4, so Le Mans
 and Montpellier start in the Ligue 2, eight clubs in all one division down). With the 25 young players and 17 of CM 03/04 the user chose. Known leftovers: 28 clubs of the
 National 2 with fewer than 18 players, Saint-Priest without a goalkeeper, three players with a high PA and few attributes (Cyprien, Loko, Sorin), Rudy Carlier's PA of 185, the port's.
+
+**Portugal: imported, merged, day-one save against the file (user, 2026-12-29; log, end)** (imported file: `portugal_fm24_delivered_2026-12-29.xml`, 214,692 records; the corrections and 85 players more are in the code and the reference data. Build it again before the next import: `_final` and `_next_2026-12-29` are older than the career rules of 1a3a1e4).
+The next import is still to be confirmed in the game. Divisions accepted by the user (18 / 18 / 10 + 10 / 14 x 4; rule in the rosters json). The six ids of the Liga 3 and the Campeonato de Portugal are confirmed (user, 2026-12-29). Known leftovers: 54 of the 56
+clubs of the Campeonato de Portugal with fewer than 18 players, many without a goalkeeper (the port has squads for the Liga 3 upwards only); Kleyr and Vlademir Giordani, high PA with 14 attributes; retired numbers without a source left as FM24
+has them (Porto 2, Benfica 10, Sporting 9, Salgueiros 12, Alverca 99); captains of three clubs only.
 
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the

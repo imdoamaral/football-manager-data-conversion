@@ -343,7 +343,7 @@ target_club_uids = frozenset(u for u, nat in club_uid_nation.items() if nat in T
 _rosters = DB.ref("rosters", f"{TARGET}.json")
 roster_club_uids = frozenset()
 if os.path.exists(_rosters):
-    roster_club_uids = frozenset(str(c * MULT) for clubs in (json.load(open(_rosters)).get("fm21") or {}).values()
+    roster_club_uids = frozenset(str(c * MULT) for clubs in (json.load(open(_rosters, encoding="utf-8")).get("fm21") or {}).values()
                                  for c in clubs)
     target_club_uids = target_club_uids | roster_club_uids
 

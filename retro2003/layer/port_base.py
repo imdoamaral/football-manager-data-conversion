@@ -14,7 +14,7 @@ from fmretro import fm21_club_history as H
 from fmretro.person_builder import Builder
 from retro2003.layer.records import (MULT, PACL_ID, PLHS_ID, PROP_RE, RID_RE, UID_RE, clear_record, dele_record, fourcc, from_template,
                                      new_random, olvl_block, prop_id, set_uid, shift_new_value_date, to_fm24)
-from retro2003.layer.careers import history_rows
+from retro2003.layer.careers import history_rows, installed_clubs
 from retro2003.layer.port import port_file
 from retro2003.layer.identity import FM23_TO_FM24_YEARS
 from retro2003.layer.person_lists import ACHIEVEMENTS_REBUILT, fm19_history_block
@@ -308,6 +308,22 @@ def careers_the_port_deletes(country: str, port: Port, layer_cleared: set, fm13_
         json.dump(no_history, f, indent=0)
 
 
+def of_known_clubs(rows: list[dict], clubs: typing.Container[int], stats: collections.Counter) -> list[dict]:
+    """The achievements whose team and opponent FM24 has. The editor says yes to the change that names an absent club and stores none; every
+    later change of the row fails (André Cunha's debut against the "Unknown Club" 16027118: 4 failures and an empty row, 2026-12-29)."""
+    known = [r for r in rows if r["team"] in clubs and (not r.get("otea") or r["otea"] in clubs)]
+    if len(known) < len(rows):
+        stats["achievements at / against a club FM24 lacks: dropped"] += len(rows) - len(known)
+    return known
+
+
+def known_clubs(country: str) -> set[int]:
+    """The clubs of FM24's installed database and those `references.successor_refs` turns into one of them later in the build (Giulianova
+    1133, Avellino 1148): their achievements stay."""
+    with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
+        return set(installed_clubs()) | {int(c) for c in json.load(f).get("successor") or {}}
+
+
 def achievements(country: str, compare: dict, save19: dict, port: Port, out: list, stats: collections.Counter) -> set:
     port_pacl, deleted = port.port_pacl, port.deleted
     # achievements (user 2026-12-06, option 2): rebuilt up to the season before the retro season from the FM19
@@ -318,7 +334,7 @@ def achievements(country: str, compare: dict, save19: dict, port: Port, out: lis
     #    added (Totti 3965281820113271952 = FM19 12230; the port re-created him without achievements)
     #  persons without an FM19 achievement block (none, or not decoded) keep the port's records
     pacl = prop_id("Pacl")
-    ach_cleared = set()
+    ach_cleared, clubs = set(), known_clubs(country)
     f13path = DB.src(f"{country}_fm13.json")
     fm13 = json.load(open(f13path, encoding="utf-8")) if os.path.exists(f13path) else {}
     ach_cutoff = f"{DB.SEASON_END_YEAR - 1}-07-01"          # as fm19_save_reader (season before the retro one)
@@ -357,6 +373,7 @@ def achievements(country: str, compare: dict, save19: dict, port: Port, out: lis
             if row["team"] == 1738 and row["comp"] == 1301394:
                 row["team"] = 1736
                 stats["achievements: Champions League of Real Madrid C → Real Madrid"] += 1
+        rows = of_known_clubs(rows, clubs, stats)
         if c["kind"] == "base":
             if u23 not in port_pacl:
                 continue
@@ -380,7 +397,7 @@ def achievements(country: str, compare: dict, save19: dict, port: Port, out: lis
         ach_cleared.add(u)
         out.append(clear_record(u, pacl))
         b = Builder(u)
-        for row in [*save19[str(pid)].get("achievements", []), *extra]:
+        for row in of_known_clubs([*save19[str(pid)].get("achievements", []), *extra], clubs, stats):
             b.list_row("Pacl", row, last=("comp", "team"))
         out.extend(to_fm24(x) for x in b.out)
         stats["achievements rebuilt by exception"] += 1

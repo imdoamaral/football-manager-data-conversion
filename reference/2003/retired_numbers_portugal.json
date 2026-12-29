@@ -1,0 +1,53 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat of the installed database, python -m retro2003.fm24_retired_numbers portugal), those not valid in 2003/04 (user 2026-12-25 rule): deleted with their exact values. Honorees: en.wikipedia 'List of retired numbers in association football' and pt.wikipedia 'Números aposentados no futebol', read 2026-12-29 (Fehér, Edu Ferreira; Vitória's 12 is the fans'); the persons of Porto and Beira-Mar are FM24's, and FM13's careers have both playing in 2003. Left as FM24 has them, no source for the year: Porto 2 (João Pinto, retired as a player before 2003), Benfica 10, Sporting (or Espinho) 9, Salgueiros 12, Alverca (or União de Lamas) 99, Mafra 0",
+ "_whole_lists": [
+  "1471",
+  "1484",
+  "1494"
+ ],
+ "1471": [
+  {
+   "rsnp": null,
+   "rsnn": 29,
+   "rsnr": 1,
+   "honoree": "Edu Ferreira",
+   "why": "retired in 2018"
+  }
+ ],
+ "1478": [
+  {
+   "rsnp": 4750233830482,
+   "rsnn": 99,
+   "rsnr": 4,
+   "honoree": "Vítor Baía",
+   "why": "honoree active in 2003"
+  }
+ ],
+ "1484": [
+  {
+   "rsnp": 3185774812680562,
+   "rsnn": 18,
+   "rsnr": 2,
+   "honoree": "Pedro Moreira",
+   "why": "honoree active in 2003"
+  }
+ ],
+ "1487": [
+  {
+   "rsnp": null,
+   "rsnn": 29,
+   "rsnr": 1,
+   "honoree": "Miklós Fehér",
+   "why": "honoree active in 2003 (died in January 2004)"
+  }
+ ],
+ "1494": [
+  {
+   "rsnp": null,
+   "rsnn": 12,
+   "rsnr": 3,
+   "honoree": "the fans",
+   "why": "voted in October 2010"
+  }
+ ]
+}

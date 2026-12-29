@@ -110,6 +110,13 @@ COMP_NATION = {
     60: "portugal",         # Primeira Liga             (level 1)
     61: "portugal",         # Segunda Liga              (level 2)
     2000015975: "portugal", # 3rd Division              (level 3)
+    # read from the data (retro2003.competition_ids) and confirmed in the editor by the user, 2026-12-29
+    2000112232: "portugal", # Liga 3 North              (level 3)
+    2000112233: "portugal", # Liga 3 South              (level 3)
+    55065643: "portugal",   # Campeonato de Portugal A  (level 4)
+    55065659: "portugal",   # Campeonato de Portugal B  (level 4)
+    55065660: "portugal",   # Campeonato de Portugal C  (level 4)
+    55065661: "portugal",   # Campeonato de Portugal D  (level 4)
     1301421: "portugal",    # Taça de Portugal
     55006606: "portugal",   # Taça da Liga
     11505: "portugal",      # Supertaça Cândido de Oliveira

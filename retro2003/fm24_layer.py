@@ -85,7 +85,8 @@ from retro2003.layer.base_lists import (days_in_nation_clears, deletes_only_list
 from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, late_person_refs_last, nation_records,
                                         national_history_deletes, olvl_large_refs, successor_refs)
 from retro2003.layer.fields import (attribute_reset, contract_ends, contract_expiry_odvl, contract_leftovers, drop_impossible_body,
-                                    fill_lost_fields, pa_below_ca, positions_complete, save_attributes, unit_weights)
+                                    fill_lost_fields, pa_below_ca, positions_complete, save_attributes, unit_weights,
+                                    typed_feet)
 from retro2003.layer.second_nations import second_nations
 from retro2003.layer.checks import club_check, free_absent_club_persons, mancini_venezia, manual_edits, person_check, refused_records
 
@@ -201,6 +202,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out += attribute_reset(country, out, stats)
     out += save_attributes(country, out, stats)
     out = drop_impossible_body(out, stats)
+    out = typed_feet(out, stats)
     out = drop_extinct_roster_clubs(country, out, stats)
     out = fm13_records(country, out, stats)
     out = fm19_moves(out, stats, lost_in_the_port(country))

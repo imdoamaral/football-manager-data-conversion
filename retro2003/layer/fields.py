@@ -446,6 +446,25 @@ def fill_lost_fields(country, out, stats):
 HEIGHTS, WEIGHTS = (150, 210), (50, 115)         # cm, kg no player is outside of
 
 
+# a foot of 100 or more is a typing error of the port and FM13 / FM 2008 have no value: CM 03/04's (4102079 and 7002246). The game took
+# Serginho's 743 as 10 and made him left-footed (Portugal's day-one save, 2026-12-29)
+TYPED_FEET = {(166635606279363892, "PDri"): 20, (387339518760885568, "PDri"): 20}        # Serginho, Kali
+
+
+def typed_feet(out: list[str], stats: collections.Counter) -> list[str]:
+    """The records with the feet of TYPED_FEET corrected; only a value of 100 or more is replaced."""
+    wanted = {(str(u), prop_id(p)): v for (u, p), v in TYPED_FEET.items()}
+    key = re.compile(r'<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
+    res = []
+    for r in out:
+        m = key.search(r[:400])
+        if m and m.groups() in wanted:
+            r, n = re.subn(r'(id="new_value" value=")\d{3,}"', rf'\g<1>{wanted[m.groups()]}"', r, count=1)
+            stats["feet: typing errors corrected"] += n
+        res.append(r)
+    return res
+
+
 def drop_impossible_body(out, stats):
     """The port's heights / weights no player has (120 kg on Kanu, 73 cm, 0 cm): the record goes, so that a later
     source or the game gives the value (user 2026-12-26)."""

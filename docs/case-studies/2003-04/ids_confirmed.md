@@ -292,6 +292,8 @@ Serie C Group A = 43127172, B = 43127173, C = 43127174 (confirmed in the editors
 | Primeira Liga | 60 | 1 |
 | Segunda Liga | 61 | 2 |
 | 3rd Division | 2000015975 | 3 |
+| Liga 3 North / South | 2000112232 / 2000112233 (confirmed in the editor by the user, 2026-12-29) | 3 |
+| Campeonato de Portugal A / B / C / D | 55065643 / 55065659 / 55065660 / 55065661 (same) | 4 |
 | Taça de Portugal | 1301421 | cup |
 | Taça da Liga | 55006606 | cup |
 | Supertaça Cândido de Oliveira | 11505 | cup |

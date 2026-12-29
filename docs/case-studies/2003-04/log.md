@@ -1828,6 +1828,31 @@ FM 2008 row of the open items, as it was:
 - More clubs than FM24's places: the rule used for France is now the rule of every country, and France's divisions are final (user, 2026-12-29: 'adopt as a rule'; `new_country.md`). FM24's format stays, the lowest of the season's final table go one division down.
   - The FM19 original does not answer it: FM19's Ligue 1 and Ligue 2 have 20 places. It moves 7 clubs in and 7 out of the first, 12 and 12 of the second, and does not rebuild the National. The FM23 port has the same clubs in both as the season.
   - Not adopted: the season's own formats (20 / 20 / 20 / 18 x 4) by a competition rules file, a work of its own.
+- Portugal prepared and built (user, 2026-12-29: 'can we start with Portugal'); 214,692 records, person and club checks 0, no import yet.
+  - Divisions: the season had 18 / 18 / 59 in three zones (54 first teams, 5 reserve teams), FM24 has 18 / 18 / 10 + 10 / 14 x 4. The first two are the season's own 36 clubs (CM 03/04, rsssf.org port04, en.wikipedia agree). Liga 3 = the clubs the port puts
+    there that really played the II Divisão B, 21, exactly those with a squad; Leça, last of its zone, goes down. Campeonato de Portugal = the other 34, the 15 the port moves there, 7 of the 8 relegated in 2002/03 (rsssf.org port03). Provisional.
+  - Aves (1472) and União da Madeira (1475) are extinct in FM24 and the port has no record for them: `revived`. The mark was found in the installed database: no nation in the first field of the club's record (table_3.dat). It is right for every
+    extinct club known. New check of `silent_check`, "club of the divisions that stays extinct".
+  - By the same mark 11 clubs of finished countries have no record that brings them back: Italy Chievo (1122), Reggina (1165), Belluno, Pordenone, Pro Piacenza, Sicula Leonzio; Spain Extremadura, C.F. Palencia, Reus, Vecindario, Lorca F.C. (67121454).
+    LEFT AS THEY ARE (user, 2026-12-29: a club may have closed and opened again under another id or name). True for at least six: F.C. Clivense 2000126908 (Chievo), La Fenice Amaranto 2000294941 (Reggina; made extinct by the user's decision of
+    2026-12-12), Dolomiti Bellunesi 2000111884, S.S. Leonzio 2000114490, Palencia C.F. 2000052593, Reus F.C. Reddis 2000282426. Portugal's Aves has one too (AVS SAD 2000263090, in no division of the season).
+  - The port gives Lusitânia de Lourosa (2404) the players of Lusitânia dos Açores (7000008): the five found in CM 03/04 are all at the second. `contract_successor`.
+  - Nine persons the port has twice (`SAME_PERSON`), four of them future internationals or regulars (Coentrão, Pereirinha, Nuno Coelho, Marcos). Artur Major got a high half of his own. The two Ricardo Fernandes (Porto, Moreirense) are two persons; FM13 had both
+    under one id: `fm13_matches`, with six pairs more.
+  - Retired numbers deleted: Boavista 29, Porto 99 (Vítor Baía), Beira-Mar 18, Benfica 29 (Fehér, who plays with it until January 2004), Vitória 12.
+  - `split_fm_xml` opened the rosters json without an encoding: stopped at a letter of Portugal's.
+- Portugal imported and merged (user, 2026-12-29; `portugal_fm24_delivered_2026-12-29.xml`): failed changes, clubs 1, persons 4 in one person.
+  - Club: Porto's retired number 99 (Vítor Baía). Expected: a delete without the honoree fails after the import and passes after the merge (`retired_number_deletes`).
+  - André Cunha: his debut of 2001 is against FM13 / FM19's "Unknown Club" 16027118, which FM24 lacks. The change that names it says yes and stores nothing, the four after it fail and an empty row stays. Achievements at or against a club FM24 lacks,
+    and that no successor replaces, are now left out (`port_base.of_known_clubs`); check "achievement of a club FM24 lacks". Italy had three such rows (Alberga 2, De Canio 1), out of its next file.
+  - Day-one save against the file: missing 0, deleted present 0; positions of 1,622 players, 0 differences (2 not found); 1,807 compared field by field, 1 differs; favourites / disliked 64 of 64.
+  - Five players twice in the game: Hélder Sousa, Rómulo, Hugo Santos, Filipe Gonçalves, Paulo Gomes. The port has the full name in two ways, so neither the build nor `silent_check` saw them; in `SAME_PERSON` now, kept at CM 03/04's club. New check: same
+    common name and birth date. In the eight files it finds these five and one pair of Spain who are two persons (Miguel Ángel; `TWO_PERSONS`). Pelé (Belenenses) and Pedrinha (Paços de Ferreira), both Pedro Monteiro, are two persons.
+  - Serginho (Salgueiros): right foot 743 in the port, 10 in the game, which made him left-footed. He and Kali (343) get CM 03/04's 20 (`fields.TYPED_FEET`). The same typing errors stay in England and Argentina.
+- Added for Portugal's next import (user, 2026-12-29: 'you can include them all'): the 82 players of CM 03/04 with 20 attributes or more (73 others, with fewer, left out by the rule) and three young players, whose clubs of 2003/04 were read in public sources:
+  Pizzi (Bragança), Sílvio (Benfica), Diogo Salomão (Damaiense, not Casa Pia as FM13 begins).
+- Portugal's divisions are final (user, 2026-12-29: 'I approve the divisions'); the six ids of the Liga 3 and the Campeonato de Portugal agree with the editor (user). The 73 players of CM 03/04 with fewer than 20 attributes stay out: PA 120 at
+  most, 9 with a drawn one (-1) and 0 to 6 attributes.
 - Two careers of Brazil seen in the game (user, 2026-12-29):
   - Fernandinho (8825061, Atlético Paranaense) with Shakhtar and Manchester City, to 2022. The file had his clear and the day-one save has no row of his: for a person without rows in the save the game reads the installed database by id. The
     conclusion of 2026-12-26 ("without career rows in the file he has none in the game") came from the save alone and was wrong. 454 players of the eight countries: Italy 106, Brazil 84, England 77, France 58, Spain 58, Argentina 45, Germany 21,

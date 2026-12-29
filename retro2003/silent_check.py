@@ -11,6 +11,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a legend / icon who joined the club from LEGEND_SINCE on (De Rossi)
   persons
     - two persons with the same name and birth date (Fernando Couto, Nedved)
+    - one common name and birth date, the full names written in two ways (Hélder Sousa, Braga and Gondomar; Portugal's save, 2026-12-29)
     - two persons at one club with the same name, day and month, up to three years apart (Souness, twice at Blackburn), or with the
       same birth date and two names in common or one letter of difference (Jardel, twice at Bolton with his names split differently)
     - fewer than MIN_ATTRIBUTES attributes and a high PA (Levi: an empty profile blown up)
@@ -20,6 +21,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player at a club with no name, or whose contract ends before the game starts
     - an attribute of 100 or more: a typing error the game does not cut to 20 but reads as another number (Paul Ince, leadership 199 -> 16)
     - a position of a person who is no player (Gerhard Glogowski), a change of a second nation written twice (Martin Przondziono): they fail in the editor
+    - an achievement at or against a club FM24 lacks: the row stays empty and its later changes fail (André Cunha, 2026-12-29)
     - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
@@ -65,6 +67,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a captain or vice-captain who is not at the club, or not in the file
     - a club of the rosters json with fewer than MIN_SQUAD players (Bury: the roster named a club none of them is at)
     - a B team whose club has its affiliations cleared and not linked again: no main club in the game (Barcelona B)
+    - a club of the season's divisions extinct in FM24 without the record that takes the mark back (Aves and União da Madeira, 2026-12-29)
     - a club no longer extinct whose affiliations are edited, without the record that marks it extinct first: the edits fail (Málaga B)
     - a created person who is a legend or icon and a favourite of one club: shows twice in the game (Raúl, Xavi)
     - a created legend or icon, no favourite, whose number the merge gives to another person: does not show (Mauro Silva)
@@ -111,7 +114,9 @@ from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions, positions_of_non_players
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
-from retro2003.layer.records import deleted_persons, prop_id
+from retro2003.layer.records import PACL_ID, deleted_persons, prop_id
+from retro2003 import fm24_club_history as C24
+from retro2003 import fm24_club_relations as FR
 from retro2003.fm24_club_relations import ROW
 
 RETIRED = f'"property" value="{prop_id("Cren")}"'
@@ -548,6 +553,54 @@ def affiliations_without_mark(records: list[str]) -> dict[int, int]:
     return dict(res)
 
 
+def fm24_extinct_clubs() -> set[int]:
+    """The clubs FM24's installed database has as extinct: no nation in the first field of the club's record (table_3.dat, byte 1). True for the
+    clubs the port brings back (Naval, Odivelas) and France's Sète and Poissy; none of the 1,100 clubs FM24 has in the divisions of the
+    first eight countries, but for reserve teams, which have no nation of their own either."""
+    clubs = FR.club_records(C24.server_tables(C24.FM24_DB, ["table_3.dat"])["table_3.dat"])[1]
+    return {club for club, record in clubs.items() if record[1:5] == b"\xff" * 4}
+
+
+def achievements_of_absent_clubs(records: typing.Iterable[str], clubs: typing.Container[int]) -> dict[int, set[int]]:
+    """{person: the clubs FM24 lacks} of the achievement changes (Pacl) that set one, as the team or as the opponent."""
+    res = collections.defaultdict(set)
+    for r in records:
+        m = re.search(r'db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
+        if m and m[2] == PACL_ID and 'database_table_type" value="1"' in r[:200]:
+            club = re.search(r'<large id="Ttea" value="(\d+)"', r.split('<record id="olvl">')[0])
+            if club and int(club[1]) & NONE32 not in clubs:
+                res[int(m[1])].add(int(club[1]) & NONE32)
+    return dict(res)
+
+
+# one common name and birth date, two persons: Miguel Ángel González Álvarez and Miguel Ángel Martín Tejedor (Spain)
+TWO_PERSONS = {frozenset((1197569508420000962, 3708947258460774932))}
+
+
+def same_common_name(persons: dict[int, dict[str, str]]) -> list[tuple[str, str, list[int]]]:
+    """(name, birth date, persons) of those with one birth date whose common name is another's common or full name: the port has one player
+    twice, his full name written in two ways (Hélder Sousa and Hélder Bruno Macedo Sousa)."""
+    groups = collections.defaultdict(set)
+    for u, p in persons.items():
+        day = value(p.get("Pdob"), r'id="new_value" (day="\d+" month="\d+" year="\d+")')
+        names = [norm(value(p.get(k)) or "") for k in ("Pfna", "Psna", "Pcna")]
+        if day:
+            for name in {names[2], f"{names[0]} {names[1]}".strip()} - {""}:
+                groups[name, " ".join(re.findall(r"\d+", day))].add((u, tuple(names[:2])))
+    return [(name, day, sorted(u for u, _ in who)) for (name, day), who in sorted(groups.items())
+            if len({full for _, full in who}) > 1 and frozenset(u for u, _ in who) not in TWO_PERSONS]
+
+
+def left_extinct(records: list[str], clubs: set[int], extinct: set[int]) -> set[int]:
+    """The clubs of the divisions that FM24 has as extinct and whose last record does not say otherwise."""
+    last = {}
+    for r in records:
+        m = CLUB_RECORD.search(r[:400])
+        if m and code(m[2]) == "Cext":
+            last[int(m[1]) // MULT] = 'id="new_value" value="true"' in r
+    return {c for c in clubs if last.get(c, c in extinct)}
+
+
 def coaches_without_staff(country: str, persons: dict[int, dict[str, str]]) -> dict[int, list[str]]:
     """{person: what the file lacks} of the players who coach later: type 3 (player and non-player) and FM13's staff values."""
     res = {}
@@ -764,6 +817,8 @@ def main():
             for other, full2, v in people[i + 1:]:
                 if full != full2 and alike(name, other):
                     found["probable duplicate at one club"].append(f"{name} / {other}, club {club}: {u}, {v}")
+    for name, day, uids in same_common_name(persons):
+        found["same common name and birth date"].append(f"{name}, {day}: {', '.join(map(str, uids))}")
     for (full, _), uids in born.items():
         if len(uids) > 1:
             found["same name and birth date"].append(f"{' '.join(n for n in full if n)}: {', '.join(map(str, uids))}")
@@ -825,6 +880,8 @@ def main():
         found["second nation of FM24 the merge loses: not in the file"].append(f"{who(u)}: {nation}")
     for u, what in refused_after_merge(records, empty_db_deleted()):
         found["change refused after the merge, whose value the Empty Database has emptied"].append(f"{who(u)}: {what}")
+    for u, absent in achievements_of_absent_clubs(records, installed_clubs()).items():
+        found["achievement of a club FM24 lacks: its row fails"].append(f"{who(u)}: club {', '.join(map(str, sorted(absent)))}")
     for u, day in impossible_dates(records):
         found["date that does not exist"].append(f"{who(u)}: {day}")
     for club, prop, u in relations_against_the_rule(country, [r + "\n\t\t</record>" for r in records]):
@@ -890,6 +947,8 @@ def main():
         found["created legend / icon whose number the merge gives to another person: does not show"].append(f"club {int(club) // MULT} {prop}: {who(u)}")
     for club, n in affiliations_without_mark(records).items():
         found["affiliations edited without the extinct mark (the edits fail)"].append(f"club {club & NONE32}: {n} edits")
+    for c in sorted(left_extinct(records, playing, fm24_extinct_clubs())):
+        found["club of the divisions that stays extinct"].append(f"{roster['names'].get(str(c), c)} ({c})")
     for division, clubs in roster["target"].items():
         for c in map(int, clubs):
             if squad[c] and not keepers[c]:
