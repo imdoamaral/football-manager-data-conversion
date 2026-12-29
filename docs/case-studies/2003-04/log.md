@@ -1780,6 +1780,21 @@ FM 2008 row of the open items, as it was:
 - Germany's day-one save against the file: position differences 0, favourites / disliked 79 of 79 lists, duplicates 0, deleted persons present 0; 2,041 players compared field by field, only two reputations differ (Endler, Lesch).
   - Not in the game, an empty record (type 5) in their place: Aytaç Sulu, Nils Petersen, Karim Dietz, Timo Gebhart, André Gumprecht; clubs of the lowest level or outside the divisions, the trimming seen in Brazil, England and Argentina.
     Theo Bücker, a non-player of a foreign club, is missing too. 20 of the 21 players added are in the game (all but Gebhart, Memmingen).
+- France prepared and built (user, 2026-12-28: 'generate the xml'); 362,726 records, person and club checks 0, no import yet.
+  - The first country with more clubs than FM24's places: 20 / 20 / 20 / 18 x 4 in the season, 18 / 20 / 18 / 14 x 4 in FM24. The lowest of the final table go one division down (rsssf.org fran04, equal to CM 03/04): Le Mans and Montpellier to the
+    Ligue 2, Besançon and Rouen to the National, Louhans-Cuiseaux, Angoulême, Beauvais and Bourg-Péronnas to the National 2, which has the 51 first teams of the real CFA and Auxerre's reserves besides. Provisional.
+  - Sète (2008) and Poissy (2041) are extinct in FM24 and were not in FM23, so the port has no record for them: `revived` in the rosters json (`clubs.extinct_records`). ASOA Valence (829), the old Besançon (1975) and La Chapelle-des-Marais
+    (8162198), to which the port gave the squad of La Chapelle-Saint-Luc: `contract_successor`.
+  - Three created persons got a high half of their own (`created_ids`): Ahmed Kantari (Spain's file), Rodolphe Guimard (a deleted base person), Frédéric Sebag (Tagro Baléguhé). Five more pairs of one person (`SAME_PERSON`).
+  - Dalibor Mitrović and Laurent Delchié had no birth date (FM13, FM 2008 and CM 03/04 agree on it). The port empties the end of Denis Arnaud's contract: the old value a year later (`contract_ends`).
+  - 19 pairs with FM13 confirmed one by one. Left out: Alcaly / Meta Camara (same surname and birth date only, no club in common).
+  - Captains of ten clubs with a source of the season. Retired numbers deleted: Nantes 9, Nice 17, Lyon 8, Sedan 29, Rennes 29, Clermont 14; Lens 17 (Foé, 2003) stays.
+  - The first build shows many findings that are none (25 players without a name, attributes above 100, empty careers): the readers that need a built file come after it. The second one left records of three persons the port had created again
+    (Clément, Ettori, Othon); reading FM13 and FM 2008 once more and a third build cleared them.
+- France, the 42 players added (user, 2026-12-29: 'add the 42'): 25 young ones (Rainford Kalaba left out, Braga) and the 17 of CM 03/04 with 20 attributes or more; the other 368 of CM 03/04 have nearly empty profiles. 366,835 records, checks 0.
+  - Clubs of the young ones by public sources (Wikipedia), 9 of them other than the first club in FM13: Traoré at Racing (to Monaco in 2004), Sertic at Brétigny, Cissé at Les Lilas, Obertan at Paris SG, Poujol and Rodelin at Millau, Mouyokolo
+    at Le Mée, Sagbo at Air Bel, Lautoa at Sannois. No source for 2003/04: Boudjemaa (UJA, 2006) and Dufau (Monaco, 2005), at their first club known. Nestor: Le Havre from 2002 or 2004, the sources differ.
+  - Mouyokolo and Lautoa got FM13's row of 2003 at another club (Châteauroux, Épernay), which the sources contradict: the rule of the empty careers (`empty_careers`) leaves that season out for the players of `young_players`, whose club was checked. Nobody of the six finished countries changes.
 - Vieri and Shevchenko set by hand (user, 2026-12-29; extras/player_balancing/README.md), in the code, no XML built. It replaces 'left as it is' of 2026-12-23 and 2026-12-28.
   - Vieri: CA 188 → 160, attributes and PA 195 as they are (`DECIDED`). Recommended CA: 149 in the editor (2026-12-23, before his off the ball went up), 154 by the shift in the day-one save, 161 by the build's estimate.
     By the model any CA up to about 164 shows the same numbers.
@@ -1787,3 +1802,16 @@ FM 2008 row of the open items, as it was:
   - Tried and left out (user: only these two, at least for now): the CA of every player of 22 and older near the recommended one, never above the PA. The build's estimate foretells the game's shift in the
     day-one saves of five countries with a mean error of 0.13 (3,948 players, r 0.97-0.99). Italy: 417 of 1,248 shown 1 point or more too high, 321 too low. A margin of 5 above the recommended CA leaves 122 of 1,019 still too high, 2 leaves 31.
   - To be seen in the next day-one save: Vieri with pace 16, Shevchenko with 17 / 17 / 18.
+- France imported and merged (user, 2026-12-29; 366,943 changes in the editor, 1,042,019 after the merge): one failed change after the import, two after the merge, all three harmless and repaired for the next build.
+  - Albert Cartier (400115): the port deletes a title without a competition, FM24's row differs; two later titles stayed. His list is cleared and FM13's five rows up to 1999 written (`ACHIEVEMENTS_REBUILT`). The only delete of
+    that form in the seven countries.
+  - Laurent Courtois (3501607), "Criado" in the editor = the property `P2ni`: the delete of a second nation (390). The day-one saves of Italy, England and Argentina have none of the nations so deleted (Margiotta 776, Dichio 364, Begovic,
+    Nagamura, Romagnoli): the Empty Database has emptied the list, the delete finds nothing. Proves the supposition of 2026-12-28 on Margiotta. Not written any more for persons it deletes.
+  - Stéphane Stassin (623): contract expiry emptied for a player without a club, as Sabatini; the only one of the seven countries. Not written.
+  - Check `refused_after_merge` in `silent_check`. `baseline check`: Italy 1 record less, England 4, Argentina 1, all `P2ni` deletes; Italy also has the user's CA of Vieri and attributes of Shevchenko (commit e48737f). References saved.
+- OPEN, found on the way: second nationalities of the base persons the Empty Database deletes are missing in the day-one saves, where the file does not write them: Argentina 108 of 109, Italy 57 of 59, England 174 of 196 (Zanetti, Diego Milito,
+  Trezeguet: Italian or Argentine). The rule of 2026-12-12 (`WRITE_PNRS = False`, "the merge keeps FM24's rows") rests on what the merged editor showed for Samuel, not on a game. To confirm on a person's page in the game.
+- OPEN: FM13's titles have place 6 for a relegation, FM24 50 (Cartier: Nancy 1987, team 172 in 2009); the build writes FM13's 6 as it is (Italy 115 rows with a 6, England 75, Germany 30, not all from FM13).
+- Signature set pieces kept by the player balancing (user, 2026-12-29; Beckham's free kicks 20 → 18, Juninho Pernambucano's 20 → 17): free kicks, corners and penalties of 18 or more stay when FM 2008 gives 18 or more too and FM13 is at most
+  5 points below. FM 2008 had both at 20 at 32 years old; FM13 has them at 37, and its high values are about 2 points lower at every age. Reach: 49 values of 43 players in the seven countries; seven more were left out by the limit (Zecchin,
+  Parratt, Coudet, Palacio, Jorge Pérez, Lockwood, Pendín). The XMLs were not built again: in effect from the next build of each country.

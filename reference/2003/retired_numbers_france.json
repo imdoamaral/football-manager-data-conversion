@@ -1,0 +1,65 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat of the installed database, python -m retro2003.fm24_retired_numbers france), those not valid in 2003/04 (user 2026-12-25 rule): deleted with their exact values. Club and honoree: en.wikipedia 'List of retired numbers in association football', read 2026-12-29; the persons of Lyon and Rennes are FM24's. Left as FM24 has them: Lens 17 (Marc-Vivien Foé, died in June 2003) and 12 (reason 3, the fans), and two rows of number 0 without a known person (Île-Rousse, Raon-l'Étape or Reims)",
+ "_whole_lists": [
+  "846",
+  "862",
+  "865",
+  "880",
+  "884",
+  "1992"
+ ],
+ "846": [
+  {
+   "rsnp": null,
+   "rsnn": 9,
+   "rsnr": 1,
+   "honoree": "Emiliano Sala",
+   "why": "retired in 2019"
+  }
+ ],
+ "862": [
+  {
+   "rsnp": null,
+   "rsnn": 17,
+   "rsnr": 1,
+   "honoree": "Kévin Anin",
+   "why": "at Nice in 2012/13"
+  }
+ ],
+ "865": [
+  {
+   "rsnp": 14173426439838376,
+   "rsnn": 8,
+   "rsnr": 4,
+   "honoree": "Juninho Pernambucano",
+   "why": "honoree active in 2003"
+  }
+ ],
+ "880": [
+  {
+   "rsnp": null,
+   "rsnn": 29,
+   "rsnr": 1,
+   "honoree": "David Di Tommaso",
+   "why": "honoree active in 2003"
+  }
+ ],
+ "884": [
+  {
+   "rsnp": 36200874892106881,
+   "rsnn": 29,
+   "rsnr": 2,
+   "honoree": "Romain Danzé",
+   "why": "retired in 2019"
+  }
+ ],
+ "1992": [
+  {
+   "rsnp": null,
+   "rsnn": 14,
+   "rsnr": 1,
+   "honoree": "Clément Pinault",
+   "why": "at Clermont in 2008/09"
+  }
+ ]
+}

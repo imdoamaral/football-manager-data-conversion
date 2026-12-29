@@ -26,6 +26,9 @@ the calendar year (Brazil) also need `"next_division": true`.
      placed of the division below by the official points (a cup without a single table: the round reached, then the points of the group). The FM23 port's own choice gives way.
    - the last tracked division: the clubs the port puts there stay, played or not; the same order fills only what is left.
 
+The other way round, **more clubs than FM24's places** (France: 20 / 20 / 20 / 18 x 4 in the season, 18 / 20 / 18 / 14 x 4 in FM24): the lowest of the season's final table go one division down, and so on to the last
+tracked one, where reserve teams give way first. The next season's promotions change nothing. Provisional until the user reviews it (2026-12-29).
+
 CM 03/04 does not help with question 2: below the lowest league it plays it has one group of clubs without a table, and its "last division" is not always the season before.
 A division that FM24 splits in groups and the season did not: the zones the season itself used (Argentina: the relegation tables), not the squads' CA.
 Countries already built stay as they are (Italy's Torino and Palermo follow the order).
@@ -95,7 +98,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany (Spain 8 clubs, Brazil 2, Argentina 2, Germany 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France (Spain 8 clubs, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -112,7 +115,7 @@ first build (step 5), before the final one:
    `cm0304_players` too, nor in another country's.
 4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
 
-Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13. The older lists also have players chosen by FM17's PA, whom the command does not propose.
+Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 

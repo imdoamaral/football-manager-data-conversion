@@ -1,0 +1,33 @@
+{
+ "_source": "fr.wikipedia and en.wikipedia, read 2026-12-29, only where the text covers 2003/04: Müller (fr and en season pages of Lyon; Caçapa's page calls him captain for five seasons, without the years), Déhu (season pages, 2004 cup final), Giuly (season page, Champions League final), Hemdani (fr season page, UEFA Cup final), Lachuer (2003 Trophée des Champions, his fr page), Landreau and Pedretti (2004 league cup final, their pages), Sablé (fr season page), Wimbée (fr season page), Bertin (2004 cup final). Not written, no year in the source: Ramé (Bordeaux), Martins (Strasbourg), Pagis. The other clubs: no source of the season found, left empty (the game picks one)",
+ "824": {
+  "captain": "Yann Lachuer"
+ },
+ "826": {
+  "captain": "Ludovic Giuly"
+ },
+ "828": {
+  "captain": "Julien Sablé"
+ },
+ "846": {
+  "captain": "Mickaël Landreau"
+ },
+ "855": {
+  "captain": "Teddy Bertin"
+ },
+ "858": {
+  "captain": "Grégory Wimbée"
+ },
+ "865": {
+  "captain": "Patrick Müller"
+ },
+ "866": {
+  "captain": "Brahim Hemdani"
+ },
+ "868": {
+  "captain": "Frédéric Déhu"
+ },
+ "2009": {
+  "captain": "Benoît Pedretti"
+ }
+}

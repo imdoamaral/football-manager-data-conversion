@@ -378,7 +378,7 @@ def achievements(country: str, compare: dict, save19: dict, port: Port, out: lis
         ach_cleared.add(u)
         out.append(clear_record(u, pacl))
         b = Builder(u)
-        for row in [*save19[str(pid)]["achievements"], *extra]:
+        for row in [*save19[str(pid)].get("achievements", []), *extra]:
             b.list_row("Pacl", row, last=("comp", "team"))
         out.extend(to_fm24(x) for x in b.out)
         stats["achievements rebuilt by exception"] += 1

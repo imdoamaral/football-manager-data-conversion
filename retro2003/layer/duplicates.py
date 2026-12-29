@@ -166,6 +166,13 @@ SAME_PERSON = {
     1157424968795332247: 8701229,         # Jan-Ingwer Callsen-Bracker, Leverkusen
     624831375986032180: 1031385017442680726,    # Tom Geißler → Geissler: 4 attributes against 40
     699768079875997272: 3601056,          # Dieter Hecker → Hecking, manager of Lübeck: same birth date
+    # France, before its first import (2026-12-29): each one id in FM13. Sychev, Filipe Teixeira, Othon and Cuperly had a second copy too:
+    # base persons absent from the FM23 base, dropped as orphans (fm23_history)
+    2701563039963201341: 2236733744722787614,   # Julien Gibert, Martigues: 1978 in the file, 1976 in FM13, FM 2008 and CM 03/04
+    798230815106834055: 8428641,          # Karim El-Mourabet, Nantes
+    3632869617898782832: 3315676288700284361,   # Tagro Baleguhe → Baléguhé, Rouen: the spelling of FM13
+    3218659600323214717: 792410150875217932,    # Ali Doumbouya: Sannois copy → Pontivy, his first club of 2003/04 in FM13
+    1967700575302098274: 916481,          # Thibault Marchal: Clermont copy (from 2005) → Bordeaux, as in FM13 and CM 03/04
 }
 
 

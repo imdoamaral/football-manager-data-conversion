@@ -10,6 +10,7 @@ import re
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
 from retro2003.layer.lists import _list_effect
+from retro2003.layer.persons import added_players
 from retro2003.layer.records import ADDR_ID, MULT, UID_RE, deleted_persons, fourcc, prop_id, to_fm24
 
 
@@ -107,7 +108,10 @@ def empty_careers(country, out):
                 rows[u] += 1
     gone = deleted_persons(out)
     res = [(u, fm13_career(fm13[u], club[u], clubs)) for u in sorted(able) if club.get(u) and not rows[u] and u not in gone]
-    return [(u, career) for u, career in res if career]
+    # a young player's club of 2003/04 was checked in public sources: another one of FM13 in that season is wrong (Mouyokolo, at Le Mée:
+    # FM13 has him at Châteauroux, where he came in 2005; France, 2026-12-29)
+    young = {k * MULT for k in added_players(country, ("young_players",))}
+    return [(u, career) for u, career in res if career and not (u in young and career[0]["year"] == DB.SEASON_END_YEAR - 1)]
 
 
 def fm13_careers_of_empty(country, out, stats):

@@ -22,7 +22,9 @@ BIRTH_DATES = {21874309008622156: (1984, 12, 17),       # Andrew Davies, Middles
 # FM13 and FM 2008 have the same dates.
 NO_BIRTH_DATE = {435145296409427258: (1976, 6, 9),       # Raúl González (club 1113, CA 98)
                  1419636755105742169: (1976, 3, 29),     # Domenico Cristiano (club 1105, CA 89)
-                 934326440162917875: (1975, 4, 4)}       # Morris Molinari (club 2229, CA 107)
+                 934326440162917875: (1975, 4, 4),       # Morris Molinari (club 2229, CA 107)
+                 913990371311779561: (1977, 11, 4),      # Dalibor Mitrović (club 400362, CA 120; France, 2026-12-29)
+                 3467782984984853905: (1979, 12, 8)}     # Laurent Delchié (club 2025, CA 102; France, 2026-12-29)
 
 
 def birth_dates(out, stats):

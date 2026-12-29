@@ -1,0 +1,32 @@
+{
+ "_source": "Club data completed from the Championship Manager 03/04 database (retro2003/cm0304_clubs.py), 2026-12-28. All clubs of rosters/france.json.",
+ "divisions": [
+  "16",
+  "17",
+  "18",
+  "19",
+  "914522",
+  "914523",
+  "914524"
+ ],
+ "cm_nation": 143,
+ "_cm_id": "FM24 club → its id in CM 03/04, when they differ: the clubs refounded or renamed since, where the port has the squad.",
+ "cm_id": {
+  "85036835": 829,
+  "85125002": 1975,
+  "50068554": 889,
+  "50034825": 2076,
+  "85036458": 2045,
+  "85042138": 883,
+  "2000096987": 2003,
+  "50046914": 885,
+  "85038848": 2000,
+  "85081543": 2088,
+  "85125576": 3502143
+ },
+ "stadium": {},
+ "attendance": {},
+ "corrected": {},
+ "last_division": {},
+ "same_level": []
+}

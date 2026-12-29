@@ -23,6 +23,10 @@ OWN_HIGH_HALF = {
     348023602796985378: 8972196205201882146,         # Nicolás Demaldé, Atlético de Rafaela; 81030559
     36213899224587838: 8195083540215799358,          # Oscar López (born 1936), Ferro; 8431705
     4068210432275715760: 4894836524011820720,        # Sebastian Boenisch, Schalke; the other: 4068210432273719294, in Spain's file (2026-12-28)
+    # France, before its first import (silent_check, 2026-12-29)
+    4171022148226572548: 4511563602545926404,        # Ahmed Kantari, PSG; the other: 4171022148139908257, in Spain's file
+    64787311624502680: 2992129096639888792,          # Rodolphe Guimard, club 914574; 15084471, deleted
+    3632869617898782940: 3008573370983416028,        # Frédéric Sebag; the other: Tagro Baleguhe, Rouen
 }
 _UID_RE = re.compile(r'(?<=")(?:%s)(?=")' % "|".join(map(str, OWN_HIGH_HALF)))
 

@@ -67,6 +67,13 @@ higher original is not explained by ageing (Riquelme's strength 14, FM13 10 → 
    either reference and for every player (20 → 17, 19 → 16, 18 → 15). The cap alone puts a value 3 above the reference however high it
    was, and FM13 shows veterans already aged (Pires' dribbling 20, FM13 12 → 15). Originals up to 17: steps 1-6.
 
+**Signature set pieces** (user 2026-12-29), free kicks, corners and penalties: the original stays, with no further step, when it is 18
+or more, FM 2008 gives 18 or more too, and the reference is at most 5 points below it. FM 2008 only confirms: its number is never
+written (Recoba 18, FM 2008 20 → 18). Beckham's free kicks 20, FM 2008 20, FM13 17 → 20 (was 18); Juninho Pernambucano's 20 / 20 / 16 → 20
+(was 17). Not confirmed by FM 2008: steps 4-6 (Emerton 19 / 10 / 9 → 12; Roberto Carlos 20, FM 2008 17 → 18). More than 5 below:
+steps 4-6, the original is doubtful (Palacio's corners 19 / 19 / 10 → 13). CM 03/04 does not count as a third opinion: the retro database often
+repeats it. Reach in the seven countries: 49 values of 43 players.
+
 Steps 4-6 in short. Below the reference: original difference 1-2 → the reference; 3-4 → ends 1 away; 5 → 2 away; 6 or
 more → 3 away. Above: 1-4 → 1 away; 5 → 2 away; 6 or more → 3 away.
 Examples: 6 with reference 15 → 9 → 10 → 12; 20 with reference 12 → 17 → 16 → 15 (dribbling, work rate, off the ball: 17).

@@ -90,6 +90,7 @@ from retro2003.layer.declared import DECLARED, fm24_second_nations, undeclared
 from retro2003.layer.favourite_clubs import base_persons, deleted_clubs, missing_clubs
 from retro2003.layer.moves import lost_in_the_port, missing_moves
 from retro2003.layer.personality import games, not_from_one_game
+from retro2003.layer.checks import empty_db_deleted
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
 from retro2003.layer.career_gaps import career_gaps
@@ -574,6 +575,25 @@ def second_nation_set_twice(records: typing.Iterable[str]) -> list[int]:
     return res
 
 
+def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, str]]:
+    """Changes of base persons the Empty Database deletes whose value the merge has emptied already (France, 2026-12-29): a contract
+    expiry emptied without a club (Stassin), a second nation deleted (Courtois). gone: uids."""
+    club: dict[int, bool] = {}
+    emptied, res = [], []
+    for r in records:
+        m = re.search(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
+        if not m or int(m[1]) not in gone:
+            continue
+        u, prop = int(m[1]), m[2]
+        if prop == str(prop_id("Pcti")):
+            club[u] = 'id="Ttea"' in r.split('id="odvl"')[0]
+        elif prop == str(prop_id("Pcex")) and '<null id="new_value"' in r:
+            emptied.append(u)
+        elif prop == str(prop_id("P2ni")) and 'id="lsop" value="2"' in r:
+            res.append((u, "second nation"))
+    return res + [(u, "contract expiry") for u in emptied if not club.get(u)]
+
+
 def retired_numbers_that_stay(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, int]]:
     """(club, number) of the deletes of retired numbers that name a base person in `gone` (deleted by the Empty Database): after the merge
     the row has no name, the delete finds nothing and nobody can wear the number (Maldini, Javier Zanetti, 2026-12-28)."""
@@ -750,6 +770,8 @@ def main():
         found["position of a person who is no player: the editor refuses it"].append(who(u))
     for u in second_nation_set_twice(records):
         found["second nation: the same change twice, the second one fails"].append(who(u))
+    for u, what in refused_after_merge(records, empty_db_deleted()):
+        found["change refused after the merge, whose value the Empty Database has emptied"].append(f"{who(u)}: {what}")
     for u, day in impossible_dates(records):
         found["date that does not exist"].append(f"{who(u)}: {day}")
     for club, prop, u in relations_against_the_rule(country, [r + "\n\t\t</record>" for r in records]):

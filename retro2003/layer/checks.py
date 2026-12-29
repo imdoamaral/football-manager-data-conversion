@@ -46,6 +46,12 @@ BOARD_JOBS = {"1", "2", "38"}
 BOARD_PERSONS = {43272272, 703173}      # Vino, Cellino: directors of FM24, the file writes no job
 
 
+def empty_db_deleted() -> set[int]:
+    """Uids of the base persons the Empty Database deletes."""
+    with open(DB.src("empty_db_deleted.json"), encoding="utf-8") as f:
+        return {int(x) * MULT for x in json.load(f)}
+
+
 def refused_records(out, stats):
     """Changes the editor refuses, seen in the user's imports (prints of 2026-12-24 for Spain), last:
       - contract expiry of a person without a club (Ivan de la Pena, Sabatini);
@@ -54,9 +60,13 @@ def refused_records(out, stats):
       - language changes the list's own clear undoes further down (Rustu, Thuram);
       - title deletes of ACHIEVEMENTS_CLEARED: one clear of the list instead;
       - signing date, release clause and contract expiry of base persons of the board (Italy, 2026-12-25: Berlusconi,
-        Galliani, Braida, Cellino, Giraldi, Ienca, Leonardo, Vino)."""
+        Galliani, Braida, Cellino, Giraldi, Ienca, Leonardo, Vino);
+      - refused after the merge (France, 2026-12-29), of persons the Empty Database deletes: an emptied contract expiry of who has no club
+        (Stassin), a second nation deleted from "P2ni" (Courtois; Margiotta, Dichio): the merge has emptied both. The day-one saves of Italy,
+        England and Argentina have none of the nations deleted."""
+    gone = empty_db_deleted()
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
-    props = {prop_id(k): k for k in ("Pcti", "Pcex", "Pnjd", "Psnu", "PElg", "Pacl", "Ptyp", "PCJO", "Pcsd", "Pmfr")}
+    props = {prop_id(k): k for k in ("Pcti", "Pcex", "Pnjd", "Psnu", "PElg", "Pacl", "Ptyp", "PCJO", "Pcsd", "Pmfr", "P2ni")}
     club, kind, job, clear, rows = {}, {}, {}, {}, []
     for i, r in enumerate(out):
         m = key.search(r[:400])
@@ -77,6 +87,10 @@ def refused_records(out, stats):
         why = None
         if k == "Pcex" and not club.get(u) and '<date id="new_value"' in r:
             why = "contract expiry without a club"
+        elif k == "Pcex" and not club.get(u) and '<null id="new_value"' in r and u in gone:
+            why = "contract expiry emptied without a club"
+        elif k == "P2ni" and 'id="lsop" value="2"' in r and u in gone:
+            why = "second nation deleted, the merge empties the list"
         elif (k in ("Pcex", "Pcsd", "Pmfr") and u % MULT == 0 and kind.get(u) == "1"
               and (job.get(u) in BOARD_JOBS or u // MULT in BOARD_PERSONS)):
             why = "contract date / clause of a board member"

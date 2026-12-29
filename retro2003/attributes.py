@@ -68,6 +68,25 @@ def original(v):
 
 
 @functools.lru_cache(maxsize=None)
+def fm08_values(country: str):
+    """Function file key → {attribute: value 1-20} of FM 2008's own database ({} = not there, or only a stub)."""
+    path, fm08 = DB.src(f"{country}_fm08.json"), {}
+    if os.path.exists(path):
+        fm08 = json.load(open(path, encoding="utf-8"))
+    else:
+        print(f"  FM 2008 attributes: {path} missing - run python -m retro2003.fm08_db_reader {country}")
+
+    @functools.lru_cache(maxsize=None)
+    def of08(k: str) -> dict[str, int]:
+        v = fm08.get(k) or {}
+        d = {a: x for a, x in (v.get("attributes") or {}).items() if 1 <= x <= 20}
+        keeper = (v.get("positions") or {}).get("Pgoa", 0) >= 18
+        n = len(d) if keeper else sum(a in d for a in FM13_BYTES)
+        return d if n >= FM08_MIN or k in FM08_SPARSE else {}
+    return of08
+
+
+@functools.lru_cache(maxsize=None)
 def anchors(country, only13=False):
     """(function file key, attribute → (value or None, "FM13" / "FM 2008"), {file key: (CA, PA)} of FM13, function
     file key → source of the person's anchor or None)."""
@@ -76,19 +95,7 @@ def anchors(country, only13=False):
         print(f"  FM13 attributes: {fm13_path} missing - run python -m retro2003.fm13_db_reader {country}")
     fm13 = json.load(open(fm13_path, encoding="utf-8")) if os.path.exists(fm13_path) else {}
     attrs13, able13 = fm13_values(fm13)
-    path, fm08 = DB.src(f"{country}_fm08.json"), {}
-    if os.path.exists(path) and not only13:
-        fm08 = json.load(open(path, encoding="utf-8"))
-    elif not only13:
-        print(f"  FM 2008 attributes: {path} missing - run python -m retro2003.fm08_db_reader {country}")
-
-    @functools.lru_cache(maxsize=None)
-    def of08(k):
-        v = fm08.get(k) or {}
-        d = {a: x for a, x in (v.get("attributes") or {}).items() if 1 <= x <= 20}
-        keeper = (v.get("positions") or {}).get("Pgoa", 0) >= 18
-        n = len(d) if keeper else sum(a in d for a in FM13_BYTES)
-        return d if n >= FM08_MIN or k in FM08_SPARSE else {}
+    of08 = (lambda k: {}) if only13 else fm08_values(country)
 
     def value(k, a):
         a13 = attrs13.get(k) or {}

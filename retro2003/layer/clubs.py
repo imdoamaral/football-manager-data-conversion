@@ -446,6 +446,25 @@ def comp_history_records(country, stats):
     return out, comps, manual
 
 
+def extinct_records(country: str, stats: dict[str, int]) -> list[str]:
+    """Cext of the rosters json: "extinct" = clubs that did not exist in 2003/04; "revived" = clubs of the season's divisions extinct in FM24
+    but not in FM23, for which the port has no record (Sète 2008, Poissy 2041; France, 2026-12-28)."""
+    with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
+        roster = json.load(f)
+    out = []
+    for key, extinct in (("extinct", "true"), ("revived", "false")):
+        for c in roster.get(key) or []:
+            out.append("\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
+                                  f'\t\t\t<large id="db_unique_id" value="{c * MULT}"/>',
+                                  f'\t\t\t<unsigned id="property" value="{prop_id("Cext")}"/>',
+                                  f'\t\t\t<boolean id="new_value" value="{extinct}"/>', '\t\t\t<integer id="version" value="3569"/>',
+                                  f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
+                                  f'\t\t\t<boolean id="odvl" value="{"false" if extinct == "true" else "true"}"/>',
+                                  '\t\t\t<boolean id="is_client_field" value="true"/>', "\t\t</record>"]))
+            stats[f"clubs made {'extinct' if extinct == 'true' else 'not extinct'} (rosters json)"] += 1
+    return out
+
+
 def drop_extinct_roster_clubs(country: str, out: list[str], stats: dict[str, int]) -> list[str]:
     """A club of the rosters' divisions is not extinct, whatever the port marks (Bury; user 2026-12-26). Where the port takes the mark
     back itself (Málaga B, Lugo) both records stay: the mark removes the club's affiliations and the port then writes them again, and

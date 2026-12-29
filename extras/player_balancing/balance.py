@@ -35,6 +35,10 @@ HIGHER = {"PDac", "PDpc", "PDal", "PDsm", "PDst", "PDjm", "PDbl", "PDnf",
 KEPT_ABOVE = {"PDac", "PDpc", "PDal", "PDsm", "PDde"}             # born up to 1983
 MAX_LOSS, MAX_LOSS_FROM = 3, 18                                   # an original of 18 or more in these loses 3 at most
 MAX_LOSS_OF = {"PDdr", "PDwr", "PDmv"}                            # dribbling, work rate, off the ball (user 2026-12-26)
+# Set pieces a player is known for (user 2026-12-29: Beckham's and Juninho Pernambucano's free kicks, 20 → 18 / 17): FM 2008 still
+# gave both 20 at 32, FM13 shows them at 37. SIGNATURE_FROM or more in both databases stays, unless FM13 is further below
+# than SIGNATURE_GAP: then the original is doubtful (Palacio's corners 19, FM13 10)
+SIGNATURE_OF, SIGNATURE_FROM, SIGNATURE_GAP = {"PDfk", "PDcr", "PDpn"}, 18, 5
 GAP = {14: 100, 15: 80, 16: 60, 17: 50, 18: 40, 19: 35, 20: 30, 21: 25}
 DRAW = {-10: (170, 200), -95: (160, 190), -9: (150, 180), -85: (140, 170), -8: (130, 160), -75: (120, 150),
         -7: (110, 140), -65: (100, 130), -6: (90, 120), -55: (80, 110), -5: (70, 100), -45: (60, 90), -4: (50, 80)}
@@ -64,13 +68,16 @@ PROFILE = [a for a in A.ATTRIBUTES if a not in ("PDcp", "PDcc")] + list(A.HIDDEN
 ESTIMATE_MARGIN = 3       # an estimated recommended CA must be this much past the rule's 10; 10 +- 3 → listed, not written
 
 
-def thirds(prop, orig, ref, born, source):
-    """The balanced value: orig = the 2003/04 value (0 = none), ref = the anchor's, source 'FM13' / 'FM 2008'."""
+def thirds(prop: str, orig: int, ref: int, born: int, source: str, fm08: int = 0) -> int:
+    """The balanced value: orig = the 2003/04 value (0 = none), ref = the anchor's, source 'FM13' / 'FM 2008',
+    fm08 = FM 2008's value (0 = none), which confirms a signature set piece."""
     if not orig:
         return ref
     if prop in HIGHER and orig < ref:
         return ref
     if orig > ref:
+        if prop in SIGNATURE_OF and min(orig, fm08) >= SIGNATURE_FROM and orig - ref <= SIGNATURE_GAP:
+            return orig
         if prop in KEPT_ABOVE and born <= 1983:
             return orig
         if prop == "PDrf" and born <= (1977 if source == "FM13" else 1972):
@@ -187,6 +194,7 @@ def kept_players(country):
 def balance(country, out, stats, prop_id, from_template, addr_id):
     """The file's records with the balanced values."""
     anchor, able13, anchor_source = A.anchors(country)
+    of08 = A.fm08_values(country)
     who, _, tpl, pid = A.players(out, prop_id, addr_id)
     estimate, new, rows, notes, unknown = RecommendedCA(), collections.defaultdict(dict), [], [], []
     kept, blank, raised = kept_players(country), [], []
@@ -200,7 +208,7 @@ def balance(country, out, stats, prop_id, from_template, addr_id):
             ref, source = anchor(k, a)
             if not ref or (a in FM13_GK_BYTES and not keeper):
                 continue
-            x = thirds(a, A.original(d.get(a)), ref, born, source)
+            x = thirds(a, A.original(d.get(a)), ref, born, source, of08(k).get(a, 0))
             now[a] = x
             if x != (d.get(a) or 0):
                 new[u][a] = x

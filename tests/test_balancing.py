@@ -25,6 +25,30 @@ class Thirds(unittest.TestCase):
         self.assertEqual(B.thirds("PDnf", 14, 11, 1978, "FM13"), 12)              # Riquelme
 
 
+class SignatureSetPieces(unittest.TestCase):
+    """Free kicks, corners, penalties of 18 or more that FM 2008 confirms stay (user, 2026-12-29)."""
+
+    def test_confirmed_stays(self):
+        self.assertEqual(B.thirds("PDfk", 20, 17, 1975, "FM13", 20), 20)          # Beckham
+        self.assertEqual(B.thirds("PDfk", 20, 16, 1975, "FM13", 20), 20)          # Juninho Pernambucano
+        self.assertEqual(B.thirds("PDfk", 18, 15, 1976, "FM13", 20), 18)          # Recoba: not raised to FM 2008's
+        self.assertEqual(B.thirds("PDfk", 20, 18, 1971, "FM 2008", 18), 20)       # Marcelinho Carioca, not in FM13
+
+    def test_not_confirmed_falls(self):
+        self.assertEqual(B.thirds("PDfk", 19, 9, 1979, "FM13", 10), 12)           # Emerton
+        self.assertEqual(B.thirds("PDfk", 20, 17, 1973, "FM 2008", 17), 18)       # Roberto Carlos
+        self.assertEqual(B.thirds("PDfk", 20, 17, 1975, "FM13"), 18)              # not in FM 2008
+
+    def test_limit_of_five_points(self):
+        self.assertEqual(B.thirds("PDcr", 19, 14, 1978, "FM13", 19), 19)          # Riquelme, 5 below
+        self.assertEqual(B.thirds("PDcr", 19, 13, 1974, "FM13", 19), 16)          # Coudet, 6 below
+        self.assertEqual(B.thirds("PDcr", 19, 10, 1982, "FM13", 19), 13)          # Palacio
+
+    def test_other_attributes_as_before(self):
+        self.assertEqual(B.thirds("PDcr", 16, 12, 1975, "FM13", 16), 13)          # Juninho's corners, below 18
+        self.assertEqual(B.thirds("PDtc", 18, 15, 1975, "FM13", 18), 16)          # technique
+
+
 class Decided(unittest.TestCase):
     """Values the user set for one player (2026-12-29)."""
 

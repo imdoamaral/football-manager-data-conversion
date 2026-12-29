@@ -74,7 +74,7 @@ from retro2003.layer.duplicates import merge_orphan_duplicates, merge_port_dupli
 from retro2003.layer.overlay import birth_dates, fm13_records, future_coaches, missing_birth_dates
 from retro2003.layer.club_lists import club_relation_records, drop_rewritten, legend_records
 from retro2003.layer.clubs import (clear_finance_lists, club_history_records, club_nulls, club_record_nulls, comp_history_records,
-                                   division_records, drop_extinct_roster_clubs, rebuild_kits)
+                                   division_records, drop_extinct_roster_clubs, extinct_records, rebuild_kits)
 from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
                                           ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets)
 from retro2003.layer.affiliations import reserve_team_links
@@ -182,15 +182,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = successor_refs(country, out, stats)
     out = olvl_large_refs(out, stats)
     out = csrs_fm19_base_ops(out, stats)
-    for c in json.load(open(DB.ref("rosters", f"{country}.json"), encoding="utf-8")).get("extinct") or []:
-        out.append("\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="3"/>',
-                              f'\t\t\t<large id="db_unique_id" value="{c * MULT}"/>',
-                              f'\t\t\t<unsigned id="property" value="{int.from_bytes(b"Cext", "big")}"/>',
-                              '\t\t\t<boolean id="new_value" value="true"/>', '\t\t\t<integer id="version" value="3569"/>',
-                              f'\t\t\t<integer id="db_random_id" value="{new_record_id()}"/>',
-                              '\t\t\t<boolean id="odvl" value="false"/>', '\t\t\t<boolean id="is_client_field" value="true"/>',
-                              "\t\t</record>"]))
-        stats["clubs made extinct (rosters json)"] += 1
+    out += extinct_records(country, stats)
     out = fix_person_refs(out, stats)
     out = drop_foreign_refs(out, stats)
     out = deletes_only_lists_to_clear(out, stats)

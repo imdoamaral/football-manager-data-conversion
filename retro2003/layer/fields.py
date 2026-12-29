@@ -136,13 +136,18 @@ def pa_below_ca(out, stats):
 
 def contract_ends(out, stats):
     """A club contract that ended before the game starts (Paul Groves, Grimsby: 31 May 2023) would leave the person without a
-    club on the first day → the same day a year later."""
+    club on the first day → the same day a year later. One the port empties (1 January 1900) → the old value it names, a year
+    later like every date (Denis Arnaud, France 2026-12-29)."""
     pcex = f'"property" value="{prop_id("Pcex")}"'
     for i, r in enumerate(out):
         m = pcex in r[:400] and re.search(r'<date id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', r)
         if m and (2022, 7, 1) <= (int(m[3]), int(m[2]), int(m[1])) < (2023, 7, 1):
             out[i] = r.replace(m[0], m[0].replace(f'year="{m[3]}"', f'year="{int(m[3]) + 1}"'))
             stats["contracts that ended before the game starts: a year later"] += 1
+        old = m and m[3] == "1900" and re.search(r'<date id="odvl" day="(\d+)" month="(\d+)" year="(\d+)"', r)
+        if old and int(old[3]) >= 2023:
+            out[i] = r.replace(m[0], f'<date id="new_value" day="{old[1]}" month="{old[2]}" year="{int(old[3]) + 1}"')
+            stats["contracts whose end the port empties: its old value"] += 1
     return out
 
 

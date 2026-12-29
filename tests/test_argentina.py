@@ -123,8 +123,10 @@ class FirstBuild(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(DB, "SRC_DIR", folder), mock.patch("builtins.print"):
             self.assertEqual(fm13_histories("argentina"), {})
             attributes.anchors.cache_clear()
+            attributes.fm08_values.cache_clear()
             attributes.anchors("argentina")
             attributes.anchors.cache_clear()
+            attributes.fm08_values.cache_clear()
 
 
 if __name__ == "__main__":

@@ -211,7 +211,12 @@ def port_person_refs(out, stats):
 # persons whose port deletes name a row wrongly, rebuilt like the matched ones: clear + FM19's rows + the rows FM19
 # lacks. Juninho (the port deletes an FA Cup 2004, FM24's row is Middlesbrough's League Cup): the 2002 World Cup as
 # his FM19 team-mates have it
-ACHIEVEMENTS_REBUILT = {100013: [{"team": 1651, "comp": 1301385, "plac": 1, "year": 2002}]}
+ACHIEVEMENTS_REBUILT = {100013: [{"team": 1651, "comp": 1301385, "plac": 1, "year": 2002}],
+                        # Albert Cartier (France's import, 2026-12-29): a delete without a competition fails and two later titles stay. FM19 has
+                        # no rows of his: FM13's five up to 1999, the same FM24 has (50 = relegated, 6 in FM13)
+                        400115: [{"team": 827, "comp": 16, "plac": 50, "year": 1987}, {"team": 844, "comp": 1301407, "plac": 1, "year": 1988},
+                                 {"team": 844, "comp": 16, "plac": 2, "year": 1997}, {"team": 844, "comp": 1301408, "plac": 2, "year": 1999},
+                                 {"team": 844, "comp": 1301398, "plac": 2, "year": 1999}]}
 
 
 def fixed_achievement_deletes(out, stats):
