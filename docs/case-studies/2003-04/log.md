@@ -1745,3 +1745,9 @@ FM 2008 row of the open items, as it was:
   And for the 22 persons / 38 clubs of whom the save's reading has only some, its club table lacking River, Boca, Newell's (Samuel, Crespo, Trézéguet; Spain 11, Italy 5, England 4, Brazil 2; user, 2026-12-28). Found by the new check on
   the way: Michele Anaclerio (FM24 has him under another id than the file), and a wrong club of the save's reading (201052: 131 for 263), which goes. A list the port clears on purpose stays empty (Fernández Sama).
   Test builds of the five countries: one clear a list, no club twice, none lost but the wrong one, person and club checks 0.
+- Argentina's day-one save (2026-12-28) against the file: position differences 0, favourites / disliked 123 of 123 lists, deleted persons present 0; 2,309 players compared field by field, only reputations differ (115 values of 59 players,
+  all higher in the game, as in Brazil). The 118 players declared for Argentina are declared in the game, no personality differs (Tevez 13 / 7 / 14, Mascherano).
+  - Players of the first two divisions 2,069 of 2,069. Of the third level 6 of 84 are missing (Dávila, Ferrantino, Cambi, Galant, Berra, Abad): of the list of CM 03/04, reputation 0, persons of FM24's base the Empty Database deletes; the
+    trimming seen in Brazil and England. 30 more are not there, at clubs outside the divisions or without a club (Bracamonte, Gustavo Pinto, Hugo Castillo, Lavallén, Cuberas).
+  - The "duplicate" Daniel Díaz = two persons (born 13 and 16 March 1979; a centre back of CA 137 and a left back of San Martín, Mendoza).
+  - Attributes: the game lowers all of a player's by the same amount, as measured before: Tevez 1.0, Mascherano 1.8, Villagra 3.65 (the most of those with 2003's positions).

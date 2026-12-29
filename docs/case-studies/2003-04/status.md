@@ -24,10 +24,10 @@ players and Robert Pirès; the empty careers of 354 players; the careers that st
 Worthing without a goalkeeper, one favourite person who may be blank, Tom Williamson's PA (61 in the file, 129 in the game,
 cause not found), Benoît Cheyrou (no club; to be settled with France). Not checked: the null and void 2020/21 seasons (cnod).
 
-**Argentina: imported again and merged (user, 2026-12-28), being tested in the game** (`argentina_fm24_delivered_2026-12-28.xml`, 244,759 records; `_final` is the same file; person and club
+**Argentina: done by the permanent rule (day-one save against the file, 2026-12-28; log, end)** (`argentina_fm24_delivered_2026-12-28.xml`, 244,759 records; `_final` is the same file; person and club
 checks 0): declaration, personality, FM19's moves, history of 6 clubs. Failures, exactly the expected ones: Gimnasia 3, Lanús 2, Tigre 1 (retired numbers), 3 persons.
 First import (user, 2026-12-28), not merged: kept as `argentina_fm24_imported_2026-12-28.xml` (244,272 records), with the 19 young players and 27 of CM 03/04. Failed changes: 17 clubs (history or retired numbers), 3 persons, none serious (log, end). Left there: one later season in the history of 6 clubs. 28 / 19 + 18 / 17 / 36 clubs; every club of the first two divisions has a squad, the 53 clubs with fewer
-than 18 players are all of the third level. Captains: Boca and Independiente only. Next: a day-one save, compared with the file.
+than 18 players are all of the third level. Captains: Boca and Independiente only. Next import: FM24's favourite / disliked clubs (below).
 
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the
