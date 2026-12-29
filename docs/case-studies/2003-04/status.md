@@ -33,7 +33,7 @@ than 18 players are all of the third level. Captains: Boca and Independiente onl
 `germany_fm24_delivered_2026-12-28.xml` (260,349 records), without the failed changes of four persons. Divisions accepted by the user. Known leftovers: 83 clubs with fewer than 18 players, all of the
 Regionalliga level, 18 of them without a goalkeeper; 64 players with a high PA and few attributes.
 
-**France: done by the permanent rule (imported, merged, day-one save against the file; user, 2026-12-29; log, end)** (imported file: `france_fm24_delivered_2026-12-29.xml`, 366,835 records; `_final`, 367,024, has the corrections for a next import). To review: the divisions, provisional (18 / 20 / 18 / 14 x 4; the season had 20 / 20 / 20 / 18 x 4, so Le Mans
+**France: done by the permanent rule (imported, merged, day-one save against the file; user, 2026-12-29; log, end)** (imported file: `france_fm24_delivered_2026-12-29.xml`, 366,835 records; `_final`, 367,024, has the corrections for a next import). Divisions accepted by the user (18 / 20 / 18 / 14 x 4; the season had 20 / 20 / 20 / 18 x 4, so Le Mans
 and Montpellier start in the Ligue 2, eight clubs in all one division down). With the 25 young players and 17 of CM 03/04 the user chose. Known leftovers: 28 clubs of the
 National 2 with fewer than 18 players, Saint-Priest without a goalkeeper, three players with a high PA and few attributes (Cyprien, Loko, Sorin), Rudy Carlier's PA of 185, the port's.
 

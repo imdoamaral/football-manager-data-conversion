@@ -1825,3 +1825,6 @@ FM 2008 row of the open items, as it was:
     a promotion (52), 8 rows of one team and year only: left as it is.
   - Found on the way: `declared` did not see the port's form of a second nation (`P2ni`), so players with youth caps only and two nations were declared: Italy 5, Spain 9, Brazil 1, England 32, Argentina 1, Germany 9, France 14.
   - Checks: `lost_second_nations` (file) and `game_second_nations` (day-one save) in `silent_check`; France's old save against the new file shows 156 missing, as it must. References saved, France among them.
+- More clubs than FM24's places: the rule used for France is now the rule of every country, and France's divisions are final (user, 2026-12-29: 'adopt as a rule'; `new_country.md`). FM24's format stays, the lowest of the season's final table go one division down.
+  - The FM19 original does not answer it: FM19's Ligue 1 and Ligue 2 have 20 places. It moves 7 clubs in and 7 out of the first, 12 and 12 of the second, and does not rebuild the National. The FM23 port has the same clubs in both as the season.
+  - Not adopted: the season's own formats (20 / 20 / 20 / 18 x 4) by a competition rules file, a work of its own.

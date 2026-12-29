@@ -26,8 +26,9 @@ the calendar year (Brazil) also need `"next_division": true`.
      placed of the division below by the official points (a cup without a single table: the round reached, then the points of the group). The FM23 port's own choice gives way.
    - the last tracked division: the clubs the port puts there stay, played or not; the same order fills only what is left.
 
-The other way round, **more clubs than FM24's places** (France: 20 / 20 / 20 / 18 x 4 in the season, 18 / 20 / 18 / 14 x 4 in FM24): the lowest of the season's final table go one division down, and so on to the last
-tracked one, where reserve teams give way first. The next season's promotions change nothing. Provisional until the user reviews it (2026-12-29).
+The other way round, **more clubs than FM24's places** (user, 2026-12-29; every country). FM24's format stays (France: 20 / 20 / 20 / 18 x 4 in the season, 18 / 20 / 18 / 14 x 4 in FM24): the lowest of the season's final table go one division down, and so on to the last
+tracked one, where reserve teams give way first. The next season's promotions change nothing.
+The FM19 original is no precedent: its Ligue 1 and Ligue 2 have 20 places, as the season had.
 
 CM 03/04 does not help with question 2: below the lowest league it plays it has one group of clubs without a table, and its "last division" is not always the season before.
 A division that FM24 splits in groups and the season did not: the zones the season itself used (Argentina: the relegation tables), not the squads' CA.
