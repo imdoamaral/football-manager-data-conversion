@@ -1,0 +1,16 @@
+{
+ "_rule": "Ids of one club in the careers: an old id or the club that carried it on. Used ONLY to compare the seasons of the file with those of FM13, FM 2008 and CM 03/04 (retro2003/layer/same_clubs.py); the ids of the file are not changed. A pair comes in only with evidence: the same player with the same year, games and goals at both, or the squads in CM 03/04 (rosters/denmark.json, _successors). First id = one FM24 has.",
+ "_not_here": "Skjold 3400016 / 925010: may be two clubs. Kolding IF 2121 / Kolding FC 928820: no source has one where another has the other. Jeju 106817 / Bucheon 66010556: one season of one player.",
+ "clubs": [
+  {"ids": [27035536, 517], "name": "Herfølge (HB Køge)", "evidence": "21 seasons of 9 players"},
+  {"ids": [932443, 2108], "name": "Farum / FC Nordsjælland", "evidence": "4 seasons of 2 players with 10 games or more"},
+  {"ids": [526, 7300002], "name": "Ikast / FC Midtjylland", "evidence": "2 seasons of 2 players; seasons before 1999 stand at either"},
+  {"ids": [930621, 547], "name": "Randers Freja / Randers FC", "evidence": "the port has Randers FC where FM13 and FM 2008 have Freja (46007689685464: 1991, 21 games; 611972710280342: 1998-2000)"},
+  {"ids": [925050, 485], "name": "Aarhus Fremad / FC Aarhus", "evidence": "squad in CM 03/04; 1556094806851493181: 1995-98 at one, 1999-2002 at the other; FM24 lacks 485"},
+  {"ids": [484, 926866], "name": "Aalborg Chang / FC Nordjylland", "evidence": "squad in CM 03/04; the sources go from one to the other in 2001; FM24 lacks 926866"},
+  {"ids": [27017889, 522], "name": "Holbæk", "evidence": "squad in CM 03/04; 45780056418723: 1998 and 1999 at either"},
+  {"ids": [943835, 548], "name": "Roskilde B 1906 / FC Roskilde", "evidence": "squad in CM 03/04; 124554051613: 1992 at either"},
+  {"ids": [15035971, 123009], "name": "Wollongong / South Coast Wolves", "evidence": "3551670645532820638: 3 seasons of 10 games or more"},
+  {"ids": [1200, 1198], "name": "Yokohama Marinos / F Marinos", "evidence": "6 seasons of one player"}
+ ]
+}

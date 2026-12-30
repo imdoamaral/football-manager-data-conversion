@@ -17,7 +17,7 @@ import typing
 
 from fmretro import db_profile as DB
 from fmretro.person_builder import Builder
-from retro2003.layer import career_gaps, career_trust, careers, installed_careers, shifted_years
+from retro2003.layer import career_gaps, career_trust, career_years, careers, installed_careers, same_clubs, shifted_years
 from retro2003.layer.career_gaps import FIRST_RETRO_YEAR, PERSON
 from retro2003.layer.careers import history_rows, history_set
 from retro2003.layer.lists import _list_effect, replay_history
@@ -57,6 +57,7 @@ class Sources:
     installed_clubs: typing.Container[int]
     young: frozenset[int]
     early: typing.Mapping[int, tuple[list[Row], bool]] = dataclasses.field(default_factory=dict)       # of for_the_lists
+    sure_years: frozenset[int] = frozenset()                    # career_years.confirmed
 
 
 def way(country: str, args: typing.Container[str]) -> tuple[bool, bool]:
@@ -75,7 +76,8 @@ def sources(country: str) -> Sources:
         with open(path, encoding="utf-8") as f:
             raw = {int(u): v["rows"] for u, v in json.load(f).items()}
     return Sources(installed_careers.fm08_histories(country), careers.fm13_histories(country), career_gaps.cm0304_histories(country), raw,
-                   careers.fm24_club_ids(), careers.installed_clubs(), frozenset(u * MULT for u in added_players(country, ("young_players",))))
+                   careers.fm24_club_ids(), careers.installed_clubs(), frozenset(u * MULT for u in added_players(country, ("young_players",))),
+                   sure_years=career_years.confirmed(country))
 
 
 def gather(out: typing.Iterable[str]) -> dict[int, Career]:
@@ -178,6 +180,23 @@ def right_years(p: Career, s: Sources, stats: dict[str, int]) -> None:
     stats["one career: seasons one year off"] += len(moves)
 
 
+def years_by_trust(p: Career, s: Sources, stats: dict[str, int]) -> None:
+    """Stage 2's right_years: runs of seasons, any two sources (career_years.py)."""
+    if not p.player or not p.told_apart:
+        return
+    value = careers._cell_number
+    cells = [x for x in p.cells if x and value(x["year"]) and x["column_id"]]
+    own = [(value(x["year"]), same_clubs.one_id(x["column_id"]), value(x["apps"]), value(x["gols"])) for x in cells]
+    theirs = [{(r["year"], r["Ttea"], r["apps"], r["goals"]) for r in same_clubs.compared(x.get(p.uid, []))} for x in (s.fm13, s.fm08, s.cm0304)]
+    moves = career_years.right_years(own, theirs, p.uid in s.sure_years)
+    if any(history_set(p.uid, cells[n], "year", y) is None for n, y in moves.items()):
+        return
+    # later: from the last one, earlier: from the first one, or a season would stand for a moment beside the one it follows
+    for n, y in sorted(moves.items(), key=lambda x: (-x[1] if x[1] > own[x[0]][0] else x[1], x[0])):
+        _change(p, cells[n], "year", y)
+    stats["one career: seasons one year off"] += len(moves)
+
+
 def earlier_seasons(p: Career, s: Sources, stats: dict[str, int]) -> None:
     """FM13's before the first one, with its numbers of the seasons in common."""
     if not p.player or p.uid not in s.fm13:
@@ -270,7 +289,7 @@ def decide(country: str, out: list[str], stats: dict[str, int], trust: bool = Fa
     s = sources(country)
     s = dataclasses.replace(s, early={u: found for u, p in people.items() if (found := rows_of_empty(p, s))} if early is None else early)
     for p in people.values():
-        for rule in (right_years, by_trust) if trust else (empty_career, right_years, earlier_seasons, seasons_inside, seasons_of_fm08):
+        for rule in (years_by_trust, by_trust) if trust else (empty_career, right_years, earlier_seasons, seasons_inside, seasons_of_fm08):
             rule(p, s, stats)
     keep_fm24_out(people.values(), s, stats)
     stats["one career: persons with a change"] = sum(bool(p.written) for p in people.values())

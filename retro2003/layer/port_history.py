@@ -72,11 +72,13 @@ def written_seasons(records: list[str]) -> set[tuple[int, int]]:
 
 
 def moved(records: list[str], built: list[dict], season: tuple[int, int]) -> bool:
-    """The port's season stands in the built file one year off, with the same games and goals: layer.shifted_years moved it, it is not lost."""
+    """The port's season stands in the built file in another year with the same games and goals: layer.shifted_years moved it by one, or
+    layer.career_years by up to three (Hust 2787005835067950164, AB 1998 to 2000). It is not lost."""
     number = lambda v: int(v or 0)
     numbers = {(number(x["apps"]), number(x["gols"])) for x in replay_history([port_history_to_fm24(r) for r in records], new_on_blank=True) or []
                if x["year"] and x["clid"] and (int(x["year"]), int(x["clid"]) % 2 ** 32) == season}
-    return any(int(x["clid"]) % 2 ** 32 == season[1] and abs(int(x["year"]) - season[0]) == 1 and (number(x["apps"]), number(x["gols"])) in numbers
+    return any(int(x["clid"]) % 2 ** 32 == season[1] and 0 < abs(int(x["year"]) - season[0]) <= (3 if number(x["apps"]) else 1)
+               and (number(x["apps"]), number(x["gols"])) in numbers
                for x in built if x["year"] and x["clid"])
 
 

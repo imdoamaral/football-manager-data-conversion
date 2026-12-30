@@ -107,12 +107,16 @@ else CM 03/04, has with known games (not 0). Only when it is sure: at least two 
 a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
 club, games and goals (Seaman, Marchegiani: it would be there twice). Written last, like the careers that start late.
 
-**One criterion of trust (Denmark only; user, 2026-12-29; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); the seasons one year off are moved first, and FM24's own career is still kept out.
+**One criterion of trust (Denmark only; user, 2026-12-29; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
 The port, FM13, FM 2008 and CM 03/04 are set side by side, player by player:
 - a source is heard when the port has no career, or with a season with games in common and the same club in most of the years both have;
 - a year the port lacks: the club with most voices; equal voices: FM13, FM 2008, CM 03/04. A year it has: another club only with two voices, or from a source that has the port's club there too;
 - games and goals of the port change only when FM13 and another source agree against them, or two sources do and the port has the numbers of the season next to it;
 - 0 games in CM 03/04 are unknown and stay empty, unless another source has the number. No season of the port is removed.
+- **years first** (`layer.career_years`; user, 2026-12-29): a season moves to the one other year, up to three away, in which two of the three sources have its club, games and goals and not in the port's year (Lundberg, Hust). Next to a run that moves, a season goes along
+  when one source has it there. What one source alone says is only shown, unless an outside page confirms the player (`reference/2003/career_years_<country>.json`: Lykke, Vestergaard, Westh);
+- **the ids of one club count as one**, only to compare (`layer.same_clubs`, `reference/2003/same_clubs.json`; a pair needs evidence). A row added takes the source's id when FM24 has it, else the id the career has;
+- a season is not added when the port has its games and goals at another club in that year, or one source alone has it and the port has it in another year.
 
 **Order of the steps (user, 2026-12-24):** 1. FM13, then FM 2008; 2. base persons, fields still empty (`fill_lost_fields`: the merge loses them):
 the FM19 and FM23 saves when they agree - one alone may hold a number the game drew -, then FM24's own database; 3. attribute repairs;

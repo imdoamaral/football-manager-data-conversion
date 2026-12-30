@@ -21,8 +21,12 @@ right one), a favourite person of Elpys José Espinal (Italy) whom the file dele
 left without one (Fernandinho), and FM 2008 completes short careers (Alex Mineiro). In effect from the next build of each country; the row that keeps FM24's
 career out is still to be seen in the game.
 
-**Denmark: built, imported and merged; day-one save compared** (2026-12-29; `denmark_fm24_delivered_2026-12-29.xml`, 147,168 records). Positions, fields, nationalities and lists: 0 differences. In `retro2003.baseline`, whose build has the five refused
-changes less: not worth another import. OPEN: the user's look at some careers in the game, before another country takes the criterion of trust; Tengbjerg's failed change (926082).
+**Denmark: closed; a new XML is PENDING (user, 2026-12-29).** Imported and merged with `denmark_fm24_delivered_2026-12-29.xml` (147,168 records), day-one save compared: 0 differences in positions, fields, nationalities and lists. Corrected after it, in the build but in no file for the
+user yet: the careers of 72 players (seasons in a wrong year, seasons at two ids of one club, seasons that were lost; log, end) and the five refused changes. When the user asks: build, `silent_check`, import, merge, day-one save. OPEN: 9 players whose years only one source
+contradicts (list: `silent_check`, "by one source, to look at"); Tengbjerg's failed change (926082).
+
+**OPEN, careers of the finished countries:** the new checks find seasons in another year by two sources for 102 players (433 seasons; England 30, Italy 20, Brazil 17, Spain 12) and 48 with one season at two clubs (England 22). Nothing changed there: they keep the old steps until the user decides
+whether they take the criterion of trust, each with its next import.
 
 **OPEN, several countries in one game:** the merged databases cannot be used together (each repeats the Empty Database's deletes). The countries have to be joined BEFORE one single merge; for the single file of the end of the project.
 Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot of 322 (the port's; not repaired, as Ince's), two clubs called FC Nordjylland (the port brings the extinct one back).
@@ -31,7 +35,7 @@ Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
 **Careers by one criterion of trust: adopted for Denmark only (user, 2026-12-29); the finished countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
-the log. To be seen in the game with Denmark's first import, before any other country takes it.
+the log. To be seen in the game with Denmark's next import, before any other country takes it.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
 **England: confirmed in the game (user, 2026-12-26).** Imported file: 638,331 records, no failed change in the editor, merged, day-one save

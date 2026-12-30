@@ -68,6 +68,7 @@ RELATIONS, LEGENDS = "src/{c}_fm24_club_relations.json", "src/{c}_fm24_legends.j
 ROSTER, NATION, CLUBS = "ref/rosters/{c}.json", "ref/nations/{c}.json", "ref/clubs/{c}.json"
 CM_PLAYERS, YOUNG = "ref/cm0304_players/{c}.csv", "ref/young_players/{c}.csv"
 EDITOR_HISTORY = "ref/comp_history/{c}_2022-23.xml"
+SAME_CLUBS, CAREER_YEARS = "ref/same_clubs.json", "ref/career_years_{c}.json"
 # written by every country's fm24_save_relations from the same save: the same ids, a new date
 CLUB_IDS = "src/fm24_club_ids.json"
 CLUB_NATIONS, NATIONALITIES = "src/save_club_nations.json", "src/save_nationality.json"
@@ -120,16 +121,18 @@ STEPS = (
          (FINAL,),
          optional=("src/{c}_cm0304_clubs.json", CLUBS, CM_PLAYERS, YOUNG, "src/empty_db_deleted.json", "ref/captains_{c}.json",
                    "ref/retired_numbers_{c}.json", "ref/manual_edits/{c}.csv", EDITOR_HISTORY, "ref/comp_history/{c}_save_rows.json",
-                   "src/*_fm23_persons.json", "src/*_fm23_created_persons.json"),     # the repairs look at the persons of every country
-         # the nation tables are a cache of the FM19 file, for one nation id; the other two the build writes itself
-         unjudged=(CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
+                   "src/*_fm23_persons.json", "src/*_fm23_created_persons.json",     # the repairs look at the persons of every country
+                   CAREER_YEARS),
+         # the nation tables are a cache of the FM19 file, for one nation id; the other two the build writes itself;
+         # SAME_CLUBS: only a country of one_career.PILOT reads it
+         unjudged=(SAME_CLUBS, CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
          code=("retro2003/layer/*.py", "retro2003/attributes.py", "retro2003/cm0304_clubs.py")),
     Step("retro2003.silent_check", "{c}", (IDENTITY, "src/{c}_fm23_names.json", FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
                                            "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
                                            NAMES08, FM19, FM23, "src/empty_db_deleted.json", "src/fm24_db_persons.json",
                                            "src/{c}_fm19_compare.json"), ("out/{c}_silent_check.md",),
-         optional=("src/{c}_fm24_club_history.json", CLUBS), unjudged=(CLUB_IDS,)),
+         optional=("src/{c}_fm24_club_history.json", CLUBS, SAME_CLUBS, CAREER_YEARS), unjudged=(CLUB_IDS,)),
 )
 
 

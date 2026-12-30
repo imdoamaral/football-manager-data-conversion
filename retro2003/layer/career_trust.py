@@ -9,12 +9,15 @@ Adopted for Denmark only (user, 2026-12-29: one_career.PILOT); the finished coun
                  the season next to it (Denmark 3551670645532820638: 22 games of 1993 stand in 1994)
   seasons        a club in a year the file has no row for: the one with most voices. In a year the file has: two voices, or a source that has the
                  file's club there too (a player lent). Never one without games inside the career, nor one the file has under another year
+                 or at another club in the same year (Skjold's two ids, 2696162238760911938)
+  clubs          the ids of one club count as one (same_clubs.py); a row added takes the id the career has it by
   what stays     every row of the file; a club FM24 lacks is not written
 """
 import collections
 import dataclasses
 import typing
 
+from retro2003.layer import same_clubs
 from retro2003.layer.career_gaps import FIRST_RETRO_YEAR, MOVED
 
 UNKNOWN = 255
@@ -105,11 +108,22 @@ def _best(heard: list[Voice], key: Key) -> list[Row]:
     return max(known, key=lambda s: sum(numbers(s) == numbers(o) for o in known))           # equal voices: the first one
 
 
+def _at_another_club(season: Season, own: typing.Iterable[Season], heard: list[Voice]) -> bool:
+    """The file has these numbers at another club in the same year, and no source has both."""
+    year, club, games, goals = season
+    if games in (None, UNKNOWN) or games < MOVED:
+        return False
+    there = {x[1] for x in own if x[0] == year and x[1] != club and x[2:] == (games, goals)}
+    return any(not any({c, club} <= v.years.get(year, set()) for v in heard) for c in there)
+
+
 def missing(own: list[Season], heard: list[Voice], clubs: typing.Container[int], given: set[Season]) -> list[Row]:
     """The rows to add. own = the file's, their numbers already right; given = every season of every source, heard or not."""
     ours = collections.defaultdict(set)
     for year, club, *_ in own:
         ours[year].add(club)
+    alone = lambda season: (season[2] or 0) >= MOVED and season[2] != UNKNOWN and sum(season[1:] in [(season[1], r["apps"], r["goals"]) for r in v.at.get(
+        season[:2], ())] for v in heard) == 1 and any(x[1:] == season[1:] for x in own)     # one source, and the file has it in another year (Lykke, 1994)
     odd = {x[1:] for x in own if (x[2] or 0) >= MOVED and x not in given}
     res = []
     for year in sorted({y for v in heard for y in v.years}):
@@ -127,7 +141,8 @@ def missing(own: list[Season], heard: list[Voice], clubs: typing.Container[int],
             rows = _best(heard, (year, club))
             inside = own and year >= min(ours)
             if club not in clubs or inside and all(r["apps"] in (0, UNKNOWN) for r in rows) \
-                    or any((club, r["apps"], r["goals"]) in odd or _twice((year, club, r["apps"], r["goals"]), own, heard) for r in rows):
+                    or any((club, r["apps"], r["goals"]) in odd or _twice((year, club, r["apps"], r["goals"]), own, heard)
+                           or alone((year, club, r["apps"], r["goals"])) or _at_another_club((year, club, r["apps"], r["goals"]), own, heard) for r in rows):
                 continue
             res += rows
     return res
@@ -136,10 +151,13 @@ def missing(own: list[Season], heard: list[Voice], clubs: typing.Container[int],
 def decide(own: list[Season], fm13: list[Row], fm08: list[Row], cm0304: list[Row], clubs: typing.Container[int]) \
         -> tuple[list[tuple[Season, tuple[int, int]]], list[Row]]:
     """(the file's rows with other numbers, the rows to add) of one player."""
-    own = [x for x in own if 1900 < x[0] < FIRST_RETRO_YEAR]
+    file = [x for x in own if 1900 < x[0] < FIRST_RETRO_YEAR]
+    own = [(x[0], same_clubs.one_id(x[1]), *x[2:]) for x in file]
+    fm13, fm08, cm0304 = (same_clubs.compared(rows) for rows in (fm13, fm08, cm0304))
     heard = voices(own, fm13, fm08, cm0304)
     numbers = right_numbers(own, heard)
     new = dict(numbers)
     own = [(*x[:2], *new[x]) if x in new else x for x in own]
     given = {(r["year"], r["Ttea"], r["apps"], r["goals"]) for rows in (fm13, fm08, cm0304) for r in rows}
-    return numbers, missing(own, heard, clubs, given)
+    as_in_file = dict(zip([(x[0], same_clubs.one_id(x[1]), *x[2:]) for x in file], file))
+    return [(as_in_file[x], n) for x, n in numbers], [same_clubs.written(r, file, clubs) for r in missing(own, heard, clubs, given)]
