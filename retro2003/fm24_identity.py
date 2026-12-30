@@ -104,8 +104,7 @@ def empty_db_deleted(path=None):
     cache = DB.src("empty_db_deleted.json")
     if os.path.exists(cache):
         return set(json.load(open(cache)))
-    path = path or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "anexos-claude",
-                                "Empty Database 24.3.0.xml")
+    path = path or os.path.join(DB.DATABASES, "Empty Database 24.3.0.xml")
     ids = set()
     rx = re.compile(r'<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="1145392197"/>')
     with open(path, encoding="utf-8") as f:

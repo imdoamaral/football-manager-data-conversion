@@ -88,8 +88,8 @@ The readers a country needs between the split and the build are in [new_country.
 
 The tests need none of the games' files (`python -m unittest`); the ones that read extracted games are skipped without them.
 
-The source databases, saves and generated files are not included. Scripts expect the sources in `anexos-claude/` and write to
-`output/`, both ignored by Git.
+The source databases, saves and generated files are not included. Scripts expect the sources in `input/` (`databases/`: editor XMLs and the
+older games' files; `saves/`; `day_one/`: a save of the first day of each finished country) and write to `output/`, both ignored by Git.
 
 ## Credits and license
 

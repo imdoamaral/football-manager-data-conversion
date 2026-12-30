@@ -2,7 +2,7 @@
 
 Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this format was decoded.
 
-## FM17 save format (2026-12-05, Totti test; source `anexos-claude/Sem Título - Football Manager 17.fm`)
+## FM17 save format (2026-12-05, Totti test; source `Sem Título - Football Manager 17.fm`)
 - Container: `02 01 fmf.` header, zlib streams (FM21: zstd). Trailer `02 01 fmf.` + zlib TOC: per file
   [name][ext][u32 off][u32 stored][u32 orig][16 bytes]; data at 18 + off, one zlib stream per file.
   game_db.dat 33 MB → 129 MB (cached in output/<profile>/src/save_cache/fm17_game_db.dat).
@@ -27,7 +27,7 @@ Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this 
   [u32 opponent][ff×4][u16 competition index][u16 ?][u16 day][u16 year][flags…, placing byte at row+36
   (1 winner, 2 runner-up…)]. Kind 0x7a + placing 0 = senior debut / first goal (Brescia 28/3/1993, Foggia
   1994); kind 0x20 rows (15 for Totti) are season records, not achievements.
-- FM24 formats (editor sample `anexos-claude/fm24_planos_feitos.xml`):
+- FM24 formats (editor sample `fm24_planos_feitos.xml`):
   career plans `Pcpl`: add row, then columns PcPj (job, 1 player), PcPc (condition, 1 wants to be / 2 does not),
   PcPs (scope, 1 club), CPcl club / CPcm competition / CPnt nation / CPco continent ("contents"); PcPt + PcPo
   (dref = type<<24 | FM24 table index) are DERIVED from the reference column → set the reference column LAST
@@ -35,7 +35,7 @@ Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this 
   achievements `Pacl` (1348559724): olvl columns team, competition, plac (1 Vencedor), date, year, ajob,
   prom, otea (opponent), wgps (won on penalties); column ids seen: 'team', 'comp'; the others presumed the
   first four letters of the olvl tag (to confirm in the import test).
-- Achievement types (FM24 sample `anexos-claude/fm24_feitos_tipos.xml`, 2026-12-05): plac 1 Vencedor, 2 Vice,
+- Achievement types (FM24 sample `fm24_feitos_tipos.xml`, 2026-12-05): plac 1 Vencedor, 2 Vice,
   51 Estreia no Clube Sénior, 53 Primeiro objectivo do Clube Sénior. The editor writes date/year sets with value
   1900 while the stored row (next olvl) holds the typed 2000: the set's value is not reliable → only `year`
   written (integer, real year), date left blank; "won on penalties" could not be ticked in the editor (not used).
@@ -69,7 +69,7 @@ Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this 
   Cassano 01 + 0e (player + scout per the FM17 editor - conflicts with Totti's 06), Palombo 01 + 06,
   Antonioli 34 → only 06 mapped until checked. Job preferences ("Preferências de trabalho"): FM17 bytes
   after the plans (Cassano scout 20) - FM17 order and FM24 property ids unknown.
-- Bicycle kick = PMok (FM24 sample anexos-claude/fm24_bicicleta.xml) = bit 23 in FM21 AND FM17.
+- Bicycle kick = PMok (FM24 sample fm24_bicicleta.xml) = bit 23 in FM21 AND FM17.
   **Correction 2026-12-06:** the old "FM17 bit 49 = PMok" (from Totti alone) was wrong - Buffon came out with
   "Tenta Pontapés de Bicicleta" in FM24. Editors (user): Totti FM17 = 5 moves (PMkb Tenta Desmarcar Colegas,
   PMsl Tiros de Longe, PMlk Chapéus ao GR, PMlr Livres de Longe, PMof Mudar a Bola de Flanco), no bicycle kick,
@@ -82,7 +82,7 @@ Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this 
   (2026-12-06): 984 Italy persons matched (1,010 with the old three saves: 35 lost - only in 17.3 / plain 17.0
   or names changed by the name fix - and 9 gained); Totti's FM17 moves = the 5 of the FM17 editor.
   Run the reader with PYTHONIOENCODING=utf-8 when its output is redirected (the final print has a "→").
-- Job preferences, FM24 properties (sample anexos-claude/fm24_preferencias_trabalho.xml, `<integer>` new value +
+- Job preferences, FM24 properties (sample fm24_preferencias_trabalho.xml, `<integer>` new value +
   `<integer>` odvl): PPmn Treinador, PPam Adjunto, PPco Preparador, PPfc Prep. físico, PPgk GR, PPpc bola parada,
   PPhy Director do futebol jovem, PPdf Director desportivo, PPtd, PPsc Olheiro, PPda Analista de dados, PPpd,
   PPph Fisioterapeuta, PPss Cientista desportivo, PPch Presidente; PPtd = Director Técnico, PPpd = Gestor
@@ -93,7 +93,7 @@ Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this 
   Olheiro, Totti 06 = ? (written as Jogador in the first test - to check).
 - Disliked club = own 2001 club removed for every person (user): Italy 15 FM21 rows (Vieri, Godeas, Manis...,
   all re-created → row not written); mod-created persons get a delete (lsop 2) after the loop.
-- Career-plan job codes (FM24 menu, one row per job: anexos-claude/fm24_planos_todos_empregos.xml):
+- Career-plan job codes (FM24 menu, one row per job: fm24_planos_todos_empregos.xml):
   1 16 20 2 54 26 34 14... in menu order = Jogador, Treinador, Adjunto, Preparador, (54), (26), Treinador de GR,
   (48), Olheiro, (12), (22); by the FM17 menu order 54 = Treinador da equipa principal, 26 = Preparador físico,
   48 = Treinador de juniores, 12 = Fisioterapeuta, 22 = new in FM24 (names to confirm). Code 6 (Totti, Buffon,

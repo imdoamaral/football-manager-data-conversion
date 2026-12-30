@@ -1952,3 +1952,5 @@ FM 2008 row of the open items, as it was:
   players the Empty Database deletes are complete. Missing 1, Anders Nielsen (2812, club abroad); empty records 7, two of them at Slagelse (Martin Hove Christensen), the others abroad.
   - Careers, the first with the criterion of trust: of 946 players with two seasons or more, 940 have every season of the file in the game (`pl_hist_dt.cmt`). Of the other six, Nielsen is not in the game and Ambrosius has no record. Sweden: 1,132 of 1,142.
   - The bytes 00 01 48 07 also come after a name index that is not 0: 109 persons of this save were read as "Eddie" and "Nasary". `identity` never takes them for a birth date now. No such name in the data of any country.
+- `anexos-claude/` is `input/` now (user, 2026-12-29), with `databases/`, `saves/` and `day_one/`; the ten day-one saves are named by the country (`denmark.fm`). 71 files moved, sizes and dates equal. Older entries of this log keep the old name; the
+  editor samples they and the format pages name are no longer kept.

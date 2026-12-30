@@ -53,8 +53,8 @@ def files_under(folder: str) -> list[str]:
 
 
 def digest(path: str) -> str:
-    """Of the content; size and date for the sources in anexos-claude/, which nobody writes and which have gigabytes."""
-    if os.path.relpath(path, HERE).startswith("anexos-claude"):
+    """Of the content; size and date for the sources in input/, which nobody writes and which have gigabytes."""
+    if os.path.relpath(path, HERE).startswith("input" + os.sep):
         s = os.stat(path)
         return f"{s.st_size} {s.st_mtime_ns}"
     with open(path, "rb") as f:
@@ -130,12 +130,13 @@ def child(root: str, folder: str, country: str, args: list[str]) -> None:
     DB.BASE_DIR, DB.OUT_DIR = HERE, folder
     DB.SRC_DIR, DB.REF_DIR = os.path.join(HERE, "output", "2003", "src"), os.path.join(HERE, "reference", "2003")
     DB.SAVE_CACHE = os.path.join(DB.SRC_DIR, "save_cache")
-    for name in ("MASTER", "VALIDATION_XML", "SAVE"):
-        setattr(DB, name, os.path.join(HERE, "anexos-claude", os.path.basename(getattr(DB, name))))
+    # also for a reference whose code still has the sources in one folder, anexos-claude/ (until 2026-12-29)
+    for name, kind in (("MASTER", "databases"), ("VALIDATION_XML", "databases"), ("SAVE", "saves")):
+        setattr(DB, name, os.path.join(HERE, "input", kind, os.path.basename(getattr(DB, name))))
     # the copy of FM 2008, also for a reference whose code still looks for the installation (uninstalled on 2026-12-29)
     from fmretro.readers import fm08
     for name, version in (("DEFAULT_DB", "802"), ("RELEASE_DB", "800")):
-        setattr(fm08, name, os.path.join(HERE, "anexos-claude", FM08, version))
+        setattr(fm08, name, os.path.join(HERE, "input", "databases", FM08, version))
     files = files_of_the_country(country)
     sys.addaudithook(opened)
     sys.argv = ["fm24_layer", country, *args]

@@ -24,9 +24,6 @@ career out is still to be seen in the game.
 **Denmark: built, imported and merged; day-one save compared** (2026-12-29; `denmark_fm24_delivered_2026-12-29.xml`, 147,168 records). Positions, fields, nationalities and lists: 0 differences. In `retro2003.baseline`, whose build has the five refused
 changes less: not worth another import. OPEN: the user's look at some careers in the game, before another country takes the criterion of trust; Tengbjerg's failed change (926082).
 
-**Decided, only after Denmark is closed (user, 2026-12-29): `anexos-claude/` becomes `input/`**, with `databases/` (retro XMLs and .fmf, Empty Database, CM 03/04, FM 2008), `saves/` (FM19, FM23, FM24 with every league) and `day_one/` (`denmark.fm`,
-`sweden.fm`...). Files moved, not changed; paths in the code, `.gitignore` and the docs; the save caches go by file name; then all the tests and `baseline check`.
-
 **OPEN, several countries in one game:** the merged databases cannot be used together (each repeats the Empty Database's deletes). The countries have to be joined BEFORE one single merge; for the single file of the end of the project.
 Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot of 322 (the port's; not repaired, as Ince's), two clubs called FC Nordjylland (the port brings the extinct one back).
 

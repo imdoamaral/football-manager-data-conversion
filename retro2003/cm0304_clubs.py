@@ -26,10 +26,9 @@ import struct
 import sys
 
 from fmretro import db_profile as DB
-from fmretro.readers.cm0304 import club_chain
+from fmretro.readers.cm0304 import SOURCE, club_chain
 from fmretro.record_ids import new_record_id
 
-SOURCE = os.path.join(DB.BASE_DIR, "anexos-claude", "CM 03-04 - Original database (2003-11-21)")
 MULT, VERSION = 2 ** 32 + 1, 3569
 FILL = {"Catd": "average", "Cmna": "minimum", "Cmxa": "maximum", "Ctlv": "training", "Cyfb": "youth", "Crcb": "recruitment",
         "Ccba": "balance"}

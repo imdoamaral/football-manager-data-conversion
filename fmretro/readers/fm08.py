@@ -24,7 +24,7 @@ from fmretro.readers.fm13 import NAME_RE, PERSONALITY, PREFERRED_MOVES, RELATION
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT_DIR = os.path.join(BASE_DIR, "output", "extract", "fm08")
 # a copy, not the installation: the game was uninstalled on 2026-12-29 and no country could be built (its careers are read by every build)
-SOURCE = os.path.join(BASE_DIR, "anexos-claude", "FM 2008 - Original database (8.0.0 and 8.0.2)")
+SOURCE = os.path.join(BASE_DIR, "input", "databases", "FM 2008 - Original database (8.0.0 and 8.0.2)")
 DEFAULT_DB = os.path.join(SOURCE, "802")                 # data/updates/update-802/db/802 of an installation
 RELEASE_DB = os.path.join(SOURCE, "800")                 # data/db/800
 NONE = 0xFFFFFFFF

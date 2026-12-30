@@ -17,5 +17,5 @@ __pycache__/
 .venv/
 venv/
 
-# User attachments (MASTER copy, FM21 exports, editor samples) — local only
-anexos-claude/
+# What the user gives: databases, saves, day-one saves of the countries — local only
+/input/

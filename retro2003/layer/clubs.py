@@ -171,10 +171,10 @@ def division_records(country, country_xml, stats):
 
 # club finance lists FM24 fills with 2023 data (user's import 2026-12-12: Milan's debt from 2022 left, Inter's
 # installments for Casadei / Onana): cleared for every club of the country's divisions (FM24 and 2003/04 sides)
-# the five finance lists the editor clears on Inter (sample anexos-claude/italy_fm24_finances_contract_role.xml):
+# the five finance lists the editor clears on Inter (sample italy_fm24_finances_contract_role.xml):
 # Coin other income, Cdbt debts, Csoc / Camc (sell-on / sale clauses), Cmti installments (Inter keeps
 # Casadei / Onana after the port's Csoc + Camc clears: Cmti is the one the port does not clear there)
-# + Cbbl sell-on clauses (sample anexos-claude/italy_roma_finances_numbers_records.xml: Roma, Tammy Abraham)
+# + Cbbl sell-on clauses (sample italy_roma_finances_numbers_records.xml: Roma, Tammy Abraham)
 FINANCE_CLEAR = {x: str(int.from_bytes(x.encode(), "big")) for x in ("Coin", "Cdbt", "Csoc", "Camc", "Cmti", "Cbbl")}
 
 

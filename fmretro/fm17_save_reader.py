@@ -61,10 +61,10 @@ FM17_MOVES = list(R.PREFERRED_MOVES)
 PREF_NUMBER_RE = re.compile(rb"\x00\x00\x00\x02.\x00.\x01([\x01-\x63]).\x01", re.S)
 # career plans: [u32 count] then count x [u8 condition][u8 job][u8 type 03 = club][u32 club][u32 club]; only
 # job codes checked by name are written (see FM17_PLAN_JOB).
-# FM17 and FM24 share the job codes (FM24 sample anexos-claude/fm24_planos_empregos.xml: Olheiro 14, Treinador
+# FM17 and FM24 share the job codes (FM24 sample fm24_planos_empregos.xml: Olheiro 14, Treinador
 # de Guarda-Redes 34 = Cassano / Antonioli in the FM17 save); only codes checked by name are written. Totti's
 # save row has 6 while the FM17 editor (database) shows Jogador: the game changed it during the save
-# every job of the FM24 menu (sample anexos-claude/fm24_planos_todos_empregos.xml, menu order): 1 Jogador,
+# every job of the FM24 menu (sample fm24_planos_todos_empregos.xml, menu order): 1 Jogador,
 # 16 Treinador, 20 Adjunto, 2 Preparador, 54, 26, 34 Treinador de GR, 48, 14 Olheiro, 12, 22 - codes of the FM17
 # save outside this menu (4, 6, 8, 10, 24, 38, 64: Totti / Buffon / Palombo / Zanetti have 6) are skipped
 FM17_PLAN_JOB = {c: c for c in (1, 16, 20, 2, 54, 26, 34, 48, 14, 12, 22)}   # FM17 job code -> FM24 PcPj
@@ -129,7 +129,7 @@ def achievement_rows(ls, dt, block, teams, comps, kind_at=3, cutoff=ACH_CUTOFF, 
     """FM17 achievement rows of one block → FM24 rows. Row: [3 bytes][u16 kind][ff x4][00][u32 team][00]
     [u32 opponent][ff x4][u16 competition][u16 award][u16 day][u16 year][u8 a][u8 b]..[u8 placing at +35].
     kind 0x20 = awards (award id at +25: player of the year, top scorer...) - not achievements, skipped.
-    Types (checked on Totti against the FM17 editor; FM24 codes from anexos-claude/fm24_feitos_tipos.xml):
+    Types (checked on Totti against the FM17 editor; FM24 codes from fm24_feitos_tipos.xml):
     placing 1 winner → 1, placing 2 runner-up → 2, placing 0 with b 0x80 first senior goal → 53, placing 0
     otherwise senior debut → 51; other placings not mapped yet (skipped).
     FM19 save (2003/04 work): same row except the kind u16, at +51 (kind_at); skipped = Counter of the rows

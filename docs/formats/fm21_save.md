@@ -231,7 +231,7 @@ Moved verbatim from CLAUDE.md "Next steps" (2026-12-04):
       person, keyed by FM21 Unique ID: Pfna/Psna/Pfln/Pcna, DOB, nationalities, CA/PA, all technical/mental/physical/GK
       attributes, hidden attributes, personality, feet, height/weight, position ratings, reputation, contract; staff:
       coaching/knowledge attributes. If the source assigns new IDs, it must give the old→new ID mapping.
-      Partial sources checked (were in anexos-claude/; removed by the user 2026-11-28 — the converter now fills no
+      Partial sources checked (removed by the user 2026-11-28 — the converter now fills no
       names/nationalities from exports, so the "-" names below are gone too):
       - `fm21_jogadores.rtf` (in-game export) is BROKEN: 8,486 of 8,497 rows have Nome "- -", Clube "-", no
         position (only the first 11 rows complete); IDU/nation/DOB are fine. **Known bug:** `load_export()` accepts

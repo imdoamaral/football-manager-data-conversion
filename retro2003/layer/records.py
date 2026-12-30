@@ -159,7 +159,7 @@ DELE_ID, ADDR_ID, PBNL_ID, COPY_ID = "1145392197", "1094992978", "1348628076", "
 
 
 def dele_record(uid):
-    """Person delete in the FM24 editor's form (anexos-claude/fm24_apagar_pessoa.xml)."""
+    """Person delete in the FM24 editor's form (fm24_apagar_pessoa.xml)."""
     return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="1"/>',
                       f'\t\t\t<large id="db_unique_id" value="{uid}"/>', f'\t\t\t<unsigned id="property" value="{DELE_ID}"/>',
                       '\t\t\t<boolean id="new_value" value="true"/>', f'\t\t\t<integer id="version" value="{FM24_VERSION}"/>',

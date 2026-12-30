@@ -22,7 +22,7 @@ Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this 
   header and footer now copied from editor-saved FM24 files.
 
 ## FM24 editor sample: second nation + history dates (Dybala, 2026-12-04)
-`anexos-claude/dybala_segunda_pais_historial.xml` (user added a second nation and moved a leaving and a joining
+`dybala_segunda_pais_historial.xml` (user added a second nation and moved a leaving and a joining
 date one day back):
 - **PNRs**: add (lsop 0), then set column `nati` (Nnat + DBID). FM24 olvl = `<integer id="ntin" value="80"/>` +
   `<null id="nation"/>`: the FM21 tag `info` is `ntin` in FM24 and a blank FM24 row starts at 80 ("Elegível";
@@ -40,7 +40,7 @@ date one day back):
   kept, so not investigated.
 
 ## FM24 editor sample: transfer fee and estimated value (Dybala, 2026-12-04)
-`anexos-claude/dybala_valor_estimado_valor_transf.xml`:
+`dybala_valor_estimado_valor_transf.xml`:
 - **Unknown games / goals**: a set of `apps` / `gols` with `<null id="value"/>`; from then on the `olvl` has `<null id="apps"/>`. The port's
   form (four sets, about 1,900 row deletes), confirmed in Italy's day-one save (2026-12-26: 255 in the game, 7 of 7 players). A value of 255 fails. In the databases and saves it is 255: 29% of the
   4.5 million career rows of FM24's own database. Written after the club set, so that a refusal costs only the empty cell.

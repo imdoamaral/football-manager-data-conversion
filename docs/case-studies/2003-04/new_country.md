@@ -158,7 +158,7 @@ Ask for all failed changes at once (Persons / Clubs list filtered by number of c
 1. In the FM24 editor, import `output/2003/fm24/<country>_fm24_final.xml` over the **default** database.
 2. Filter Persons and Clubs by failed changes; causes seen so far are in [log.md](log.md).
 3. Merge with the Empty Database, start a game with ONLY this country's merged database ticked (each has the Empty Database's deletes in it: a second one
-   empties the base persons of the first; Denmark with Sweden's, 2026-12-29), save it on day one and run
+   empties the base persons of the first; Denmark with Sweden's, 2026-12-29), save it on day one as `input/day_one/<country>.fm` and run
    `python -m retro2003.merged_check "<save>" <country>`.
 4. Work through [ingame_checklist.md](ingame_checklist.md).
 

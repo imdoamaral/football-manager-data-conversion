@@ -942,7 +942,7 @@
   "2000290653": "?",
   "2000294941": "?"
  },
- "_b_teams": "Editor check 2026-12-08 (user's prints, Italy file imported): Atalanta U23 2000277208 in Serie C Girone A (21 with it: removed by hand, user); Juventus Next Gen 43457016 NOT in Serie C - division 'Liga Eccellenza Italia - Veneto Gr. B' (no record in the Italy file; the sortitoutsi list had it in Girone B), so it is not counted in Girone B. Serie C Girone A list in the editor = the 2003/04 target exactly. Editor export 2026-12-08 (anexos-claude/fm24_atalanta_u23_sem_divisao.xml): a B team's division is the property C2dv (1127375990) of the PARENT club (Atalanta 1106), null new_value, odvl = the competition (<large>, no DBID) - that is why a Cdvi on the B team is ignored. 'b_team_division' = parent: B team, FM24 division, 2003/04 division (null = none); written by fm24_layer.division_records.",
+ "_b_teams": "Editor check 2026-12-08 (user's prints, Italy file imported): Atalanta U23 2000277208 in Serie C Girone A (21 with it: removed by hand, user); Juventus Next Gen 43457016 NOT in Serie C - division 'Liga Eccellenza Italia - Veneto Gr. B' (no record in the Italy file; the sortitoutsi list had it in Girone B), so it is not counted in Girone B. Serie C Girone A list in the editor = the 2003/04 target exactly. Editor export 2026-12-08 (fm24_atalanta_u23_sem_divisao.xml): a B team's division is the property C2dv (1127375990) of the PARENT club (Atalanta 1106), null new_value, odvl = the competition (<large>, no DBID) - that is why a Cdvi on the B team is ignored. 'b_team_division' = parent: B team, FM24 division, 2003/04 division (null = none); written by fm24_layer.division_records.",
  "b_team_division": {
   "1106": {
    "team": 2000277208,

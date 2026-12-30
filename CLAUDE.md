@@ -41,12 +41,12 @@ The approach comes first; the converted databases are its examples. Write public
   exports, manual edits, captains
 - `extras/player_balancing/` — OPTIONAL, off by default (`--balance-players`): rule of thirds, CA / PA of young players. Not part of the
   conversion (user 2026-12-23): only repairs of wrong or missing data (`retro2003/attributes.py`) belong to the core
-- `anexos-claude/` — sources, saves, editor samples (gitignored)
+- `input/` (gitignored) — `databases/` (retro XMLs and .fmf, Empty Database, CM 03/04, FM 2008), `saves/`, `day_one/<country>.fm` (the save a finished country was compared with)
 
 ## Critical rules
 - **NEVER guess IDs for competitions, nations, clubs, or any FM entity.** IDs come from the data (source XML, saves) or
   the editor — never from memory or a pattern alone.
-- **NEVER modify the source files** in `anexos-claude/` (the retro databases' XMLs, among them `The 2001 02 DB MASTER.xml`).
+- **NEVER modify the source files** in `input/` (the retro databases' XMLs, the games' own files, the saves).
 - Competition IDs and nation IDs share the same integer namespace (e.g. 34 = Serie C1/A and Morocco). Competitions are
   captured via `rtype=25`, nations via `rtype=9` — never add a shared ID to both sets. Persons, clubs and competitions share the uid
   formula too: always select by `database_table_type` as well.

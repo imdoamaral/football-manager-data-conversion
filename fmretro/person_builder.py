@@ -136,7 +136,7 @@ class Builder:
         if row["flag"] & 2:
             set_col("ytht", ['<boolean id="value" value="true"/>'], "ytht", True)
         # join / leaving dates: FM24 columns "join" / "leav", real dates like the season years, no +3 shift
-        # (editor sample anexos-claude/dybala_segunda_pais_historial.xml); (1, 1900) in the save = none
+        # (editor sample dybala_segunda_pais_historial.xml); (1, 1900) in the save = none
         for col, key in (("join", "join"), ("leav", "leave")):
             d = row.get(key)
             if d and not d.startswith("1900"):
@@ -169,7 +169,7 @@ class Builder:
         "PNRs": [("ntin", "ntin", "int", 80), ("nati", "nation", "Nnat", None)],
         "PElg": [("lang", "lang", "lang", None), ("prof", "prof", "int", 10), ("csln", "csln", "bool", False),
                  ("proe", "proe", "int", 2)],
-        # achievements ("Feitos", FM24 editor samples anexos-claude/fm24_planos_feitos.xml / fm24_feitos_tipos.xml):
+        # achievements ("Feitos", FM24 editor samples fm24_planos_feitos.xml / fm24_feitos_tipos.xml):
         # column ids = first 4 letters of the olvl tag ("comp" for competition); date / ajob left blank
         "Pacl": [("team", "team", "Ttea", None), ("comp", "competition", "competition", None),
                  ("plac", "plac", "int", 1), ("date", "date", "date", None), ("year", "year", "intn", None),
@@ -177,7 +177,7 @@ class Builder:
                  ("wgps", "wgps", "bool", False)],
     }
 
-    # career plans (Pcpl), FM24 form (editor sample anexos-claude/fm24_planos_feitos.xml): PcPt / PcPo (dref)
+    # career plans (Pcpl), FM24 form (editor sample fm24_planos_feitos.xml): PcPt / PcPo (dref)
     # are derived by the game from the reference column, so that column is set LAST and every olvl holds the
     # blank state (PcPt -1, dref -8388609)
     def career_plan(self, plan):
@@ -408,7 +408,7 @@ def build_staff(b, p):
 # 2001 players who are non-players in FM17 with a club job (contract, fm17_save_reader.staff_job):
 #   A coaching job, born up to 1971 → player + non-player (Ptyp 3) with FM17's staff attributes and CA/PA
 #   B coaching job, born after 1971 → job preference only;  C other job → job preference of that job
-# Job preference = 20 for the FM17 job (FM24 PP* codes: anexos-claude/fm24_preferencias_trabalho.xml); the
+# Job preference = 20 for the FM17 job (FM24 PP* codes: fm24_preferencias_trabalho.xml); the
 # other preferences are left as FM24 has them.
 COACHING_JOBS = {16, 20, 2, 54, 26, 34, 48, 22}
 JOB_PREFERENCE = {16: "PPmn", 20: "PPam", 2: "PPco", 54: "PPco", 48: "PPco", 26: "PPfc", 34: "PPgk", 22: "PPpc",
@@ -454,7 +454,7 @@ def future_coach_records(b, p, already_staff_type=False):
     f = p.get("fm17") or {}
     if group == "A":
         if not already_staff_type:
-            b.integer("Ptyp", 3, 2)        # 2 player → 3 player / non-player (anexos-claude/jogador_nao_jogador.xml)
+            b.integer("Ptyp", 3, 2)        # 2 player → 3 player / non-player (jogador_nao_jogador.xml)
         for prop, v in (f.get("staff_ca") or {}).items():
             b.integer(prop, v, 0)
         for prop, v in f["staff"].items():

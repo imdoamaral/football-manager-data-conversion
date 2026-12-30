@@ -8,7 +8,7 @@ appearances, goals (u8 each), i32 fee, u32 club, u8, i32 and u32 order. Checked 
 
 Reader: `fmretro/readers/fm08.py` (`python -m fmretro.readers.fm08` writes every person, club and nation to `output/extract/fm08/`;
 `retro2003/fm08_db_reader.py` pairs them with the 2003/04 case). Person ids are the ones later versions use.
-The reader takes both folders, `800` and `802`, from a copy in `anexos-claude/`: every build reads the careers, and an uninstalled game stops it.
+The reader takes both folders, `800` and `802`, from a copy in `input/databases/`: every build reads the careers, and an uninstalled game stops it.
 
 ## Names (`server_db.dat`)
 

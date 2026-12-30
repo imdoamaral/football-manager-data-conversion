@@ -8,7 +8,7 @@ Source: server_db.dat (fm24_club_history.server_tables), inner file table_45 = c
   [u32 seq][u32 id][u32 id] 00 [u32 owner club][u8 type][u32 person x2][8 bytes][u32 club x2][8 bytes]
   [u32 len][name utf8][u16 day-of-year, u16 year] x3 (start / end / birth) [14 bytes: values]
 Type → editor property family (FM23 port odvl names matched against the entries, Roma sample
-anexos-claude/italy_roma_finances_numbers_records.xml): 1 CMA league apps, 2 CMG league goals, 5 CHF record
+italy_roma_finances_numbers_records.xml): 1 CMA league apps, 2 CMG league goals, 5 CHF record
 fee paid, 6 CHR record fee received, 10 CYP youngest player, 11 COP oldest player, 20 CHG league goals in a
 season, 21 CGL / 23 CGM goals in a game, 22 CMO goals in a season, 24 CFG fastest goal, 27 CYS youngest scorer,
 28 COS oldest scorer, 34 CMC clean sheets in a season, streaks 12-15, 18, 19 (CW*, CLR), match records 7-9, 25,
@@ -32,11 +32,11 @@ from fmretro import fm21_club_history as H
 from retro2003 import fm24_club_history as C24
 TYPE_FAMILY = {1: "CMA", 2: "CMG", 5: "CHF", 6: "CHR", 10: "CYP", 11: "COP", 20: "CHG", 21: "CGL", 22: "CMO",
                23: "CGM", 24: "CFG", 27: "CYS", 28: "COS", 34: "CMC",
-               # streaks (sample anexos-claude/italy_club_records_delete.xml, Roma's dates / counts): 12 CWR won,
+               # streaks (sample italy_club_records_delete.xml, Roma's dates / counts): 12 CWR won,
                # 13 CLR lost, 14 CWL unbeaten, 15 CWW without a win, 18 CWC clean sheets; 19 CWS without scoring
                # (the one streak family left, Roma has none)
                12: "CWR", 13: "CLR", 14: "CWL", 15: "CWW", 18: "CWC", 19: "CWS",
-               # match records (sample anexos-claude/italy_fm24_club_records_player_records_games.xml, Roma's
+               # match records (sample italy_fm24_club_records_player_records_games.xml, Roma's
                # opponents / dates): 7 CHA highest attendance, 8 CBW biggest win, 9 CBD biggest defeat, 25 CHS
                # (Roma: = 8, 10-1 1962; order next to the others decides), 26 CLA lowest attendance, 29 CAA
                # average attendance, 30 CHL (9-0 in the league, 1929)

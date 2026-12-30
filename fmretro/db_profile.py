@@ -17,16 +17,18 @@ Profiles
 import os
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ANEXOS = os.path.join(BASE_DIR, "anexos-claude")
+INPUT = os.path.join(BASE_DIR, "input")                # what the user gives; never written by a script
+DATABASES = os.path.join(INPUT, "databases")
+SAVES = os.path.join(INPUT, "saves")
 
 
 PROFILES = {
     "2003": dict(
         label="2003/04 retro DB (FM23 port, FM19 original for validation)",
-        master=os.path.join(ANEXOS, "2003-04 Database (FM23).xml"),
-        validation_xml=os.path.join(ANEXOS, "2003-04 Database (FM19).xml"),
-        save=os.path.join(ANEXOS, "2003-04 Database (FM23) day one save 12 8 22 all 63 leagues savegame.fm"),
-        validation_save=os.path.join(ANEXOS, "2003-04 Database (FM19) 2003 04 DB ARG 8 leagues saveame.fm"),
+        master=os.path.join(DATABASES, "2003-04 Database (FM23).xml"),
+        validation_xml=os.path.join(DATABASES, "2003-04 Database (FM19).xml"),
+        save=os.path.join(SAVES, "2003-04 Database (FM23) day one save 12 8 22 all 63 leagues savegame.fm"),
+        validation_save=os.path.join(SAVES, "2003-04 Database (FM19) 2003 04 DB ARG 8 leagues saveame.fm"),
         src_dir=os.path.join(BASE_DIR, "output", "2003", "src"),
         out_dir=os.path.join(BASE_DIR, "output", "2003", "fm24"),
         ref_dir=os.path.join(BASE_DIR, "reference", "2003"),

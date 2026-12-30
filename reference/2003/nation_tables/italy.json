@@ -1,5 +1,5 @@
 {
-  "_source": "FM24 editor, Italy (776) > Transferências e Contratos > Valores de Transferência / Valores Salariais Semanais, euro amounts as displayed (user screenshots 2026-12-04). Row index = reputation band (0 = 1-10 … 19 = 191-200). Stored value = round(euro / rate); rate from the editor sample anexos-claude/italy_salario_transf.xml (100,000,004 € shown for stored 85,746,464); every euro amount maps to exactly one stored value and the sample's four stored values (214, 85746464, 21, 857464) match.",
+  "_source": "FM24 editor, Italy (776) > Transferências e Contratos > Valores de Transferência / Valores Salariais Semanais, euro amounts as displayed (user screenshots 2026-12-04). Row index = reputation band (0 = 1-10 … 19 = 191-200). Stored value = round(euro / rate); rate from the editor sample italy_salario_transf.xml (100,000,004 € shown for stored 85,746,464); every euro amount maps to exactly one stored value and the sample's four stored values (214, 85746464, 21, 857464) match.",
   "nation": 776,
   "rate_euro_per_stored": [
     100000004,

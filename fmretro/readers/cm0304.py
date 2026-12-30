@@ -21,7 +21,7 @@ from fmretro.readers.common import save
 from fmretro.readers.fm13 import text
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SOURCE = os.path.join(BASE_DIR, "anexos-claude", "CM 03-04 - Original database (2003-11-21)")
+SOURCE = os.path.join(BASE_DIR, "input", "databases", "CM 03-04 - Original database (2003-11-21)")
 OUT_DIR = os.path.join(BASE_DIR, "output", "extract", "cm0304")
 NONE = 0xFFFFFFFF
 TABLES = {"personality": 50186439 - 9, "player": 54168751 - 67}      # where the two fixed tables start in people_db.dat
