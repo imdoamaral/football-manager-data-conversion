@@ -7,7 +7,7 @@ from retro2003 import international_clubs as I
 
 # UEFA Champions League 2003/04 (Porto): the columns of retro2003.fm24_comp_history, places 2 and 3 left out
 PORTO = {"year": 2004, "pla": [1478, None, None], "plwn": None, "yror": 0, "chtf": 4, "chsy": 2003, "chey": 2004,
-         "dtdc": [26, 5, 2004], "host": None, "known": True, "cnod": False}
+         "dtdc": [26, 5, 2004], "host": None, "known": True, "cdnf": False}
 
 
 class InternationalClubs(unittest.TestCase):

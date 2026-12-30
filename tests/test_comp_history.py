@@ -1,8 +1,10 @@
 """Champions after 2003/04 (retro2003/fm24_comp_history.py): rows of FM24's installed database."""
+import re
 import unittest
 
 from fmretro import fm21_club_history as F
 from retro2003 import fm24_comp_history as C
+from retro2003.silent_check import edition_flags
 
 
 def row(year: int, chsy: int, chey: int, date: tuple[int, int, int] = (1, 1, 1900)) -> C.Row:
@@ -41,6 +43,27 @@ class Later(unittest.TestCase):
         self.assertEqual(years(54, [first]), [2003])
         self.assertEqual(years(19106793, [first, row(2022, 2022, 2022, (20, 2, 2022))], True), [2003, 2022])
         self.assertEqual(years(1301424, [first, row(2021, 2021, 2021, (30, 5, 2021))]), [2003, 2021])
+
+
+class TitleFlags(unittest.TestCase):
+    """The columns of a delete, as the deletes of the port and of the 2007/08 database have them for the same rows of FM24."""
+    def columns(self, chtf: int, cdnf: bool = False) -> dict[str, str]:
+        record = F.chst_delete_record(120798, {**row(2020, 2019, 2020), "chtf": chtf, "cdnf": cdnf})
+        self.assertEqual(edition_flags([record]), [])
+        return {k: v for k, v in re.findall(r'id="(chtf|hjtw|cnod|cdnt|sing|acro|cdnf)" value="(\w+)"', record) if v not in ("false", "0")}
+
+    def test_columns(self):
+        """Challenge Cup 2020 (shared) and 2021 (not played), Ligue 1 2020 (not finished), Serie D 2020 (both), Apertura 2020 (102421)."""
+        self.assertEqual(self.columns(5), {"chtf": "4", "acro": "true", "hjtw": "true"})
+        self.assertEqual(self.columns(12), {"chtf": "4", "acro": "true", "cdnt": "true"})
+        self.assertEqual(self.columns(4, True), {"chtf": "4", "acro": "true", "cdnf": "true"})
+        self.assertEqual(self.columns(12, True), {"chtf": "4", "acro": "true", "cdnt": "true", "cdnf": "true"})
+        self.assertEqual(self.columns(10), {"chtf": "2", "sing": "true", "cdnt": "true"})
+        self.assertEqual(self.columns(16), {"chtf": "16"})
+
+    def test_old_form_is_found(self):
+        record = F.chst_delete_record(120798, {**row(2021, 2020, 2021), "chtf": 4}).replace('"chtf" value="4"', '"chtf" value="12"')
+        self.assertEqual(edition_flags([record]), [(120798, 2021)])
 
 
 class Left(unittest.TestCase):

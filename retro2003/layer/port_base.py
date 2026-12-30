@@ -332,7 +332,9 @@ def achievements(country: str, compare: dict, save19: dict, port: Port, out: lis
     #    (titles after 2018, rows the deletes miss) go - then the FM19 rows; their port Pacl records dropped
     #  - persons the port created (no FM24 person behind) matched to an FM19 person, without port Pacl: rows
     #    added (Totti 3965281820113271952 = FM19 12230; the port re-created him without achievements)
-    #  persons without an FM19 achievement block (none, or not decoded) keep the port's records
+    #  persons without an FM19 achievement block (none, or not decoded): FM13's rows alone when the port edits the list of a base person
+    #  and FM13 has some; else the port's records stay. Paul Lambert (Scotland, 2026-12-30): five of the port's eight deletes failed, and
+    #  the merge empties the list; FM13 has twelve titles of his, the Champions League of 1997 among them
     pacl = prop_id("Pacl")
     ach_cleared, clubs = set(), known_clubs(country)
     f13path = DB.src(f"{country}_fm13.json")
@@ -343,20 +345,21 @@ def achievements(country: str, compare: dict, save19: dict, port: Port, out: lis
         if u23 in deleted or int(c["fm19"]) % MULT:
             continue
         sp = save19.get(str(int(c["fm19"]) // MULT)) or {}
-        if "achievements" not in sp:
-            stats["achievements: no FM19 block (port records kept)"] += u23 in port_pacl
-            continue
-        rows = list(sp["achievements"])
+        rows = list(sp.get("achievements", []))
         # FM13 rows up to the same cutoff ADDED where FM19 lacks the (team, competition, year) (merge_rules:
         # achievements ADD; FM13 pass, user 2026-12-15)
         f13 = fm13.get(str(u23 // MULT) if u23 % MULT == 0 else str(u23), {}).get("achievements") or []
-        have = {(r["team"], r["comp"], r["year"]) for r in rows}
+        have, added = {(r["team"], r["comp"], r["year"]) for r in rows}, 0
         for r in f13:
             if r.get("date", f"{r['year']}-01-01") >= ach_cutoff or (r["team"], r["comp"], r["year"]) in have:
                 continue
             rows.append({"team": r["team"], "comp": r["comp"], "plac": FM13_PLACES.get(r["plac"], r["plac"]), "year": r["year"]})
             have.add((r["team"], r["comp"], r["year"]))
-            stats["achievements rows added from FM13"] += 1
+            added += 1
+        if "achievements" not in sp and not (rows and c["kind"] == "base" and u23 in port_pacl):
+            stats["achievements: no FM19 block (port records kept)"] += u23 in port_pacl
+            continue
+        stats["achievements rows added from FM13"] += added
         # rows without a year (FM19: 1900): the editor stores no year, then the competition / team sets that name
         # it fail (user's Spain import 2026-12-22) → the known year, else the row is left out
         for row in [r for r in rows if r["year"] == 1900]:

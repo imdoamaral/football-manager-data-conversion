@@ -17,6 +17,7 @@ import os
 import re
 import struct
 import sys
+import typing
 
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
@@ -25,7 +26,7 @@ from fmretro.nations import CM0304_COUNTRIES, COMP_NATION, NNAT_NATION
 from retro2003 import fm24_club_history as C24
 from retro2003.cm0304_clubs import team_values
 
-LANGUAGE_FILE = "8_25.dat"
+LANGUAGE_FILE, NATION_FILE = "8_25.dat", "8_9.dat"
 NONE32, MIN_CLUBS = 0xFFFFFFFF, 4            # fewer clubs than MIN_CLUBS in both columns: left out
 DIVISION = f'property" value="{int.from_bytes(b"Cdvi", "big")}"'
 
@@ -44,7 +45,30 @@ def names_in(x: bytes) -> dict[int, str]:
     return out
 
 
+def nations_in(x: bytes) -> dict[int, str]:
+    """{nation id: name}: [u32 count] at byte 8, then per entry [u32 id], the name and the short name with a gender byte, the code of three
+    letters without one, the nationality with one."""
+    out, p = {}, 12
+    for _ in range(struct.unpack_from("<I", x, 8)[0]):
+        nation = struct.unpack_from("<I", x, p)[0]
+        p += 4
+        for text, gender in enumerate((1, 1, 0, 1)):
+            size = struct.unpack_from("<I", x, p)[0]
+            if text == 0:
+                out[nation] = x[p + 4:p + 4 + size].decode("utf-8")
+            p += 4 + size + gender
+    return out
+
+
 def competition_names() -> dict[int, str]:
+    return installed_names(LANGUAGE_FILE, names_in)
+
+
+def nation_names() -> dict[int, str]:
+    return installed_names(NATION_FILE, nations_in)
+
+
+def installed_names(name: str, read: typing.Callable[[bytes], dict[int, str]]) -> dict[int, str]:
     """The newest file last: an update names only what it changes."""
     out = {}
     root = os.path.dirname(os.path.dirname(C24.FM24_DB))
@@ -54,7 +78,7 @@ def competition_names() -> dict[int, str]:
         with open(path, "rb") as f, open(copy, "wb") as g:
             g.write(f.read()[8:])                                  # the container follows 8 bytes, as in server_db.dat
         files, data = R.read_container(copy)
-        out.update(names_in(R.extract(data, files[LANGUAGE_FILE])))
+        out.update(read(R.extract(data, files[name])))
         os.remove(copy)
     return out
 

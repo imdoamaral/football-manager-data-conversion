@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 
 from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
-from retro2003.fm24_identity import identity
+from retro2003.fm24_identity import identity, person_records
 
 MULT = 2 ** 32 + 1
 PROPS = {"1348890209": "Pfna", "1349742177": "Psna", "1348693601": "Pcna", "1348759394": "Pdob",
@@ -96,22 +96,9 @@ def file_persons(country: str, path: str | None = None):
 def game_persons(save, anchors):
     b = R.load_game_db(save)
     F, SU, C = R.find_name_tables(b)
-    recs = {}
-    for a in anchors:
-        if b.find(struct.pack("<Q", a)) < 0:
-            continue
-        try:
-            w = R.walk_person_records(b, a)
-        except SystemExit:
-            continue
-        # the walk from some anchors runs through another table (56,292 records, no identity): keep the walk
-        # whose records decode as persons (sample of 50)
-        sample = list(w.items())[::max(1, len(w) // 50)][:50]
-        ok = sum(1 for _, (s, e) in sample if identity(b[s:e], F, SU, C))
-        if ok >= 5 and len(w) > len(recs):
-            recs = w
-        if len(recs) > 40000:
-            break
+    recs = person_records(b, (F, SU, C), [a for a in anchors if b.find(struct.pack("<Q", a)) >= 0][:6])
+    if not recs:
+        sys.exit(f"{save}: no person table found from {len(anchors)} persons of the file, expected one: is it a game of this file?")
     out = []
     for u, (s, e) in recs.items():
         x = identity(b[s:e], F, SU, C)

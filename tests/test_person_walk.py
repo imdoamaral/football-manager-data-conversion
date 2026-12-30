@@ -23,6 +23,11 @@ class PersonWalk(unittest.TestCase):
     def test_a_longer_walk_of_another_table_is_not_kept(self):
         self.assertIs(self.kept({1: self.OTHER, 2: self.SHORT, 3: self.GOOD}, [1, 2, 3, 4]), self.GOOD)
 
+    def test_table_of_mostly_deleted_persons(self):
+        """Scotland (2026-12-30): 4 persons in a sample of 50 of 41,598 records, the rest empty; the game was refused as another country's."""
+        mostly_empty = {n: (n, n + 1) for n in (*range(196, 200), *range(300, 400))}
+        self.assertIs(self.kept({1: mostly_empty}, [1]), mostly_empty)
+
     def test_no_anchor_reads_persons_then_ancelotti(self):
         self.assertIs(self.kept({1: self.OTHER, I.ANCELOTTI: self.GOOD}, [1, 4]), self.GOOD)
 

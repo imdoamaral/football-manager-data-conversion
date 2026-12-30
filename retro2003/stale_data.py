@@ -115,7 +115,7 @@ STEPS = (
           "src/{c}_save_comp_history.json", "src/{c}_national_history.json", CREATED, FM23, "src/{c}_fm23_squad_check.json",
           "src/{c}_fm23_history.json", "src/{c}_fm19_check.json", "src/{c}_orphans.json", NAMES08, FM13, "src/{c}_fm24_relations.json",
           "src/{c}_fm24_jobs.json", FM08, "src/fm24_db_persons.json", "src/{c}_fm13_careers.json", "src/{c}_cm0304_history.json",
-          ROSTER, NATION),
+          ROSTER, NATION, NATIONALITIES),
          (FINAL,),
          optional=("src/{c}_cm0304_clubs.json", CLUBS, CM_PLAYERS, YOUNG, "src/empty_db_deleted.json", "ref/captains_{c}.json",
                    "ref/retired_numbers_{c}.json", "ref/manual_edits/{c}.csv", EDITOR_HISTORY, "ref/comp_history/{c}_save_rows.json",
@@ -125,7 +125,7 @@ STEPS = (
          # SAME_CLUBS: only a country of one_career.PILOT reads it
          unjudged=(SAME_CLUBS, CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
          code=("retro2003/layer/*.py", "retro2003/attributes.py", "retro2003/cm0304_clubs.py")),
-    Step("retro2003.silent_check", "{c}", (IDENTITY, "src/{c}_fm23_names.json", FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
+    Step("retro2003.silent_check", "{c}", (NATIONALITIES, IDENTITY, "src/{c}_fm23_names.json", FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
                                            "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
                                            NAMES08, FM19, FM23, "src/empty_db_deleted.json", "src/fm24_db_persons.json",

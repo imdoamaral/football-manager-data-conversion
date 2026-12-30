@@ -69,7 +69,7 @@ def installed_rows():
                                    # the name of the stage, when it is all that keeps the row from being "known"
                                    "stgn": stages.get(extra[4]) if other in (0, 1) and extra[4] != NONE
                                    and all(e == NONE for e in extra[:3]) else None,
-                                   "cnod": other == 1})   # 1 on the null and void 2020/21 of the sixth level: taken as cnod
+                                   "cdnf": other == 1})   # not finished: Ligue 1 2019/20, as the FM23 port's delete has it
     return out
 
 

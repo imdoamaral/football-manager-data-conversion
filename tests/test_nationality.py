@@ -23,6 +23,14 @@ class Nationality(unittest.TestCase):
         self.assertEqual(self.found(QUESNEL, PCAB="121"), [QUESNEL])
         self.assertEqual(self.found(QUESNEL, PCAB="121", Pnti="769"), [])
 
+    def test_nation_of_another(self):
+        sanon = 3951004841019755
+        record = '<record id="new_value"><large id="Nnat" value="{}"/></record><null id="odvl"/>'
+        known = {str(sanon): 9}
+        self.assertEqual(S.other_nationality({sanon: {"Pnti": record.format(5 * S.MULT)}}, known), [(sanon, 5, 9)])
+        self.assertEqual(S.other_nationality({sanon: {"Pnti": record.format(9 * S.MULT)}}, known), [])
+        self.assertEqual(S.other_nationality({sanon: {}}, known), [])
+
     def test_person_of_the_port(self):
         self.assertEqual(self.found(PAVEY, PCAB="115"), [])
 

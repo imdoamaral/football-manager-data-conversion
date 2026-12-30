@@ -20,7 +20,7 @@ from tests import records as S
 MULT = 2 ** 32 + 1
 # Clausura 2004 of FM24's database: River, Boca, Talleres (Córdoba)
 CLAUSURA = {"year": 2004, "pla": [94, 82, 102489], "plwn": None, "yror": 2, "chtf": 4, "chsy": 2003, "chey": 2004, "dtdc": [27, 6, 2004],
-            "host": None, "cnod": False}
+            "host": None, "cdnf": False}
 
 
 class TitleRows(unittest.TestCase):

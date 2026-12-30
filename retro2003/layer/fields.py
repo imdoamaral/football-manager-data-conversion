@@ -449,10 +449,11 @@ HEIGHTS, WEIGHTS = (150, 210), (50, 115)         # cm, kg no player is outside o
 # a foot of 100 or more is a typing error of the port and FM13 / FM 2008 have no value: CM 03/04's (4102079 and 7002246). The game took
 # Serginho's 743 as 10 and made him left-footed (Portugal's day-one save, 2026-12-29)
 TYPED_FEET = {(166635606279363892, "PDri"): 20, (387339518760885568, "PDri"): 20}        # Serginho, Kali
+TYPED_FEET[2016119 * MULT, "PDtm"] = 20           # not a foot: Sandy Stewart's teamwork of 143, no other source than CM 03/04 (Scotland, 2026-12-30)
 
 
 def typed_feet(out: list[str], stats: collections.Counter) -> list[str]:
-    """The records with the feet of TYPED_FEET corrected; only a value of 100 or more is replaced."""
+    """The records with the values of TYPED_FEET corrected; only a value of 100 or more is replaced."""
     wanted = {(str(u), prop_id(p)): v for (u, p), v in TYPED_FEET.items()}
     key = re.compile(r'<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
     res = []

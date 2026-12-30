@@ -70,7 +70,7 @@ class Build(unittest.TestCase):
 
     def build(self, names):
         file = [S.number(u * S.MULT, p, v) for u in (EMERSON, WATTS) for p, v in (("Ptyp", PLAYER), ("PCAB", 133))]
-        files = {"fm19_save_persons.json": {}, "empty_db_deleted.json": []}
+        files = {"fm19_save_persons.json": {}, "empty_db_deleted.json": [], "save_nationality.json": {}}
         if names is not None:
             files["brazil_fm08_names.json"] = names
         with S.SourceFolder(files):

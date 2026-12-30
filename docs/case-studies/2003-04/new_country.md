@@ -9,7 +9,7 @@ not depend on each other and can run in parallel.
 
 | What | Where | Without it |
 |---|---|---|
-| Competition and nation ids, confirmed in the editor | `COMP_NATION` / `NNAT_NATION` in `fmretro/nations.py`; [ids_confirmed.md](ids_confirmed.md); candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) | the split cannot run |
+| Competition and nation ids, confirmed by `python -m retro2003.check_ids <country>`; in the editor only those it lists as "look" | `COMP_NATION` / `NNAT_NATION` in `fmretro/nations.py`; [ids_confirmed.md](ids_confirmed.md); candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) | the split cannot run |
 | Club list per division (`fm24`, `target`, `dropped`, `names`...) | `reference/2003/rosters/<country>.json` | divisions are not reconciled and several readers stop |
 | The nation's id, its reputation when it is to change | `reference/2003/nations/<country>.json` | the build stops |
 | 2022/23 competition history exported from the editor | `reference/2003/comp_history/<country>_2022-23.xml` (Italy, Spain) | nothing: `retro2003.fm24_comp_history` (below) has the season too |
@@ -104,7 +104,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece (Denmark 1 club, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland (Scotland 10 clubs, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 

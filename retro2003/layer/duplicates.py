@@ -230,6 +230,12 @@ SAME_PERSON = {
     675773: 796936625498407090,                 # Panagiotis Bartzokas, Panathinaikos: FM24's coach and the player, as the ones above
     520841408771950207: 3695546144368786548,    # Michalis Kapsis: Panathinaikos → AEK, as in CM 03/04 and in the dropped one's own career; it moves
     2471435861773417624: 2928537596106948829,   # Michalis Tzorbatzakis: Kallithea (from 2004) → Irodotos, his club of 2003 in FM13
+    # Scotland (2026-12-30): one club and one id in the other games for the two copies
+    3255906046340398282: 2468377827963477498,   # John Sutton, Raith: kept = the birth date of CM 03/04 and FM 2008 (26/12/1983, not 26/1)
+    # Gavin Rae, Dundee: the copy with more records has the id of a deleted base person as its high half and would not be in the game (Rodolfo)
+    176327324452160442: 2516064398879399445,
+    2679863095570629529: 940373401928369050,    # Andrew Bagshaw, Aberdeen, twice (9 and 4/7/1988): kept = the birth date of FM13 and FM 2008, and more records
+    1222850939970026607: 408167696290184358,    # "David Clark", Ayr = David Craig: same birth date, city and club; no game has a David Clark there
 }
 
 
@@ -265,10 +271,13 @@ def merge_port_duplicates(out, stats):
             groups[(d.get("1348890209"), d["1349742177"], d["dob"])].append(u)
     gone = {int(x) for x in json.load(open(DB.src("empty_db_deleted.json")))}
     move = {}
+    chosen = {d * MULT if d < 2 ** 32 else d: k * MULT if k < 2 ** 32 else k for d, k in SAME_PERSON.items()}
     for g in groups.values():
         if len(g) < 2:
             continue
         keep = max(g, key=lambda u: count[u])
+        if chosen.get(keep) in g:                   # chosen by hand against the number of records (Gavin Rae)
+            keep = chosen[keep]
         for u in g:
             if u != keep:
                 move[u] = keep

@@ -41,7 +41,18 @@ CONFIRMED = {3810701665134493203: 308379,
              2338586742368812690: 687090,         # Panagiotis Papadopoulos, Akratitos
              343436113955044678: 689474,          # Antonis Konstantoulakis, Ergotelis
              703260781727497595: 689556,          # Kostas Mantzios, Giannena
-             1474499950171962938: 690415}         # Eugene Onuora = Onuora Gimbo, Panachaiki
+             1474499950171962938: 690415,         # Eugene Onuora = Onuora Gimbo, Panachaiki
+             # Scotland (2026-12-30): not in FM13. The id CM 03/04 has with the file's birth date (Molloy, Emeka, Quitongo) or the club of 2003/04
+             3200279: 3200279,                    # John Maisano, Morton: his own id; Marco, born the same day, was the other candidate
+             343455510025378952: 684378,          # Emeka Obidile = Abou Obidile Emeka
+             1232402255746596040: 6300224,        # Cristian Patiño, Raith
+             1447112043150343300: 2015827,        # Ally Mitchell, Brechin
+             1534428380470353432: 5206677,        # Stuart Abbot
+             1540167874117016726: 5200756,        # Kenny Deuchar
+             2055935468518407287: 5206340,        # Stuart McGrady, Ayr
+             2631518479917038887: 5207963,        # Mark Malloy = Molloy
+             3415815087673744542: 5204746,        # Craig Lumsden
+             4230374017820171779: 2018734}        # José Quitongo
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 

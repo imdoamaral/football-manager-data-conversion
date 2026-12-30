@@ -3,6 +3,10 @@
 Read this before generating or regenerating any country.
 **NEVER guess IDs for competitions, nations, clubs, or any FM entity** — they come from the data or the editor.
 
+**How an id is confirmed** (user, 2026-12-30): `python -m retro2003.check_ids <country>` (or `<id>`) reads name, nation and clubs from FM24's installed
+database, the one the editor opens. The editor is only needed for what it lists as "look". Second opinion: `sortitoutsi.net/football-manager-2024/competition/<id>/x`
+(id, name and nation only: its number of clubs differs; an id that does not exist gives "Not Found").
+
 ## Minimum ID standard per nation (required before generating any new XML)
 
 Every item below must be covered (configured in `fmretro/nations.py`, or explained) before splitting. The 2001/02 work had an
@@ -33,6 +37,8 @@ automated check of the configured ids against the source and a save (`check_coun
 | Country | What still needs confirmation in the editor |
 |---|---|
 | Italy | Serie C/A = **43127172** (2026-12-05: 23127172 was a typo — absent from the MASTER and from both saves' competition tables; 43127172 is in both and in 153 MASTER rows) |
+| Peru | 156 is no nation of FM24, where Peru is **1656** (its clubs too); `NNAT_NATION` still has 156 (`check_ids`, 2026-12-30) |
+| Italy, Portugal | 43121712, 43121713 and 11505 have no name in FM24 (`check_ids`, 2026-12-30): extinct or wrong, not looked at |
 | Other countries of CM 03/04 | Candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) |
 | Other countries | All IDs — no new nation should be generated without confirming the minimum required |
 
@@ -165,11 +171,13 @@ Serie C Group A = 43127172, B = 43127173, C = 43127174 (confirmed in the editors
 | Scottish Championship | 46 | 2 |
 | Scottish League One | 47 | 3 |
 | Scottish League Two | 48 | 4 |
+| Scottish Lowland League | 61063387 | 5 |
+| Highland Football League | 61006615 | 5 |
 | SPFL Trust Trophy | 120798 | cup |
 | Scottish Cup | 1301430 | cup |
 | Betfred Cup | 1301431 | cup |
 
-*Scotland has no super cup in this database (confirmed in the editor).*
+*Scotland has no super cup in this database (confirmed in the editor). The two of level 5: `check_ids` and sortitoutsi.net, accepted by the user, 2026-12-30.*
 
 ## Competitions — Germany
 | Competition | ID |

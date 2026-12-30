@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -37,7 +37,7 @@ Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot
 **OPEN, nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
-**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece (user, 2026-12-30); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece and Scotland (user, 2026-12-30); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
 the log. The version with the years corrected is right in Greece's day-one save (1,017 careers of 1,017); Denmark's import is pending.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
@@ -46,7 +46,7 @@ compared with the file (log, end). Kept as `output/2003/fm24/england_fm24_import
 only (file removed 2026-12-28, replaced by `england_fm24_delivered_2026-12-28.xml`; it had 659,164 records; when: the user's choice): Mário Jardel, twice at Bolton; the positions of 194
 players and Robert Pirès; the empty careers of 354 players; the careers that start late. Known leftovers: Doung Thach (PA 140, 3 attributes), Hereford (82070144) with 17 players,
 Worthing without a goalkeeper, one favourite person who may be blank, Tom Williamson's PA (61 in the file, 129 in the game,
-cause not found), Benoît Cheyrou (no club there; France's file has him at Lille). Not checked: the null and void 2020/21 seasons (cnod).
+cause not found), Benoît Cheyrou (no club there; France's file has him at Lille). The null and void 2020/21 seasons: written in the wrong column (`cnod`, now `cdnf`), right in the next build (2026-12-30).
 
 **Argentina: done by the permanent rule (day-one save against the file, 2026-12-28; log, end)** (`argentina_fm24_delivered_2026-12-28.xml`, 244,759 records; `_final` is the same file; person and club
 checks 0): declaration, personality, FM19's moves, history of 6 clubs. Failures, exactly the expected ones: Gimnasia 3, Lanús 2, Tigre 1 (retired numbers), 3 persons.
@@ -78,8 +78,9 @@ rival of AEK, Olympiacos and PAOK; Alexandropoulos' club). Leftovers: 70 clubs o
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the
 others go to "rest of the world" (user, 2026-12-25).
-Next: **Scotland** (1,249 persons at its clubs), not started; the user starts it in a session of its own (2026-12-30). The ids of the four divisions (45 to 48; 12 / 10 / 10 / 10 clubs in FM24) and the three cups are confirmed; the Lowland
-League (61063387) and the Highland League (61006615) are not. First step: divisions and squads ([new_country.md](new_country.md)).
+**Scotland: imported, merged, day-one save against the file (user, 2026-12-30; log, end).** Imported file: `scotland_fm24_delivered_2026-12-30.xml` (160,658 records); `_final` (160,744) has the corrections of the refused changes, for a next
+import only: the titles of Lambert, Dodds, Larsson and Bollan, Gretna's away kit, the Challenge Cup of 2020 and 2021. Leftovers: Raith Rovers with 16 players, Linlithgow Rose and Bonnyrigg Rose without a goalkeeper, practically no squads in the Lowland and
+Highland Leagues, Scott Booth (PA 140, 9 attributes). Next country: by the order above.
 
 **Rules in force**
 - A change of a rule updates code, pages and checks, tested on the last file; the XML is built when the user is about to evaluate a country (user 2026-12-26).

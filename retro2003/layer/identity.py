@@ -155,6 +155,13 @@ ABSENT_CREATED = set()
 SQUAD_MISSING = {}      # uid → FM23-save person: under contract in the port's game, never named by the file
 
 
+def known_nationalities() -> dict[str, int]:
+    """{person uid: nation id} of retro2003/fm24_nations.py: for a nation too rare in the country's file to be mapped by majority (Bajram
+    Fetai 929686, the only Macedonian of Scotland's, was created without one; 2026-12-30)."""
+    with open(DB.src("save_nationality.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
 def absent_person_fill(country, out, stats):
     """The persons create_absent_persons creates start EMPTY in FM24 (Buffon, user's import 2026-12-12: no
     height, no birth city, not declared for his nation): every field the file does not write comes from the
@@ -177,12 +184,14 @@ def absent_person_fill(country, out, stats):
     f23 = json.load(open(p23, encoding="utf-8")) if os.path.exists(p23) else {}
     p23p = DB.src(f"{country}_fm23_persons.json")
     fm23 = json.load(open(p23p, encoding="utf-8")) if os.path.exists(p23p) else {}
-    squad, named08 = SQUAD_MISSING, fm08_names(country)
+    squad, named08, nationality = SQUAD_MISSING, fm08_names(country), known_nationalities()
     for u in ABSENT_CREATED | set(squad):
         pid = str(u // MULT)
         p19 = dict(f19.get(pid) or {})
         for k, ik in (("Pnti", "Pnti_index"), ("Pcbi", "Pcbi_index")):
             p19[k] = IDENT_MAPS.get(k, {}).get(p19.get(ik))
+        if p19["Pnti"] is None and p19.get("Psna"):
+            p19["Pnti"] = nationality.get(str(u))
         # the port's own game first (FM23 save, fm23_save_reader.py: the 2003 world as the port has it), the
         # FM19 save for what it lacks (orphans of group B are only there; hair colour only there)
         p23 = squad.get(u) or fm23.get(pid) or {}
@@ -378,7 +387,7 @@ def identity_fm19(ident24, have, uids, deleted, stats):
     """Base persons of the file with no identity in the FM24 save (not in FM24 at all - Buffon 11133: the editor
     creates him on the first change, nameless "Registo não encontrado" - or not loaded in the save: Martins
     831776; user 2026-12-12): names from the FM19 save (same id); nationality / birth city from its indexes,
-    mapped to ids by the persons both saves have (majority)."""
+    mapped to ids by the persons both saves have (majority), a nation without a majority from known_nationalities."""
     f19 = json.load(open(DB.src("fm19_save_persons.json"), encoding="utf-8"))
     maps = {}
     for k, ik in (("Pnti", "Pnti_index"), ("Pcbi", "Pcbi_index")):
@@ -389,6 +398,7 @@ def identity_fm19(ident24, have, uids, deleted, stats):
                 votes[x[ik]][v[k]] += 1
         maps[k] = {i: c.most_common(1)[0][0] for i, c in votes.items()
                    if c.most_common(1)[0][1] >= 2 and c.most_common(1)[0][1] >= 0.8 * sum(c.values())}
+    nationality = known_nationalities()
     new = []
     for u in sorted(uids):
         pid = str(u // MULT)
@@ -396,7 +406,7 @@ def identity_fm19(ident24, have, uids, deleted, stats):
             continue
         x = f19[pid]
         vals = {"Pfna": x.get("Pfna"), "Psna": x.get("Psna"), "Pcna": x.get("Pcna"),
-                "Pnti": maps["Pnti"].get(x.get("Pnti_index")), "Pcbi": maps["Pcbi"].get(x.get("Pcbi_index"))}
+                "Pnti": maps["Pnti"].get(x.get("Pnti_index")) or nationality.get(str(u)), "Pcbi": maps["Pcbi"].get(x.get("Pcbi_index"))}
         for k, prop in IDENT_PROPS.items():
             if vals.get(k) in (None, "") or (u, prop) in have:
                 continue

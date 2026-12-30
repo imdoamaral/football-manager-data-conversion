@@ -20,7 +20,7 @@ WORLD_CUP_2022 = """<integer id="lsop" value="2"/><record id="olvl"><integer id=
 <integer id="chey" value="2022"/><integer id="chtf" value="0"/><boolean id="cnod" value="false"/><boolean id="cdnt" value="false"/>
 <boolean id="sing" value="false"/><boolean id="acro" value="false"/><boolean id="cdnf" value="false"/></record>"""
 INSTALLED_2022 = {"year": 2022, "pla": [1649, 769, 761], "plwn": None, "yror": 0, "chtf": 0, "chsy": 2000, "chey": 2000,
-                  "dtdc": [18, 12, 2022], "host": None, "hosts": [132, None, None], "known": False, "cnod": False}
+                  "dtdc": [18, 12, 2022], "host": None, "hosts": [132, None, None], "known": False, "cdnf": False}
 
 # award 106954, 2013: FM24's row, and the FM19 original's delete in the form the editor took (2026-12-27):
 # no 16384 as position, and null for the two persons FM24's row does not name

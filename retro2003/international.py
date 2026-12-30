@@ -48,7 +48,7 @@ def national_competitions(rows: dict, nations: set[int]) -> list[int]:
 
 def title_delete(comp: int, r: dict) -> str | None:
     """Delete of a row of fm24_comp_history.installed_rows; None = a column of it is not known."""
-    if -1 in (*r["pla"], *r["hosts"], r["plwn"], r["host"]) or r["chtf"] != TITLE_FLAGS or r["cnod"]:
+    if -1 in (*r["pla"], *r["hosts"], r["plwn"], r["host"]) or r["chtf"] != TITLE_FLAGS or r["cdnf"]:
         return None
     season = {k: r["year"] if r[k] == SEASON_NOT_SET else r[k] for k in ("chsy", "chey")}
     rec = to_fm24(F.chst_delete_record(comp, {**r, **season}))

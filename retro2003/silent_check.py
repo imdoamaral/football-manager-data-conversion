@@ -25,6 +25,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - an achievement at or against a club FM24 lacks: the row stays empty and its later changes fail (André Cunha, 2026-12-29)
     - trained at a club FM24 lacks: the same (Filip Apelstav, Sweden, 2026-12-29)
     - a contract or a rival at a club FM24 lacks: a stand-in of the port (Alexandropoulos and Panathinaikos' rivals, Greece, 2026-12-30)
+    - an edition deleted with a shared title or "not played" in the number of the title flags (Challenge Cup 2020 and 2021, Scotland, 2026-12-30)
     - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
@@ -96,6 +97,7 @@ import typing
 
 from extras.player_balancing import balance as B
 from fmretro import db_profile as DB
+from fmretro import fm21_club_history as C24F
 from fmretro import fm21_save_reader as R
 from retro2003 import editor_edits, fm13_db_reader, fm24_identity
 from retro2003 import attributes
@@ -644,6 +646,21 @@ def without_nationality(records: list[str], persons: dict[int, dict[str, str]]) 
     return [u for u in sorted(again) if u % MULT == 0 and "PCAB" in persons.get(u, {}) and "Pnti" not in persons[u]]
 
 
+def other_nationality(persons: dict[int, dict[str, str]], known: dict[str, int]) -> list[tuple[int, int, int]]:
+    """[(uid, nation of the file, FM24's)] of the persons whose nation is not the installed one. A few are right (the player changed it after
+    2003); Firmin Sanon of Burkina Faso, 9, was Algerian, 5, and Titi Buengo had an id that is no nation (France, 2026-12-30)."""
+    found = []
+    for u, p in persons.items():
+        nation = re.search(r'id="Nnat" value="(\d+)"', re.split(r'<\w+ id="odvl"', p.get("Pnti") or "")[0])
+        own = known.get(str(u))
+        if nation and own:
+            n = int(nation[1])
+            n = n // MULT if n >= MULT else n
+            if n != own:
+                found.append((u, n, own))
+    return found
+
+
 def without_contract(records: typing.Iterable[str], persons: dict[int, dict[str, str]]) -> list[int]:
     """Created players without any contract record: at no club in the game (Sotiris Kyrgiakos and Pantelis Konstantinidis, Panathinaikos, 2026-12-30)."""
     created = {int(re.findall(r'id="db_unique_id" value="(\d+)"', r)[-1]) for r in records if f'"property" value="{ADDR}"' in r[:400]}
@@ -785,7 +802,9 @@ def second_nation_set_twice(records: typing.Iterable[str]) -> list[int]:
 
 def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, str]]:
     """Changes of base persons the Empty Database deletes whose value the merge has emptied already (France, 2026-12-29): a contract
-    expiry emptied without a club (Stassin), a second nation deleted (Courtois). gone: uids."""
+    expiry emptied without a club (Stassin), a second nation deleted (Courtois). A provisional contract unticked is refused at the import
+    already (McPake and Campbell, Scotland, 2026-12-30), and so is the port's delete of a title with a year, no date and no job (Paul
+    Lambert, five of five; the only ones of the twelve files). gone: uids."""
     club: dict[int, bool] = {}
     emptied, res = [], []
     for r in records:
@@ -799,7 +818,23 @@ def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[in
             emptied.append(u)
         elif prop == str(prop_id("P2ni")) and 'id="lsop" value="2"' in r:
             res.append((u, "second nation"))
+        elif prop == str(prop_id("Pirc")) and '<boolean id="new_value" value="false"/>' in r:
+            res.append((u, "provisional contract"))
+        elif prop == PACL_ID and 'id="lsop" value="2"' in r and '<null id="ajob"/>' in r and '<null id="year"/>' not in r:
+            res.append((u, "title"))
     return res + [(u, "contract expiry") for u in emptied if not club.get(u)]
+
+
+def edition_flags(records: typing.Iterable[str]) -> list[tuple[int, int]]:
+    """(competition, year) of the deletes of editions whose title flags the editor refuses: a shared title (1) or an edition not played (8)
+    left in the number, whose place is a column of its own (Challenge Cup 2020 and 2021, Scotland, 2026-12-30)."""
+    res = []
+    for r in records:
+        if f'"property" value="{C24F.CHST_PROP}"' in r[:400] and 'id="lsop" value="2"' in r:
+            flags = value(r, r'id="chtf" value="(\d+)"')
+            if flags and int(flags) & 9:
+                res.append((int(value(r, r'id="db_unique_id" value="(\d+)"')) // MULT, int(value(r, r'id="year" value="(\d+)"'))))
+    return res
 
 
 def retired_numbers_that_stay(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, int]]:
@@ -937,6 +972,8 @@ def main():
         saved, known = (json.load(open(DB.src(f"{country}_{n}.json"), encoding="utf-8")) for n in ("fm23_names", "fm24_identity"))
         found["name of the FM23 save is not FM24's: read wrong?"] += names_misread(saved, known)
     found["base player created again without a nationality"] += [f"{who(u)} ({u // MULT})" for u in without_nationality(records, persons)]
+    with open(DB.src("save_nationality.json"), encoding="utf-8") as f:
+        found["nationality is not FM24's, to look at"] += [f"{who(u)} ({u}): {n}, FM24 {own}" for u, n, own in other_nationality(persons, json.load(f))]
     for name, day, uids in same_common_name(persons):
         found["same common name and birth date"].append(f"{name}, {day}: {', '.join(map(str, uids))}")
     for (full, _), uids in born.items():
@@ -1000,6 +1037,8 @@ def main():
         found["second nation: the same change twice, the second one fails"].append(who(u))
     for u, nation in lost_second_nations(country, [r + "\n\t\t</record>" for r in records]):
         found["second nation of FM24 the merge loses: not in the file"].append(f"{who(u)}: {nation}")
+    for c, year in edition_flags(records):
+        found["competition history: title flags the editor refuses"].append(f"{c}: {year}")
     for u, what in refused_after_merge(records, empty_db_deleted()):
         found["change refused after the merge, whose value the Empty Database has emptied"].append(f"{who(u)}: {what}")
     for u, absent in achievements_of_absent_clubs(records, installed_clubs()).items():

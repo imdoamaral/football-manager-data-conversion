@@ -1,0 +1,62 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers scotland), those not valid in 2003/04 (user 2026-12-25 rule); read 2026-12-30. The reader names two or three clubs where a start is missing; the club is the one of the honoree. Rangers 12: Robert Malcolm wore it in 2003-04 (en.wikipedia, squad table of the season), retired in 2012 (squadnumbers.com). Hearts 26: Marius Zaliukas, 2021. Motherwell 10: Phil O'Donnell, died in December 2007. Falkirk 37: Craig Gowans, un-retired in 2025 for Scott Arfield (articles of the clubs). St Johnstone 17 and 26: Steven May and Liam Craig, players of later years. Left: 36 of Alloa, Annan or Arbroath (no source, nobody named); number 0 at East Fife / East Stirlingshire and Kelty Hearts is no number",
+ "_whole_lists": [
+  "1570",
+  "1573",
+  "1584",
+  "1563",
+  "1596"
+ ],
+ "1570": [
+  {
+   "rsnp": null,
+   "rsnn": 12,
+   "rsnr": 3,
+   "honoree": null,
+   "why": "worn in 2003/04; retired in 2012"
+  }
+ ],
+ "1573": [
+  {
+   "rsnp": null,
+   "rsnn": 26,
+   "rsnr": 1,
+   "honoree": null,
+   "why": "retired in 2021"
+  }
+ ],
+ "1584": [
+  {
+   "rsnp": null,
+   "rsnn": 10,
+   "rsnr": 1,
+   "honoree": null,
+   "why": "honoree died in 2007"
+  }
+ ],
+ "1563": [
+  {
+   "rsnp": null,
+   "rsnn": 37,
+   "rsnr": 1,
+   "honoree": null,
+   "why": "honoree a player of the years after"
+  }
+ ],
+ "1596": [
+  {
+   "rsnp": 262093013430510645,
+   "rsnn": 17,
+   "rsnr": 4,
+   "honoree": "Steven May",
+   "why": "honoree came later"
+  },
+  {
+   "rsnp": 21967812831349660,
+   "rsnn": 26,
+   "rsnr": 4,
+   "honoree": "Liam Craig",
+   "why": "honoree came later"
+  }
+ ]
+}

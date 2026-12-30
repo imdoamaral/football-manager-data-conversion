@@ -28,7 +28,7 @@ Container as [FM21](fm21_save.md).
 | `table_21.dat` | stadiums: same form; then `[00][u32 capacity][u32 seats][u32 expanded capacity]` of the next one |
 | `table_25.dat` | competitions: same form |
 | `table_12.dat` | award history, rows of variable length from byte 13, their number at 8: three winners with name, club, nation, points, age (`retro2003/fm24_awards.py`); awards: `table_0.dat`, `[u32 position][u32 id][u32 id]` |
-| `table_26.dat` | competition history, 69 bytes a row from byte 15: the 55 of the save (the three host nations included, `hst1`-`hst3`), `[u32 position][u32 id][u32 id]`, 2 bytes (`retro2003/fm24_comp_history.py`) |
+| `table_26.dat` | competition history, 69 bytes a row from byte 15: the 55 of the save (the three host nations included, `hst1`-`hst3`), `[u32 position][u32 id][u32 id]`, 2 bytes (`retro2003/fm24_comp_history.py`). Title flags `chtf`: 1 shared title (`hjtw`), 2 `sing`, 4 `acro`, 8 not played (`cdnt`); the next byte 1 = not finished (`cdnf`). A delete in the XML has the number without the 1 and the 8, and the five booleans beside it |
 | `table_34.dat` | national team results: `[u32 competition][u32 team][u16 start year][u16 end year][u32 stage][u32 second stage][u8 won][u8 how][u32 competition qualified for][u8 group position][u32 opponent]`, positions, then `[u32 position][u32 id][u32 id]` (`retro2003/fm24_national_history.py`) |
 | `table_extra_3.dat` | one record per club, in position order; retired numbers: `[u8 count]` + rows `[u8 number][u32 person position, ffffffff = none][u8 reason]`, sorted by number, which can repeat (Barcelona has two 4s) (`Cren` in the editor XML: `rsnn`, `rsnp`, `rsnr`) |
 | `table_23.dat` | stages (`stgn`), 14 bytes a row from byte 15: `[u32 position][u32 id][u32 id]`, 2 bytes |

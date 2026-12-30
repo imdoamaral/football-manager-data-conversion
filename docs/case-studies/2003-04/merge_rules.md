@@ -40,7 +40,7 @@ FM13 decisions (user, 2026-12-13): (a) FM13 REPLACES in every REPLACE field abov
 |---|---|
 | Retro (attributes, CA/PA, club, contract, wage, value, reputation) | FM19 patch (MadScientist) ↔ FM23 port, validation decides per category |
 | Lost in the ports (history to 2003, weight, shirt number…) | FM19 patch / FM19 save |
-| Achievements up to 2002/03 (user 2026-12-06, option 2) | FM19 save REPLACES (clear + rebuild) for FM23-base persons the port edits; ADDED for port-created persons; FM24-only pre-2003 rows lost |
+| Achievements up to 2002/03 (user 2026-12-06, option 2) | FM19 save REPLACES (clear + rebuild) for FM23-base persons the port edits; ADDED for port-created persons; FM24-only pre-2003 rows lost. No FM19 rows and the port edits the list: FM13's replace it (Lambert, 2026-12-30) |
 | Player (preferred moves, feet, positions, hidden attributes) | FM19 → FM24 (FM17 later pass) |
 | Real world (relations, favourite clubs) | FM24 → FM19 (user 2026-12-06) |
 | Personality | FM24 → FM13 → FM 2008 → original, never field by field (user 2026-12-28) |
@@ -107,7 +107,7 @@ else CM 03/04, has with known games (not 0). Only when it is sure: at least two 
 a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
 club, games and goals (Seaman, Marchegiani: it would be there twice). Written last, like the careers that start late.
 
-**One criterion of trust (Denmark and Greece; user, 2026-12-29 and 2026-12-30; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
+**One criterion of trust (Denmark, Greece and Scotland; user, 2026-12-29 and 2026-12-30; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
 The port, FM13, FM 2008 and CM 03/04 are set side by side, player by player:
 - a source is heard when the port has no career, or with a season with games in common and the same club in most of the years both have;
 - a year the port lacks: the club with most voices; equal voices: FM13, FM 2008, CM 03/04. A year it has: another club only with two voices, or from a source that has the port's club there too;

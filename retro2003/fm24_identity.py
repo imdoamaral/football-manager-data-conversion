@@ -68,14 +68,15 @@ def identity(r, F, SU, C):
 def person_records(b: bytes, tables: tuple[dict, dict, dict], anchors: Iterable[int]) -> dict[int, tuple[int, int]]:
     """{uid: (start, end)}: the longest walk of the person table among those from `anchors`. The walk from some persons runs through another
     table, and one of their ids may be in the save without a record (Italy, 2026-12-26): only a walk whose records decode as persons counts
-    (sample of 50). When none does, Ancelotti is the anchor: all six of Sweden's led to a table of 56,292 records without a name (2026-12-29)."""
+    (2 % of a sample of 500; the empty records of deleted persons are most of the table: Scotland had 4 in a sample of 50 and was refused,
+    2026-12-30). When none does, Ancelotti is the anchor: all six of Sweden's led to a table of 56,292 records without a name (2026-12-29)."""
     def walk(anchor: int) -> dict[int, tuple[int, int]]:
         try:
             w = R.walk_person_records(b, anchor)
         except SystemExit:
             return {}
-        sample = list(w.values())[::max(1, len(w) // 50)][:50]
-        return w if sum(1 for s, e in sample if identity(b[s:e], *tables)) >= 5 else {}
+        sample = list(w.values())[::max(1, len(w) // 500)][:500]
+        return w if sum(1 for s, e in sample if identity(b[s:e], *tables)) >= len(sample) / 50 else {}
 
     return max(map(walk, anchors), key=len, default={}) or walk(ANCELOTTI)
 

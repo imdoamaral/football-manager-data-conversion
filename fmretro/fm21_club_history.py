@@ -520,7 +520,12 @@ def comp_history(country_xml, save21, b21, comps21, save24, b24, comps24, club_o
 
 
 def chst_delete_record(comp_id, r, version=2959):
-    """FM21-format delete of an FM24 competition-history row (field order of the MASTER's chst deletes)."""
+    """FM21-format delete of an FM24 competition-history row (field order of the MASTER's chst deletes).
+    chtf holds four of the booleans too: 1 = shared title (hjtw), 2 = sing, 4 = acro, 8 = not played (cdnt); the editor writes the column
+    without the 1 and the 8 (deletes of the FM23 port and of the 2007/08 database against FM24's rows). With them in it the deletes of
+    Scotland's Challenge Cup 2020 (5, shared) and 2021 (12, not played) failed (user's print, 2026-12-30)."""
+    def flag(on):
+        return "true" if on else "false"
     def ref(slot, tid):
         if tid is None:
             return [f'\t<null id="{slot}"/>']
@@ -540,14 +545,14 @@ def chst_delete_record(comp_id, r, version=2959):
     lines.append(f'\t<integer id="yror" value="{r["yror"]}"/>')
     for slot, tid in zip(("hst1", "hst2", "hst3"), r.get("hosts") or (None, None, None)):
         lines += ref(slot, tid)
-    lines += ['\t<boolean id="hjtw" value="false"/>',
+    lines += [f'\t<boolean id="hjtw" value="{flag(r["chtf"] & 1)}"/>',
               '\t<date id="dtdc" day="{}" month="{}" year="{}" time="0"/>'.format(*r["dtdc"]),
               f'\t<integer id="chsy" value="{r["chsy"]}"/>', f'\t<integer id="chey" value="{r["chey"]}"/>',
-              f'\t<integer id="chtf" value="{r["chtf"]}"/>', f'\t<boolean id="cnod" value="{"true" if r.get("cnod") else "false"}"/>',
-              '\t<boolean id="cdnt" value="false"/>',
-              f'\t<boolean id="sing" value="{"true" if r["chtf"] & 2 else "false"}"/>',
-              f'\t<boolean id="acro" value="{"true" if r["chtf"] & 4 else "false"}"/>',
-              '\t<boolean id="cdnf" value="false"/>', "</record>"]
+              f'\t<integer id="chtf" value="{r["chtf"] & ~9}"/>', '\t<boolean id="cnod" value="false"/>',
+              f'\t<boolean id="cdnt" value="{flag(r["chtf"] & 8)}"/>',
+              f'\t<boolean id="sing" value="{flag(r["chtf"] & 2)}"/>',
+              f'\t<boolean id="acro" value="{flag(r["chtf"] & 4)}"/>',
+              f'\t<boolean id="cdnf" value="{flag(r.get("cdnf"))}"/>', "</record>"]
     return "\n".join(["\t\t<record>", '\t\t\t<integer id="database_table_type" value="25"/>',
                       f'\t\t\t<large id="db_unique_id" value="{comp_id * MULT}"/>',
                       f'\t\t\t<unsigned id="property" value="{CHST_PROP}"/>',

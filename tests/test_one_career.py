@@ -96,6 +96,7 @@ class Way(unittest.TestCase):
     def test_only_denmark_has_the_criterion(self):
         self.assertEqual(O.way("denmark", []), (True, True))
         self.assertEqual(O.way("greece", []), (True, True))
+        self.assertEqual(O.way("scotland", []), (True, True))
         self.assertEqual(O.way("sweden", []), (False, False))
         self.assertEqual(O.way("denmark", ["--career-steps"]), (False, False))
         self.assertEqual(O.way("denmark", ["--one-career"]), (True, False))

@@ -155,14 +155,18 @@ def career_plan_deletes(out, stats):
     return res
 
 
-# "Com contrato provisorio" Sim > Nao refused, the box ends unticked without it (Reeves, Clough; 9 others pass)
-PROVISIONAL_FLAG_DROPPED = {2005306, 2003773}
+def provisional_flag_taken(record: str, m: re.Match, gone: set[int]) -> bool:
+    """m = (uid, property) of the record; gone = the base ids the Empty Database deletes."""
+    u = int(m.group(1))
+    return m.group(2) == prop_id("Pirc") and '<boolean id="new_value" value="false"/>' in record and u % MULT == 0 and u // MULT in gone
 
 
 def ops_that_cannot_apply(out, stats):
     """Port changes FM24 refused in England's import (user, 2026-12-26):
     - a career plan (Pcpl) added and then filled column by column: the sets fail and leave an empty plan (Gascoigne);
     - a wage (Pcwg) for a person whose club the port empties (Gascoigne);
+    - "Com contrato provisorio" (Pirc) Sim > Nao of a person the Empty Database deletes: Reeves, Clough, then Nugent, Bromby and Murphy,
+      then McPake and Campbell (Scotland, 2026-12-30). The box ends unticked without it, and the merge creates the person again unticked;
     - a retirement (PErt) row delete after the list's own clear (Royle, Ferguson);
     - a favourite person (Pfvp) edit with no row added before it, for a person the Empty Database deletes (Reeves, Talbot):
       it edits an FM23 row."""
@@ -183,7 +187,7 @@ def ops_that_cannot_apply(out, stats):
         if m and m.group(2) == pcpl and m.group(1) in planned and re.search(r'lsop" value="[01]"', r):
             stats["career plans added and filled: dropped"] += 1
             continue
-        if m and m.group(2) == prop_id("Pirc") and int(m.group(1)) in {p * MULT for p in PROVISIONAL_FLAG_DROPPED}:
+        if m and provisional_flag_taken(r, m, gone):
             stats["provisional contract flag: dropped"] += 1
             continue
         if m and m.group(2) == pcwg and m.group(1) in no_club:

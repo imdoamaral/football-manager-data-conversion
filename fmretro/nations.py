@@ -91,6 +91,9 @@ COMP_NATION = {
     46: "scotland",       # Scottish Championship     (level 2)
     47: "scotland",       # Scottish League One       (level 3)
     48: "scotland",       # Scottish League Two       (level 4)
+    # name, nation and clubs checked in FM24's installed database (retro2003.check_ids) and on sortitoutsi.net, 2026-12-30
+    61063387: "scotland", # Scottish Lowland League   (level 5)
+    61006615: "scotland", # Highland Football League  (level 5)
     120798: "scotland",   # SPFL Trust Trophy
     1301430: "scotland",  # Scottish Cup
     1301431: "scotland",  # Betfred Cup
