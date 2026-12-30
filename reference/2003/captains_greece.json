@@ -1,0 +1,14 @@
+{
+ "_source": "en.wikipedia, read 2026-12-30. AEK: squad table of the 2003-04 season (Kasapis captain, Tsiartas vice-captain). Olympiacos: Djordjevic, line-up of the 2004 Greek cup final. Panathinaikos: the two pages differ - the squad table of the 2003-04 season has Goumas as captain, the line-up of the cup final of 8 May 2004 has Basinas, with Goumas on the field; the match is taken, Goumas as vice. The other clubs: no source of the season found, left empty (the game picks one)",
+ "967": {
+  "captain": "Michalis Kasapis",
+  "vice": "Vasilis Tsiartas"
+ },
+ "981": {
+  "captain": "Predrag Djordjevic"
+ },
+ "983": {
+  "captain": "Angelos Basinas",
+  "vice": "Giannis Goumas"
+ }
+}

@@ -198,8 +198,9 @@ def absent_club_persons(out, country):
         m = key.search(r[:400])
         if m and m.group(2) == PCTI_ID:
             nv = r.split('<record id="new_value">', 1)[-1].split("</record>", 1)[0]
-            t = re.search(r'<integer id="(?:DBID|Ttea)" value="(\d+)"', nv)
-            last[int(m.group(1))] = int(t.group(1)) if t and '<null id="new_value"/>' not in r else None
+            # the port may give the club as a large alone, without a DBID (Alexandropoulos, Greece's import, 2026-12-30)
+            t = re.search(r'<(?:integer|large) id="(?:DBID|Ttea)" value="(\d+)"', nv)
+            last[int(m.group(1))] = int(t.group(1)) & 0xFFFFFFFF if t and '<null id="new_value"/>' not in r else None
     return {u: c for u, c in last.items() if c and c not in fm24 and c not in created}
 
 

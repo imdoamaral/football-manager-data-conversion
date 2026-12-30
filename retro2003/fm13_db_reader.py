@@ -32,7 +32,9 @@ from fmretro.readers.fm13 import (DEFAULT_DB, MULT, NAME_RE, NONE, PERSONALITY, 
 # pairs a common name and a club in common prove wrongly: (file uid, FM13 id)
 NOT_SAME = {(96125682231712957, 6703243),         # Roberto Gomez Lopez (815002 in FM 2008 and CM 03/04) / Roberto Gonzalez Fernandez, both
                                                   # goalkeepers once at the same club (2026-12-25)
-            (7330177736116930, 1703289)}          # Jonathan Richter (1706690 in FM 2008, not in FM13) / his twin Simon (2026-12-29)
+            (7330177736116930, 1703289),          # Jonathan Richter (1706690 in FM 2008, not in FM13) / his twin Simon (2026-12-29)
+            (2338586742368812690, 36016910)}      # Panagiotis Papadopoulos of Akratitos (687090 in CM 03/04) / another one with his birth
+                                                  # date, at Panaigialeios from 2001 to 2011 (2026-12-30)
 FILE_SHIFT = 20                                   # file birth dates = real + 20 years (2003/04 as 2023/24)
 
 

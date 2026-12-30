@@ -8,7 +8,7 @@ import re
 
 from fmretro import db_profile as DB
 from retro2003.layer.persons import ORPHAN_ABSENT, added_players, norm
-from retro2003.layer.records import ADDR_ID, DELE_ID, MULT, UID_RE
+from retro2003.layer.records import ADDR_ID, DELE_ID, MULT, PTYP_ID, UID_RE, prop_id
 
 
 def merge_orphan_duplicates(country, out, stats):
@@ -87,7 +87,8 @@ def move_records(out, move, props, stats, label):
     """Records of each person u of move go to move[u]: properties the target lacks are moved (uid rewritten;
     row deletes and the creation record dropped), the rest dropped.
     Moved records go after the target's last record (its ADDR comes late in the file: records before it
-    name a person that does not exist yet and FM24 skips them silently - user 2026-12-12, Aldair / Cafu)."""
+    name a person that does not exist yet and FM24 skips them silently - user 2026-12-12, Aldair / Cafu).
+    The type of a coach does not go to a player: FM24's coach Frantzeskos made the player of 2003 staff (Greece, 2026-12-30)."""
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
                      r'<unsigned id="property" value="(\d+)"')
     kept, moved = [], collections.defaultdict(list)
@@ -100,6 +101,9 @@ def move_records(out, move, props, stats, label):
         if (prop in props[move[u]] or 'lsop" value="2"' in r or prop == "1094992978"
                 or u in EMPTY_PERSONALITY and prop in PERSONALITY_IDS):
             stats[f"{label}: record dropped (the kept person has it)"] += 1
+            continue
+        if prop == PTYP_ID and 'id="new_value" value="1"' in r and prop_id("PCAB") in props[move[u]]:
+            stats[f"{label}: type of a coach not given to a player"] += 1
             continue
         moved[move[u]].append(r.replace(f'<large id="db_unique_id" value="{u}"/>',
                                         f'<large id="db_unique_id" value="{move[u]}"/>', 1))
@@ -214,6 +218,18 @@ SAME_PERSON = {
     4289948061779008796: 459747668031487592,    # Peter Nymand / Nymann, B 93
     8226520926916344114: 92922551456931028,     # Morten Olsen, coach of the national team (601383): born 1947 / 1949, his real year
     1952079341161857103: 1100218,               # Tom Prahl, manager of Malmö FF: the base id has FM24's name and lists, CM 03/04's and FM13's id
+    # Greece, before its first import (user, 2026-12-30): FM24's coach under the base id and the player the port created again; CM 03/04 has the
+    # player under that same id, with the copy's birth date, club, CA and PA. Kept: the player
+    114695: 2657651865472892084,                # Kostas Frantzeskos, Aris
+    675282: 3010814927386755469,                # Anastasios "Soulis" Papadopoulos, Proodeftiki: no player in the port
+    690217: 3583791615104565369,                # Miodrag Medan, Ilysiakos
+    2008286: 3608590661782388853,               # Giorgos Georgiadis, Ilysiakos
+    688108: 3700453823109299403,                # Andreas Drenova, Chalkidona: Endrit from FM 2008 on, the same id and birth date
+    1979564344335828606: 2988890416334142779,   # Paraskevas Antzas: Panathinaikos → Olympiakos, as in CM 03/04 and in the dropped one's own career
+    # Greece, found by the table of pairs (2026-12-30): one birth date and one id in the other games for the two copies
+    675773: 796936625498407090,                 # Panagiotis Bartzokas, Panathinaikos: FM24's coach and the player, as the ones above
+    520841408771950207: 3695546144368786548,    # Michalis Kapsis: Panathinaikos → AEK, as in CM 03/04 and in the dropped one's own career; it moves
+    2471435861773417624: 2928537596106948829,   # Michalis Tzorbatzakis: Kallithea (from 2004) → Irodotos, his club of 2003 in FM13
 }
 
 

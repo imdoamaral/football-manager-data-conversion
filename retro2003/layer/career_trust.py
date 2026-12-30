@@ -1,7 +1,7 @@
 """
 career_trust.py
 One criterion of trust for the seasons before 2003/04, in place of the four rules of one_career.py's first stage (pilot of Denmark, 2026-12-29).
-Adopted for Denmark only (user, 2026-12-29: one_career.PILOT); the finished countries keep the steps.
+Adopted for Denmark (user, 2026-12-29) and Greece (user, 2026-12-30): one_career.PILOT; the other countries keep the steps.
 
   who is heard   a source speaks for a player whose career the file lacks, or with whom it has a season with games in common and the same club in
                  most of the years both have. FM13, FM 2008, CM 03/04: this order decides between equal voices

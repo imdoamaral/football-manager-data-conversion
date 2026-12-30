@@ -75,6 +75,12 @@ class Checks(unittest.TestCase):
         self.assertEqual(pairs(182, 67082860), [])              # two persons with one name, as Miguel Ángel
         self.assertEqual(pairs(174, 4200572), [])               # one club: the check of the squads
 
+    def test_one_person_at_two_clubs_without_a_city(self):
+        """Tzorbatzakis (Irodotos) and Tzormbatzakis (Kallithea): one copy has no birth city, 2026-12-30."""
+        records = self.player(PERSON, "Michalis", "Tzorbatzakis", 180, 687625) + self.player(PERSON * 2, "Michalis", "Tzormbatzakis", 180, 129661)
+        records = [r for r in records if not (f'value="{PERSON * 2}"' in r and f'property" value="{int.from_bytes(b"Pcbi", "big")}"' in r)]
+        self.assertEqual(Q.copies_at_two_clubs(Q.read(records)[1]), [(PERSON, PERSON * 2)])
+
     def test_player_without_identity(self):
         self.assertEqual(Q.without_identity(Q.read(self.player(PERSON, "Ángel", None, 183, 1775))[1]), [PERSON])
         self.assertEqual(Q.without_identity(Q.read(self.player(PERSON, "Ángel", "Amarilla", 183, 1775))[1]), [])

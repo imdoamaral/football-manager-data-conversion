@@ -37,8 +37,8 @@ Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot
 **OPEN, nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
-**Careers by one criterion of trust: adopted for Denmark only (user, 2026-12-29); the finished countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
-the log. To be seen in the game with Denmark's next import, before any other country takes it.
+**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece (user, 2026-12-30); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+the log. The version with the years corrected is right in Greece's day-one save (1,017 careers of 1,017); Denmark's import is pending.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
 **England: confirmed in the game (user, 2026-12-26).** Imported file: 638,331 records, no failed change in the editor, merged, day-one save
@@ -70,9 +70,16 @@ has them (Porto 2, Benfica 10, Sporting 9, Salgueiros 12, Alverca 99); captains 
 Divisions approved by the user (`rosters/sweden.json`, 16 / 16 / 16 + 16 / 14 x 6). Known leftovers: 82 clubs of the Division 2 with fewer than 18 players (30 with none), 42 without a goalkeeper; Danijel Milovanovic without a club history.
 23 persons at Swedish clubs are still in files split before (Spain 10, Brazil 9, England 3, Portugal 1): split those countries again before their next import, or they are in two files.
 
+**Greece: imported, merged, day-one save against the file (user, 2026-12-30; log, end); Denmark's new XML stays pending.** Imported file: `greece_fm24_career_trust_2026-12-30.xml`; `_final` has one correction more (Panathinaikos as
+rival of AEK, Olympiacos and PAOK; Alexandropoulos' club). Leftovers: 70 clubs of the C Division have fewer than 18 players, 24 clubs no goalkeeper. England's next build gives Bury two players back (Barrass, Kazim-Richards).
+
+**Champions after 2003/04 out in every country (user, 2026-12-30), in the code and the data, in Greece's XML only:** about 600 rows more in the ten built files, each in its next build (log, end). Greece's import had no failed change in the competitions, and its day-one save has none of those champions.
+
 **Order of countries** (user, 2026-12-25): by persons at a club of the country's divisions, descending (France, Germany,
 Argentina, Portugal...). No size cutoff: every country with an active league in the 2003/04 database gets its own file; the
 others go to "rest of the world" (user, 2026-12-25).
+Next: **Scotland** (1,249 persons at its clubs), not started; the user starts it in a session of its own (2026-12-30). The ids of the four divisions (45 to 48; 12 / 10 / 10 / 10 clubs in FM24) and the three cups are confirmed; the Lowland
+League (61063387) and the Highland League (61006615) are not. First step: divisions and squads ([new_country.md](new_country.md)).
 
 **Rules in force**
 - A change of a rule updates code, pages and checks, tested on the last file; the XML is built when the user is about to evaluate a country (user 2026-12-26).

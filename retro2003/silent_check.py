@@ -21,8 +21,10 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a player at a club with no name, or whose contract ends before the game starts
     - an attribute of 100 or more: a typing error the game does not cut to 20 but reads as another number (Paul Ince, leadership 199 -> 16)
     - a position of a person who is no player (Gerhard Glogowski), a change of a second nation written twice (Martin Przondziono): they fail in the editor
+    - a person written as staff who has a CA: a player joined with FM24's coach (Frantzeskos, Greece, 2026-12-30)
     - an achievement at or against a club FM24 lacks: the row stays empty and its later changes fail (André Cunha, 2026-12-29)
     - trained at a club FM24 lacks: the same (Filip Apelstav, Sweden, 2026-12-29)
+    - a contract or a rival at a club FM24 lacks: a stand-in of the port (Alexandropoulos and Panathinaikos' rivals, Greece, 2026-12-30)
     - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
@@ -43,7 +45,10 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a personality that is not the one of the most recent game that has the person (Tevez; layer.personality)
     - positions the editor would change because of their order or values: a false natural centre back or goalkeeper (Rooney)
     - a club history row of a season after 2003 (Napoli's and Sora's later rows)
+    - a champion after 2003/04 in a competition of the country whose history the file neither deletes nor clears (Serie C1 until 2014 in
+      Italy's day-one save, 2026-12-30)
     - a delete of a club's season the editor refuses: another orde than FM24's row, or a position over 127 (Atlético de Rafaela 2013)
+    - a created player without any contract record whom CM 03/04 has at a club: at no club in the game (Sotiris Kyrgiakos, 2026-12-30)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
     - career rows at a club FM24 lacks whose name is that of a club of the rosters json: a row without a club in the game (Fermana)
     - an injury proneness other than the source of his birth date gives: FM13's for those born in 1984 or later, FM 2008's for the
@@ -119,17 +124,20 @@ from retro2003.layer.created_legends import created_as_favourites, lost as lost_
 from retro2003.layer.records import PACL_ID, deleted_persons, prop_id
 from retro2003 import fm24_club_history as C24
 from retro2003 import fm24_club_relations as FR
+from retro2003 import fm24_comp_history as CH
 from retro2003.fm24_club_links import linked_clubs
 from retro2003.fm24_club_relations import ROW
 
 RETIRED = f'"property" value="{prop_id("Cren")}"'
 MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
 ADDR = 1094992978                 # creation of an entity
+FILE_YEARS = 20                   # from a real date to the file's
 MIN_SQUAD = 18
 FOREIGN_SQUAD = 11       # the country's own players abroad are fewer at one club: 4 at most in the four files
 GAME_START = (2023, 7, 1)
 LAST_SEASON = 2003
 MAX_DROP = 0.5
+CM_PERSONS = "output/extract/cm0304/persons.json"          # fmretro/readers/cm0304.py
 EXTRACT_CLUBS = "output/extract/fm13/clubs.json"          # names of clubs FM24 no longer has (fmretro/readers/fm13.py)
 COMMON_WORDS = {"calcio", "club", "nuova", "aquila", "sporting", "football", "united", "city", "town", "clube", "esporte", "deportivo", "real", "atletico"}
 CLUB_RECORD = re.compile(r'database_table_type" value="3"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
@@ -187,15 +195,16 @@ def alike(a, b):
 
 
 def copies_at_two_clubs(persons: dict[int, dict[str, str]]) -> list[tuple[int, int]]:
-    """Pairs of players of two clubs with the same birth date and city, alike names and no different height: one person written twice by the
-    port (Jorge Fernandez, Calahorra / Corralejo, 2026-12-27). Miguel Angel, 1.86 and 1.82, are two persons."""
+    """Pairs of players of two clubs with the same birth date, alike names and no different height: one person written twice by the port
+    (Jorge Fernandez, Calahorra / Corralejo, 2026-12-27). Miguel Angel, 1.86 and 1.82, are two persons. The birth city is not asked: the
+    copies of Michalis Kapsis have two, one of Tzorbatzakis has none (Greece, 2026-12-30); the ten files of before gave no pair more."""
     born = collections.defaultdict(list)
     for u, p in persons.items():
         day = re.search(r'id="new_value" (day="\d+" month="\d+" year="\d+")', p.get("Pdob") or "")
-        city, club = value(p.get("Pcbi"), r'id="city" value="(\d+)"'), value(p.get("Pcti"), r'id="Ttea" value="(\d+)"')
-        if day and city and club and "PCAB" in p and "DELE" not in p:
+        club = value(p.get("Pcti"), r'id="Ttea" value="(\d+)"')
+        if day and club and "PCAB" in p and "DELE" not in p:
             name = " ".join(value(p.get(k)) or "" for k in ("Pfna", "Psna")).strip()
-            born[day[1], city].append((u, name, int(club) & NONE32, value(p.get("Phes"))))
+            born[day[1]].append((u, name, int(club) & NONE32, value(p.get("Phes"))))
     return [(u, v) for people in born.values() for i, (u, name, club, height) in enumerate(people)
             for v, other, club2, height2 in people[i + 1:]
             if club != club2 and alike(name, other) and (not height or not height2 or height == height2)]
@@ -613,6 +622,17 @@ def trained_at_absent_clubs(records: typing.Iterable[str], clubs: typing.Contain
     return dict(res)
 
 
+def at_absent_clubs(records: typing.Iterable[str], clubs: typing.Container[int]) -> dict[tuple[str, int], set[int]]:
+    """{(property, person or club): the clubs FM24 lacks} of the contracts (Pcti) and rivals (Crvc) that set one, or start from one."""
+    props, res = {prop_id("Pcti"): "Pcti", prop_id("Crvc"): "Crvc"}, collections.defaultdict(set)
+    for r in records:
+        m = re.search(r'db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
+        if m and m[2] in props:
+            named = r if props[m[2]] == "Crvc" else r.split('id="odvl"')[0]         # the old club of a contract is not compared by the editor
+            res[props[m[2]], int(m[1])] |= {int(c) & NONE32 for c in re.findall(r'id="(?:Ttea|Cclu)" value="(\d+)"', named) if int(c) & NONE32 not in clubs}
+    return {k: v for k, v in res.items() if v}
+
+
 # one common name and birth date, two persons: Miguel Ángel González Álvarez and Miguel Ángel Martín Tejedor (Spain)
 TWO_PERSONS = {frozenset((1197569508420000962, 3708947258460774932))}
 
@@ -622,6 +642,47 @@ def without_nationality(records: list[str], persons: dict[int, dict[str, str]]) 
     day-one save (Portugal 20, Argentina 38 persons, 2026-12-29). A person of the port without one is English in the game (Kenny Pavey)."""
     again = {int(re.findall(r'id="db_unique_id" value="(\d+)"', r)[-1]) for r in records if f'"property" value="{ADDR}"' in r[:400]}
     return [u for u in sorted(again) if u % MULT == 0 and "PCAB" in persons.get(u, {}) and "Pnti" not in persons[u]]
+
+
+def without_contract(records: typing.Iterable[str], persons: dict[int, dict[str, str]]) -> list[int]:
+    """Created players without any contract record: at no club in the game (Sotiris Kyrgiakos and Pantelis Konstantinidis, Panathinaikos, 2026-12-30)."""
+    created = {int(re.findall(r'id="db_unique_id" value="(\d+)"', r)[-1]) for r in records if f'"property" value="{ADDR}"' in r[:400]}
+    return [u for u, p in persons.items() if u in created and "PCAB" in p and "DELE" not in p and "Pcti" not in p]
+
+
+def lost_contracts(records: typing.Iterable[str], persons: dict[int, dict[str, str]], cm: dict[str, dict]) -> dict[int, int]:
+    """{created player without a contract: his club in CM 03/04}, the same person by names and birth date. A player without a club there too had none
+    in 2003 (Luis Islas)."""
+    players, res = without_contract(records, persons), {}
+    if not players:
+        return res
+    clubs = collections.defaultdict(set)
+    for v in cm.values():
+        if v.get("club") and v.get("dob") and v.get("type") in (2, 3):
+            clubs[v["dob"]].add((" ".join(v[k] or "" for k in ("Pfna", "Psna", "Pcna")), v["club"]))
+    for u in players:
+        day = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', persons[u].get("Pdob") or "")
+        if day:
+            name = " ".join(value(persons[u].get(k)) or "" for k in ("Pfna", "Psna", "Pcna"))
+            born = f"{int(day[3]) - FILE_YEARS}-{int(day[2]):02d}-{int(day[1]):02d}"
+            found = {club for other, club in clubs[born] if alike(name, other)}
+            if len(found) == 1:
+                res[u] = found.pop()
+    return res
+
+
+def players_as_staff(records: typing.Iterable[str]) -> list[int]:
+    """Persons whose last type (Ptyp) is 1, no player, and who have a CA of a player."""
+    kinds, able = {}, set()
+    for r in records:
+        for prop in ("Ptyp", "PCAB"):
+            if f'"property" value="{prop_id(prop)}"' in r[:400]:
+                u, new = int(re.search(r'db_unique_id" value="(\d+)"', r)[1]), re.search(r'id="new_value" value="(\d+)"', r)
+                if new and prop == "Ptyp":
+                    kinds[u] = new[1]
+                elif new and int(new[1]):
+                    able.add(u)
+    return [u for u, kind in kinds.items() if kind == "1" and u in able]
 
 
 def names_misread(saved: dict[str, list], known: dict[str, dict]) -> list[str]:
@@ -945,6 +1006,9 @@ def main():
         found["achievement of a club FM24 lacks: its row fails"].append(f"{who(u)}: club {', '.join(map(str, sorted(absent)))}")
     for u, absent in trained_at_absent_clubs(records, installed_clubs()).items():
         found["trained at a club FM24 lacks: the row stays empty"].append(f"{who(u)}: club {', '.join(map(str, sorted(absent)))}")
+    for (prop, u), absent in at_absent_clubs(records, installed_clubs()).items():
+        owner = who(u) if prop == "Pcti" else f"rivals of club {u & NONE32}"
+        found["contract or rival at a club FM24 lacks: later changes fail"].append(f"{owner}: club {', '.join(map(str, sorted(absent)))}")
     for u, day in impossible_dates(records):
         found["date that does not exist"].append(f"{who(u)}: {day}")
     for club, prop, u in relations_against_the_rule(country, [r + "\n\t\t</record>" for r in records]):
@@ -955,6 +1019,13 @@ def main():
         found["season of the port lost"].append(f"{who(u)} ({u}): {', '.join(f'{year} (club {club})' for year, club in seasons)}")
     for u, year in after_last_season(records).items():
         found[f"club history row after {LAST_SEASON}"].append(f"{who(u)}: {year}")
+    with open(CM_PERSONS, encoding="utf-8") as f:
+        for u, club in lost_contracts(records, persons, json.load(f)).items():
+            found["created player without a contract, at a club in CM 03/04"].append(f"{who(u)}: club {club}")
+    for u in players_as_staff(records):
+        found["player written as staff"].append(who(u))
+    for c, years in CH.left(country, records, CH.installed_rows()).items():
+        found["competition history: edition decided after the game starts"].append(f"{c}: {', '.join(map(str, years))}")
     for u, years in refused_history_deletes(country, records).items():
         found["club history delete the editor refuses: the season stays"].append(f"{who(u)}: {', '.join(map(str, years))}")
     if save:

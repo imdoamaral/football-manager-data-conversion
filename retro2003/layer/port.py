@@ -2,6 +2,7 @@
 port.py
 The records of the port's country file: which are left out and which are put in FM24's form.
 """
+import collections
 import datetime
 import functools
 import json
@@ -10,9 +11,10 @@ import re
 
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
+from fmretro.person_builder import Builder
 from retro2003.layer.port_history import unnamed_history_operations
 from retro2003.layer.records import (ADDR_ID, COPY_ID, DELE_ID, MULT, PACL_ID, PBNL_ID, PLHS_ID, PNRS_ID, PROP_RE, PWES_ID, RID_RE, UID_RE,
-                                     olvl_block, port_history_to_fm24, port_pnrs_to_fm24)
+                                     olvl_block, port_history_to_fm24, port_pnrs_to_fm24, prop_id, to_fm24)
 
 ODVL_DATE_RE = re.compile(r'<date id="odvl" day="(\d+)" month="(\d+)" year="(\d+)"')
 
@@ -20,6 +22,14 @@ ODVL_DATE_RE = re.compile(r'<date id="odvl" day="(\d+)" month="(\d+)" year="(\d+
 # port's game, but its data are the base person's records, which the delete would drop. Kept alive under the base id
 # instead (Spain 2026-12-22). Casillas 6700151 has a COPY too, but the port creates him again with full data
 COPIED_PERSONS = {1123}             # Luis Enrique (Barcelona) → copy 3104255797705221695
+
+
+# created players the port leaves without any contract: {uid: (club, joined, end)}, CM 03/04's; the FM19 original has the same club and end for the
+# first two (Greece, 2026-12-30; none in the ten countries before it, silent_check looks for them)
+LOST_CONTRACTS = {1588095203721657864: (983, "2001-07-01", "2005-06-30"),        # Sotiris Kyrgiakos, Panathinaikos
+                  2720781365048417400: (983, "2002-07-01", "2005-06-30"),        # Pantelis Konstantinidis, Panathinaikos
+                  2743841839031565941: (129705, "2003-07-01", "2008-06-30")}     # Kostas Koutroubis, Patraikos
+REAL_TO_FILE = 20                                                                # years from a real date to the file's
 
 
 @functools.lru_cache(maxsize=None)
@@ -114,3 +124,47 @@ def port_record(rec, olvl19, layer_cleared, stats, ach_cleared=frozenset(), dele
     if mp and mp.group(1) == PNRS_ID:
         return port_pnrs_to_fm24(rec, stats)
     return port_history_to_fm24(rec)
+
+
+def lost_contracts(records: list[str], stats: collections.Counter) -> list[str]:
+    """The contracts of LOST_CONTRACTS after the creation record of the player, unless the port has one."""
+    pcti = f'"property" value="{prop_id("Pcti")}"'
+    has = {int(UID_RE.search(r).group(1)) for r in records if pcti in r[:400]}
+    out = []
+    for r in records:
+        out.append(r)
+        uid = int(UID_RE.findall(r)[-1]) if f'value="{ADDR_ID}"' in r[:400] else None
+        if uid in LOST_CONTRACTS and uid not in has:
+            club, *dates = LOST_CONTRACTS[uid]
+            joined, end = (f"{int(d[:4]) + REAL_TO_FILE}{d[4:]}" for d in dates)
+            b = Builder(uid)
+            b.ref("Pcti", "Ttea", club)
+            b.date("Pcjd", joined)
+            b.date("Pcex", end)
+            out += [to_fm24(x) for x in b.out]
+            stats["contract the port lost written"] += 1
+    return out
+
+
+def creation_first(records: list[str], stats: collections.Counter) -> list[str]:
+    """Every creation record (ADDR) before the first record of its person. In Greece's file the port writes ethnicity, hair and skin of 77
+    created persons before it, and the merge would not have them (PERSON CHECK, 2026-12-30); in the ten countries before it, none."""
+    first, late = {}, {}
+    for n, r in enumerate(records):
+        if f'value="{ADDR_ID}"' in r[:400]:
+            uid = UID_RE.findall(r)[-1]
+            if uid in first:
+                late.setdefault(uid, n)
+        elif '"database_table_type" value="1"/>' in r[:120]:
+            first.setdefault(UID_RE.search(r).group(1), n)
+    if not late:
+        return records
+    stats["creation record moved before the person's first record"] += len(late)
+    before, moved = {first[uid]: records[n] for uid, n in late.items()}, set(late.values())
+    out = []
+    for n, r in enumerate(records):
+        if n in before:
+            out.append(before[n])
+        if n not in moved:
+            out.append(r)
+    return out

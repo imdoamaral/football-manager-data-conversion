@@ -12,7 +12,7 @@ not depend on each other and can run in parallel.
 | Competition and nation ids, confirmed in the editor | `COMP_NATION` / `NNAT_NATION` in `fmretro/nations.py`; [ids_confirmed.md](ids_confirmed.md); candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) | the split cannot run |
 | Club list per division (`fm24`, `target`, `dropped`, `names`...) | `reference/2003/rosters/<country>.json` | divisions are not reconciled and several readers stop |
 | The nation's id, its reputation when it is to change | `reference/2003/nations/<country>.json` | the build stops |
-| 2022/23 competition history exported from the editor | `reference/2003/comp_history/<country>_2022-23.xml` | not needed with `retro2003.fm24_comp_history` (below); else the last season's rows stay, to delete by hand |
+| 2022/23 competition history exported from the editor | `reference/2003/comp_history/<country>_2022-23.xml` (Italy, Spain) | nothing: `retro2003.fm24_comp_history` (below) has the season too |
 
 Rosters: the top divisions come from the saves' club lists, the ones below from the port's `Cdvi` records. A vacancy
 is filled by a decision the json records in `_rule`, provisional until the user reviews it. Countries whose season is
@@ -37,10 +37,9 @@ Countries already built stay as they are (Italy's Torino and Palermo follow the 
 **Clubs extinct in FM24** (2026-12-29; every new country): `silent_check` lists the clubs of the divisions FM24's installed database has as extinct and the file does not bring back; they go to `revived` in the rosters json. First look for the
 same club under another id or name (Chievo → F.C. Clivense): it may have closed and opened again; both alive at once is the user's decision.
 
-The competition history deletes read `output/2003/src/<country>_save_comp_history.json`, written by
-`python -m fmretro.fm21_club_history "<FM21-format save>" <country> "<FM24 save>"` (Italy and Spain have it from the 2001/02
-work). Without an FM21-format save: `python -m retro2003.fm24_comp_history <country>`, after the split, reads the rows from the installed
-FM24 database, 2022/23 included, so that neither a save nor the editor export is needed (Brazil).
+The competition history deletes read `output/2003/src/<country>_save_comp_history.json`, written by `python -m retro2003.fm24_comp_history <country>` after the split, from the installed FM24 database, for
+every country (user, 2026-12-30). It takes every competition of the country in `COMP_NATION`, not only those the port edits; a competition missing there keeps its later champions.
+`fmretro.fm21_club_history` writes the same file from an FM21-format save: not for a country of 2003/04.
 
 The national team's results after 2003 are read the same way, for every country and before the layer:
 `python -m retro2003.fm24_national_history <country>`.
@@ -105,7 +104,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark (Denmark 1 club, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece (Denmark 1 club, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 

@@ -36,7 +36,12 @@ from fmretro.readers.fm08 import DEFAULT_DB, OUTFIELD, both, careers
 
 MULT = 2 ** 32 + 1
 # pairs the rules miss (2026-12-24): Ricardo Oliveira's day / month differ
-CONFIRMED = {3810701665134493203: 308379}
+CONFIRMED = {3810701665134493203: 308379,
+             # Greece (2026-12-30): the id CM 03/04 has at the same club with the file's birth date; FM 2008 has another day or month
+             2338586742368812690: 687090,         # Panagiotis Papadopoulos, Akratitos
+             343436113955044678: 689474,          # Antonis Konstantoulakis, Ergotelis
+             703260781727497595: 689556,          # Kostas Mantzios, Giannena
+             1474499950171962938: 690415}         # Eugene Onuora = Onuora Gimbo, Panachaiki
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 

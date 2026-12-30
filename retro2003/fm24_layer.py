@@ -11,7 +11,7 @@ Usage: python -m retro2003.fm24_layer <country> [--club <team id> | --uids <id o
     --balance-players: with the OPTIONAL balancing of extras/player_balancing (rule of thirds, CA / PA of young
     players); without it the players keep the retro database's values
     --career-trust / --one-career / --career-steps: the careers decided once per player by one criterion of trust (layer/career_trust.py; default of
-    one_career.PILOT, adopted for Denmark by the user on 2026-12-29), once per player by the steps' rules, or by the steps (every other country)
+    one_career.PILOT, adopted for Denmark and Greece by the user, 2026-12-29 and 30), once per player by the steps' rules, or by the steps (every other country)
     --club: a small TEST file instead (e.g. 1100 Roma): the country file's records of the persons whose
     current club (last Pcti) is that team, their creation (ADDR) records, then their layer records - one XML
     to open over the default FM24 database (the layer alone fails there: the port's created persons do not
@@ -72,7 +72,7 @@ from retro2003.layer.career_gaps import fill_career_gaps
 from retro2003.layer.installed_careers import complete_careers
 from retro2003.layer.shifted_years import right_years
 from retro2003.layer.careers import cm0304_careers, fm13_careers_of_empty, fm13_careers_of_late, installed_clubs
-from retro2003.layer.port import port_file, port_record
+from retro2003.layer.port import creation_first, lost_contracts, port_file, port_record
 from retro2003.layer.persons import ORPHAN_ABSENT
 from retro2003.layer.identity import create_absent_persons, fix_person_refs, fix_surnames, identity_records, persons_without_creation
 from retro2003.layer.duplicates import merge_orphan_duplicates, merge_port_duplicates
@@ -86,7 +86,7 @@ from retro2003.layer.affiliations import reserve_team_links
 from retro2003.layer.base_lists import (days_in_nation_clears, deletes_only_lists_to_clear, drop_low_reputations, drop_ops_on_empty_lists,
                                         favourite_club_duplicates, fm24_list_clears, language_ops_after_clear, retired_number_deletes)
 from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, late_person_refs_last, nation_records,
-                                        national_history_deletes, olvl_large_refs, successor_refs)
+                                        national_history_deletes, olvl_large_refs, rivals_unchanged, successor_refs)
 from retro2003.layer.fields import (attribute_reset, contract_ends, contract_expiry_odvl, contract_leftovers, drop_impossible_body,
                                     fill_lost_fields, pa_below_ca, positions_complete, save_attributes, unit_weights,
                                     typed_feet)
@@ -103,7 +103,7 @@ def single_file(country: str, country_xml: str, port: Port, out: list, olvl19: d
     # the single file (user 2026-12-06: XMLs are opened over the default FM24 database, no .fmf first):
     # the country file's port records, history in the FM24 row form, then the layer (last record wins)
     base = [port_record(r, olvl19, layer_cleared, stats, ach_cleared, deleted) for r in port_file(country_xml)]
-    base = [r for r in base if r]
+    base = lost_contracts(creation_first([r for r in base if r], stats), stats)
     chst, chst_comps, chst_manual = comp_history_records(country, stats)
     n = len(base)
     base = [r for r in base if not (f'<unsigned id="property" value="{CHST_ID}"/>' in r
@@ -186,7 +186,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = drop_ops_on_empty_lists(out, stats)
     out += nation_records(country, stats)
     out += national_history_deletes(country, stats)
-    out = successor_refs(country, out, stats)
+    out = rivals_unchanged(successor_refs(country, out, stats), stats)
     out = olvl_large_refs(out, stats)
     out = csrs_fm19_base_ops(out, stats)
     out += extinct_records(country, stats)

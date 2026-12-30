@@ -32,7 +32,6 @@ automated check of the configured ids against the source and a save (`check_coun
 ### Pending IDs by nation
 | Country | What still needs confirmation in the editor |
 |---|---|
-| Greece | 3rd Division - North (level 3) — confirm whether it exists in the database |
 | Italy | Serie C/A = **43127172** (2026-12-05: 23127172 was a typo — absent from the MASTER and from both saves' competition tables; 43127172 is in both and in 153 MASTER rows) |
 | Other countries of CM 03/04 | Candidates read from the data: [ids_to_confirm.md](ids_to_confirm.md) |
 | Other countries | All IDs — no new nation should be generated without confirming the minimum required |
@@ -247,10 +246,19 @@ Serie C Group A = 43127172, B = 43127173, C = 43127174 (confirmed in the editors
 | Football League (2nd div) | 129651 | 2 |
 | Gamma Ethniki (generic) | 690094 | 3 |
 | Gamma Ethniki - South | 694365 | 3 |
-| Gamma Ethniki - North | **PENDING** | 3 — confirm whether it exists in the database |
 | Greek Cup | 129649 | cup |
 
-*Super cup and level 4 not confirmed — recommended, not required.*
+FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in the FM24 editor (user, 2026-12-30):
+
+| Competition (name in FM24) | ID | Level |
+|---|---|---|
+| Greek Super League 2 North | 36086001 | 2 |
+| Greek Super League 2 South | 36086002 | 2 |
+| Greek National C Division Group 1 | 36087243 | 3 |
+| Greek National C Division Group 2 | 36087244 | 3 |
+| Greek National C Division Group 3 | 36087245 | 3 |
+| Greek National C Division Group 4 | 36087246 | 3 |
+| Greek Super Cup | 130930 | super cup, extinct in FM24 |
 
 ## Competitions — Denmark
 | Competition | ID | Level |

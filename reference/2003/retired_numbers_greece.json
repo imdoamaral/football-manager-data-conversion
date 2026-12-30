@@ -1,0 +1,15 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat of the installed database, python -m retro2003.fm24_retired_numbers greece), those not valid in 2003/04 (user 2026-12-25 rule). en.wikipedia, read 2026-12-30. AEK 11: worn in 2004/05 by Leonidas Kampantais (squad table of the season), so retired later. Left as FM24 has them: PAOK 12 (the fans, 16 August 2000) and 17 (Panagiotis Katsouris, died in February 1998); Panathinaikos 13 (Gate 13, the fans): no year found, but nobody wears it in the squad tables of 2003/04 and 2004/05. The rows read at Kilkisiakos and Pontiakos Neas Santas (numbers 0, 134, 192) are no retired numbers",
+ "_whole_lists": [
+  "967"
+ ],
+ "967": [
+  {
+   "rsnp": null,
+   "rsnn": 11,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "worn in 2004/05: retired later"
+  }
+ ]
+}

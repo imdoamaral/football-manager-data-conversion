@@ -1,5 +1,9 @@
 {
  "_source": "623 Bury: the FM23 game has a new Bury (2000230152) that FM24 lacks (2026-12-26). 2003/04 division of every club in the FM24 tracked divisions (Premier League, Championship, League One, League Two, National League, National League North / South). target = the FM23 day-one save's club lists (the port's game; they match its Cdvi moves but for a few clubs); fm24 = the club lists of FM24's installed database (save with every league loaded). 5123054 / 5123055 = National League North / South, identified by their clubs (to confirm in the editor). Built 2026-12-25.",
+ "successor": {
+  "2000230152": 623
+ },
+ "_successor": "2000230152 = the same for Bury (Matt Barrass and Colin Kazim-Richards stay there; 2026-12-30)",
  "_rule": "As Italy and Spain, PROVISIONAL until the user reviews it: FM24 structure kept (20 / 24 x 6); FM24 clubs the port does not place leave the tracked divisions (null).",
  "fm24": {
   "11": [

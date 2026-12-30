@@ -47,7 +47,6 @@ class Step(typing.NamedTuple):
     optional: tuple[str, ...] = ()
     unjudged: tuple[str, ...] = ()        # read too, but a newer date says nothing
     only_with: str = ""                   # the step exists only for countries with this file
-    not_with: str = ""                    # ... without this file
     code: tuple[str, ...] = ()            # more files of its code than the module
 
     @property
@@ -88,8 +87,7 @@ STEPS = (
     Step("retro2003.fm24_club_links", "{c}", (ROSTER,), ("src/{c}_fm24_club_links.json",)),
     Step("retro2003.fm24_club_records", "{c}", (ROSTER,), ("src/{c}_fm24_club_records.json", LEGENDS)),
     Step("retro2003.fm24_club_relations", FM24_SAVE + " {c}", (ROSTER, LEGENDS), (RELATIONS,)),
-    # Italy and Spain have the rows of an FM21-format save and the editor's export instead (new_country.md, "Before")
-    Step("retro2003.fm24_comp_history", "{c}", (XML,), ("src/{c}_save_comp_history.json",), not_with=EDITOR_HISTORY),
+    Step("retro2003.fm24_comp_history", "{c}", (XML,), ("src/{c}_save_comp_history.json",)),
     # belongs to no country: made and imported once
     Step("retro2003.international", "", ("MASTER",), ("out/international_fm24.xml",),
          unjudged=("src/{c}_save_comp_history.json",)),
@@ -161,7 +159,7 @@ def date(moment: float) -> str:
 
 
 def applies(step: Step, country: str) -> bool:
-    return not (step.only_with and not exists(step.only_with, country) or step.not_with and exists(step.not_with, country))
+    return not step.only_with or exists(step.only_with, country)
 
 
 def outputs(step: Step, country: str) -> list[str]:

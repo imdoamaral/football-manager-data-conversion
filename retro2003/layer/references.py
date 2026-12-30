@@ -2,6 +2,7 @@
 references.py
 References between records: persons, clubs and nations the FM24 base lacks or numbers in another way; the records of the nations.
 """
+import collections
 import json
 import os
 import re
@@ -114,7 +115,8 @@ def successor_refs(country, out, stats):
     own records are left (they name nothing in FM24). "contract_successor": the extinct club is in FM24 as well, so the
     past stays with it and only the contracts go to the club that plays the 2003/04 season (Rushden & Diamonds)."""
     try:
-        rosters = json.load(open(DB.ref("rosters", f"{country}.json"), encoding="utf-8"))
+        with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
+            rosters = json.load(f)
     except FileNotFoundError:
         return out
     succ = rosters.get("successor") or {}
@@ -131,22 +133,45 @@ def successor_refs(country, out, stats):
                 stats["contracts of an extinct club → the club that plays its season"] += 1
     if not succ:
         return out
+    # a club the port created has a random high half: its large is not id x MULT (2000230155, Panathinaikos' stand-in, 2026-12-30)
+    larges = {old: {old_uid} for old, old_uid in ((int(o), int(o) * MULT) for o in succ)}
+    for r in out:
+        for v in re.findall(r'<large id="(?:Ttea|Cclu|team|club)" value="(\d+)"', r):
+            if int(v) & 0xFFFFFFFF in larges:
+                larges[int(v) & 0xFFFFFFFF].add(int(v))
     res = []
     for r in out:
         r2 = r
         for old, new in succ.items():
             old, new = int(old), int(new)
-            if str(old) not in r2 and str(old * MULT) not in r2:
+            if str(old) not in r2 and not any(str(v) in r2 for v in larges[old]):
                 continue
             head = re.search(r'<large id="db_unique_id" value="(\d+)"', r2)
             if head and int(head.group(1)) == old * MULT:
                 continue
-            r2 = re.sub(rf'(<large id="(?:Ttea|Cclu|team|club)" value="){old * MULT}("/>(\s*<integer id="DBID" value="){old}")?',
-                        lambda m: f'{m.group(1)}{new * MULT}"/>' + (f'{m.group(3)}{new}"' if m.group(2) else ""), r2)
+            r2 = re.sub(rf'(<large id="(?:Ttea|Cclu|team|club)" value=")(?:{'|'.join(map(str, sorted(larges[old])))})("/>(\s*<integer id="DBID" value="){old}")?',
+                        lambda m: f'{m.group(1)}{new * MULT}' + (f'"/>{m.group(3)}{new}"' if m.group(2) else ""), r2)       # without a DBID the end stays
             r2 = re.sub(rf'(<integer id="(?:Ttea|Cclu|team|club)" value="){old}"', rf'\g<1>{new}"', r2)
         if r2 != r:
             stats["references to clubs absent from FM24 → successor"] += 1
         res.append(r2)
+    return res
+
+
+def rivals_unchanged(out: list[str], stats: collections.Counter) -> list[str]:
+    """Without the rival rows (Crvc) that set the club the row already has. The port turns the rival Panathinaikos into its stand-in 2000230155
+    and back; with the stand-in, which FM24 lacks, the way back failed for AEK, Olympiacos and PAOK (Greece's import, 2026-12-30), and
+    `successor_refs` leaves both changes with Panathinaikos on the two sides."""
+    crvc, club = f'"property" value="{prop_id("Crvc")}"', re.compile(r'id="Cclu" value="(\d+)"')
+    res = []
+    for r in out:
+        if crvc in r[:400] and 'id="lsop" value="1"' in r:
+            new, _, old = r.partition('<record id="olvl">')
+            now, before = club.search(new), club.search(old)
+            if now and before and int(now[1]) & 0xFFFFFFFF == int(before[1]) & 0xFFFFFFFF:
+                stats["rivals: change to the club the row has dropped"] += 1
+                continue
+        res.append(r)
     return res
 
 

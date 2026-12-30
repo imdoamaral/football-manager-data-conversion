@@ -20,6 +20,17 @@ KIT_COLOURS = ("ksfg", "ksbg", "ksou", "nmcl", "nmoc")
 KIT_PARTS = ["1", "2", "3", "4", "5"]
 
 
+def kit_value(col: str, head: str) -> str | tuple[int, ...]:
+    """The new value of a kit edit. A colour is a signed ARGB integer, or a colour element (Greece: 27 of the port's 31 edits, 2026-12-30)."""
+    colour = re.search(r'<colour id="value" red="(\d+)" green="(\d+)" blue="(\d+)"', head)
+    if colour:
+        return tuple(int(x) for x in colour.groups())
+    number = re.search(r'<integer id="value" value="(-?\d+)"', head)
+    if not number:
+        raise ValueError(f"kit edit of {col}: expected an integer or a colour as the new value, found {head[-300:]}")
+    return tuple(int(number.group(1)) >> k & 255 for k in (16, 8, 0)) if col in KIT_COLOURS else number.group(1)
+
+
 def rebuild_kits(country, out, stats):
     """Club kits (Tko1 home, Tko2 away): the port edits single cells of FM23's kit rows, FM24's rows differ and
     every edit fails (user's Brazil import 2026-12-22: ~740 failures). Each edit's olvl holds the whole row, so the
@@ -45,9 +56,7 @@ def rebuild_kits(country, out, stats):
                         else None if t == "null" else re.search(r'value="(-?\d+)"', a).group(1)
             col = fourcc(re.search(r'<record id="new_value">\s*<unsigned id="id" value="(\d+)"', head).group(1))
             assert col in row, col
-            v = re.search(r'<integer id="value" value="(-?\d+)"', head).group(1)
-            if col in KIT_COLOURS:                       # a colour set is a signed ARGB integer
-                v = tuple(int(v) >> k & 255 for k in (16, 8, 0))
+            v = kit_value(col, head)
             if row in rows:
                 rows[rows.index(row)] = {**row, col: v}
             else:
@@ -399,9 +408,8 @@ def club_history_records(country, base, stats):
 
 
 def comp_history_records(country, stats):
-    """Competition history (chst): deletes of the FM24 rows after the 2002/03 season, read from the FM24 save
-    (fmretro.fm21_club_history → output/2003/src/<country>_save_comp_history.json: every FM24 row
-    from 2001/02 on; 2022/23 rebuilt from the league history where the top three are known). The port's own
+    """Competition history (chst): deletes of the FM24 rows after the 2002/03 season, read from its installed
+    database (retro2003.fm24_comp_history → output/2003/src/<country>_save_comp_history.json). The port's own
     deletes are FM19 rows (chsy = chey = year, chtf 0) and miss FM24's (season start = year - 1, chtf 4):
     Juventus 2004/05, 2011/12, 2014/15, 2015/16 and Napoli 2022/23 survived the Italy import (2026-12-08).
     Returns (records, competition uids whose port deletes are replaced, rows left to the user)."""

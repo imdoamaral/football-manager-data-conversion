@@ -165,8 +165,14 @@ COMP_NATION = {
     690094: "greece",     # Gamma Ethniki (generic)          (level 3)
     694365: "greece",     # Gamma Ethniki - South            (level 3)
     129649: "greece",     # Greek Cup
-    # TODO: confirm in the editor — Gamma Ethniki - North (level 3), if it exists in the database
-    # Super cup and level 4 not confirmed — recommended, not required
+    # FM24's own divisions, confirmed in the FM24 editor (user, 2026-12-30)
+    36086001: "greece",   # Super League 2 North             (level 2)
+    36086002: "greece",   # Super League 2 South             (level 2)
+    36087243: "greece",   # National C Division Group 1      (level 3)
+    36087244: "greece",   # National C Division Group 2      (level 3)
+    36087245: "greece",   # National C Division Group 3      (level 3)
+    36087246: "greece",   # National C Division Group 4      (level 3)
+    130930: "greece",     # Greek Super Cup (extinct in FM24)
     # Brazil (IDs confirmed in the editor)
     102423: "brazil",     # Brasileirão Série A              (level 1)
     107191: "brazil",     # Brasileirão Série B              (level 2)

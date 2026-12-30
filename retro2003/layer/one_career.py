@@ -5,7 +5,7 @@ Denmark; user, 2026-12-29). All the rows of a player, the file's and each source
 memory; only the differences from the file's rows are written, once, at the end of the build. The other countries keep the steps.
 
 Stage 1, here: the rules are those of the steps, in their order, so that the records are the same (tests/test_one_career.py; proved on the
-files of every country, log 2026-12-29). Stage 2 (career_trust.py), adopted for Denmark, has one criterion in place of theirs. The legends and
+files of every country, log 2026-12-29). Stage 2 (career_trust.py), adopted for Denmark and Greece, has one criterion in place of theirs. The legends and
 favourites of the clubs see only the careers they saw before: for_the_lists.
 """
 import collections
@@ -24,7 +24,7 @@ from retro2003.layer.lists import _list_effect, replay_history
 from retro2003.layer.persons import added_players
 from retro2003.layer.records import ADDR_ID, MULT, PLHS_ID, clear_record, deleted_persons, fourcc, to_fm24
 
-PILOT = {"denmark"}                                             # with the criterion of trust (user, 2026-12-29); the finished countries stay as they are
+PILOT = {"denmark", "greece"}                                   # with the criterion of trust (user, 2026-12-29 and 2026-12-30); the other countries stay as they are
 Row = dict[str, typing.Any]
 Season = tuple[int, int, int | None, int | None]               # (year, club, games, goals)
 UNKNOWN = 255
