@@ -28,6 +28,9 @@ contradicts (list: `silent_check`, "by one source, to look at"); Tengbjerg's fai
 **OPEN, careers of the finished countries:** the new checks find seasons in another year by two sources for 102 players (433 seasons; England 30, Italy 20, Brazil 17, Spain 12) and 48 with one season at two clubs (England 22). Nothing changed there: they keep the old steps until the user decides
 whether they take the criterion of trust, each with its next import.
 
+**LATER, a batch of two countries (user, 2026-12-29):** two small countries in ONE XML, so one import, one merge and one day-one save for both. Only after two countries in a row are clean: no new kind of error and no change of shared code, up to
+their day-one saves. Denmark does not count. Not tried yet; also a rehearsal for the single file of the end of the project.
+
 **OPEN, several countries in one game:** the merged databases cannot be used together (each repeats the Empty Database's deletes). The countries have to be joined BEFORE one single merge; for the single file of the end of the project.
 Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot of 322 (the port's; not repaired, as Ince's), two clubs called FC Nordjylland (the port brings the extinct one back).
 
@@ -121,3 +124,10 @@ others go to "rest of the world" (user, 2026-12-25).
 | Extend what can be read: the other FM versions, then the CM ones (each may have its own format; some files are encrypted) | main goal |
 | Focus (user): open a version's database and extract its data, and convert it. Using another FM to correct, update or balance values is secondary and optional | direction |
 | Tools on top of the readers (compare a player across versions, find missing young players) and perhaps an app over the user's own installed files | optional, future |
+
+## After the 2003/04 database is finished (user, 2026-12-29)
+
+**One command per country**, `python -m retro2003.make_country <country>` (does not exist yet): runs what `STEPS` of `retro2003/stale_data.py` says is missing or old, in order, up to the XML and `silent_check`.
+- To solve: the paths of the FM23 and FM24 saves filled in by itself; the two builds of a new country (some readers read the first XML, a circle `stale_data` leaves out); stop at the first error.
+- Stays a decision of a person: ids confirmed in the editor, clubs of the divisions, captains, retired numbers, added players, doubtful pairs. One that is missing: the command stops and names the file of `reference/2003/` to fill in.
+- Test: a finished country gives the same records as its reference in `retro2003.baseline`.
