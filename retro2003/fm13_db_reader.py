@@ -30,8 +30,9 @@ from fmretro.readers.fm13 import (DEFAULT_DB, MULT, NAME_RE, NONE, PERSONALITY, 
                                 achievements, club_ids, find_table, load, persons, player_history)
 
 # pairs a common name and a club in common prove wrongly: (file uid, FM13 id)
-NOT_SAME = {(96125682231712957, 6703243)}         # Roberto Gomez Lopez (815002 in FM 2008 and CM 03/04) / Roberto Gonzalez Fernandez, both
+NOT_SAME = {(96125682231712957, 6703243),         # Roberto Gomez Lopez (815002 in FM 2008 and CM 03/04) / Roberto Gonzalez Fernandez, both
                                                   # goalkeepers once at the same club (2026-12-25)
+            (7330177736116930, 1703289)}          # Jonathan Richter (1706690 in FM 2008, not in FM13) / his twin Simon (2026-12-29)
 FILE_SHIFT = 20                                   # file birth dates = real + 20 years (2003/04 as 2023/24)
 
 

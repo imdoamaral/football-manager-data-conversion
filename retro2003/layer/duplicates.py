@@ -209,6 +209,10 @@ SAME_PERSON = {
     121155: 3395112842795850896,                # Chay Hews, Sylvia
     614260: 3087458124862635570,                # Viktor Rönneklev: Norrköping (from 2004) → Husqvarna, as in CM 03/04 and FM 2008
     797543323988705247: 614787,                 # Robert Karlsson, today Vilahamn: Boden → Göteborg, as in CM 03/04; kept = the base id FM24 has
+    # Denmark, before its first import (2026-12-29; retro2003/pairs.py): one id each in FM13 and FM 2008. Kept: the birth year of these / the one with a career
+    1100499: 4158126045063856209,               # Sören Åkeby, coach of AGF: born 1950 / 1952
+    4289948061779008796: 459747668031487592,    # Peter Nymand / Nymann, B 93
+    8226520926916344114: 92922551456931028,     # Morten Olsen, coach of the national team (601383): born 1947 / 1949, his real year
     1952079341161857103: 1100218,               # Tom Prahl, manager of Malmö FF: the base id has FM24's name and lists, CM 03/04's and FM13's id
 }
 

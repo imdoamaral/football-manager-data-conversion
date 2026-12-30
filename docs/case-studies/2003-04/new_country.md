@@ -92,6 +92,9 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
 
 The user's own files: Italy with `--no-manual-edits --balance-players`, Spain and Brazil with `--balance-players`.
 
+12. Pilot (Denmark, 2026-12-29): `python -m retro2003.pairs <country>` after the readers → `output/2003/fm24/<country>_pairs.md`: where one table of pairs and the readers' pairs differ. Look at the twins, the "id is another person's too"
+   (port duplicates) and the ids only the table has. The build does not read it.
+
 ## Extra step, every country: retired numbers
 
 `python -m retro2003.fm24_retired_numbers <country>` lists FM24's (reads only). Those of honorees active in 2003 or later, or retired after 2003/04, with a source →
@@ -102,7 +105,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden (Sweden 7 clubs, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark (Denmark 1 club, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -154,7 +157,8 @@ Ask for all failed changes at once (Persons / Clubs list filtered by number of c
 
 1. In the FM24 editor, import `output/2003/fm24/<country>_fm24_final.xml` over the **default** database.
 2. Filter Persons and Clubs by failed changes; causes seen so far are in [log.md](log.md).
-3. Merge with the Empty Database, start a game, save it on day one and run
+3. Merge with the Empty Database, start a game with ONLY this country's merged database ticked (each has the Empty Database's deletes in it: a second one
+   empties the base persons of the first; Denmark with Sweden's, 2026-12-29), save it on day one and run
    `python -m retro2003.merged_check "<save>" <country>`.
 4. Work through [ingame_checklist.md](ingame_checklist.md).
 

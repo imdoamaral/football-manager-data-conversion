@@ -152,6 +152,8 @@ def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     save, country = sys.argv[1], sys.argv[2].lower()
+    from retro2003.silent_check import one_database, save_databases          # here: the readers import this module
+    one_database(save, save_databases(save))
     fp, clubs = file_persons(country, sys.argv[3] if len(sys.argv) > 3 else None)
     anchors = [u for u in sorted(fp) if u % MULT == 0][::40]
     b, recs, gp = game_persons(save, anchors)

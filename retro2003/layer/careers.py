@@ -153,7 +153,7 @@ def late_careers(country, out):
     starts later than FM13's (user 2026-12-26; César, Lazio: from 2001, FM13 from 1992). Only when both have a season in common (year
     and club, before 2003/04) with known games. Where the games or goals of such a season differ, FM13, the later game, is right,
     but for a 0 against PLAYED games or more."""
-    fm13, clubs, last = fm13_histories(country), fm24_club_ids(), DB.SEASON_END_YEAR - 1
+    fm13, clubs = fm13_histories(country), fm24_club_ids()
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
     rows, able, unsure = collections.defaultdict(list), set(), set()
     for r in out:
@@ -170,32 +170,41 @@ def late_careers(country, out):
                 unsure.add(u)
     res, gone = [], deleted_persons(out)
     for u in sorted(able - gone):
-        own = [(_cell_number(x["year"]), x["column_id"], _cell_number(x["apps"]), _cell_number(x["gols"]), x) for x in rows[u] if x]
-        own = [x for x in own if x[0] and 1900 < x[0] < last]
-        if not own:
-            continue
-        first = min(x[0] for x in own)
-        early = [r for r in fm13[u] if 1900 < r["year"] < first and r["Ttea"] in clubs]
-        if not early:
-            continue
-        theirs, ours = collections.defaultdict(list), collections.defaultdict(list)
-        for r in fm13[u]:
-            theirs[r["year"], r["Ttea"]].append(r)
-        for x in own:
-            ours[x[0], x[1]].append(x)
-        known = [k for k in ours.keys() & theirs.keys() if not any(255 in (r["apps"], r["goals"]) for r in theirs[k])
-                 and not any(x[2] in (None, 255) or x[3] in (None, 255) for x in ours[k])]
-        if not known:
-            continue
-        sets = []
-        for k in sorted(known):
-            if len(ours[k]) == len(theirs[k]) == 1 and u not in unsure:       # two rows of one season and club: not told apart
-                (_, _, apps, goals, x), r = ours[k][0], theirs[k][0]
-                if r["apps"] == 0 and apps >= PLAYED:                         # FM13 lacks the season, it does not correct it
-                    continue
-                sets += [(x, col, v) for col, old, v in (("apps", apps, r["apps"]), ("gols", goals, r["goals"])) if old != v]
-        res.append((u, early, sets))
+        early, sets = late_career(rows[u], fm13[u], clubs, u not in unsure)
+        if early:
+            res.append((u, early, sets))
     return res
+
+
+def late_career(cells, theirs_all, clubs, told_apart=True):
+    """late_careers of one player: (FM13's rows before his first season, [(row, column, value)]). cells = his rows in _row_fields' form,
+    told_apart: every operation of his career found its row."""
+    last = DB.SEASON_END_YEAR - 1
+    own = [(_cell_number(x["year"]), x["column_id"], _cell_number(x["apps"]), _cell_number(x["gols"]), x) for x in cells if x]
+    own = [x for x in own if x[0] and 1900 < x[0] < last]
+    if not own:
+        return [], []
+    first = min(x[0] for x in own)
+    early = [r for r in theirs_all if 1900 < r["year"] < first and r["Ttea"] in clubs]
+    if not early:
+        return [], []
+    theirs, ours = collections.defaultdict(list), collections.defaultdict(list)
+    for r in theirs_all:
+        theirs[r["year"], r["Ttea"]].append(r)
+    for x in own:
+        ours[x[0], x[1]].append(x)
+    known = [k for k in ours.keys() & theirs.keys() if not any(255 in (r["apps"], r["goals"]) for r in theirs[k])
+             and not any(x[2] in (None, 255) or x[3] in (None, 255) for x in ours[k])]
+    if not known:
+        return [], []
+    sets = []
+    for k in sorted(known):
+        if len(ours[k]) == len(theirs[k]) == 1 and told_apart:            # two rows of one season and club: not told apart
+            (_, _, apps, goals, x), r = ours[k][0], theirs[k][0]
+            if r["apps"] == 0 and apps >= PLAYED:                         # FM13 lacks the season, it does not correct it
+                continue
+            sets += [(x, col, v) for col, old, v in (("apps", apps, r["apps"]), ("gols", goals, r["goals"])) if old != v]
+    return early, sets
 
 
 HISTORY_CELLS = (("year", "integer"), ("yror", "integer"), ("column_id", "Ttea"), ("onln", "boolean"), ("trib", "boolean"), ("ytht", "boolean"),

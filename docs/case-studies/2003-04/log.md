@@ -1911,3 +1911,44 @@ FM 2008 row of the open items, as it was:
   - Day-one save against the file: positions of 1,728 players and the fields of 1,922, 0 differences; favourites / disliked 52 of 52; duplicates 0, deleted present 0. Missing 3, all at clubs abroad: Jesper Ljung, Peter Lindau, Daniel Nannskog.
   - `silent_check --save` refused the save: it wanted more than half of the players with an FM24 id under that id, and the merge had renumbered 188 of 288. It now finds them by the high half, as `merged_check` does. All nine day-one saves read.
   - Sweden added to `retro2003.baseline`; references of the nine saved. The corrected build has 7 records fewer than the imported file: not worth another import, it goes into the next one.
+- Denmark prepared (2026-12-29). Divisions 12 x 4, provisional (`_rule` of the rosters json): the season's own Superliga and 1. division; against the port six clubs move. 1,400 persons in the split. No missing young player.
+  - Joined: Sören Åkeby (1950 / 1952) and Peter Nymand / Nymann, one id each in FM13 and FM 2008, both found by the table of pairs. Bo Thomsen (Holstebro) gets a high half of his own. Jetsmark (2116) is brought back.
+  - Captains: only Blavnsfeldt (Fremad Amager) has a source with the years; Michael Hansen (Midtjylland) is not in the retro. Retired numbers deleted: Midtjylland 23 and 32, Næstved 7, Viborg 22, Nordsjælland 26.
+- Table of pairs (`retro2003/pairs.py`, Denmark): 1,292 persons, 1,245 with a pair, 2 undecided. Same as the readers: FM13 716, FM 2008 1,058, CM 03/04 766; only in the table 17 / 17 / 18, only in the readers 6 / 3 / 2, another id 1.
+  - The readers give Jonathan Richter FM13's id of his twin Simon; the table does not. Some persons have a new id in a later game (Anders Jensen), so a person has an id per game, a second one only when no game has both.
+- Careers, stage 1 (`layer/one_career.py`): the same records in the same order as the steps, in Denmark and in the nine finished
+  countries. The first comparison found five players different (Ian Woan, Adauto Neto, two of Argentina, one of Sweden): they lose their club after the steps choose their career, so an empty career is still chosen at the steps' own moment.
+  The change of shared code itself (`late_career` taken out of `late_careers`): `baseline check` on the nine, same records, same order.
+- Careers, stage 2 measured against the steps (seasons before 2003/04 of the players at a club), NOT adopted:
+  - Denmark, 1,227 players: 6,298 → 6,465 seasons: 241 gained (157 of players without a career in the port), 74 lost (69 of them of players whose career is empty in the port, 60 where another source is preferred and 9 of the step for FM24's own career, which the
+    count leaves out). A season at another club than two sources 23 → 13 players.
+  - Sweden, 1,921 players: 7,398 → 7,520 seasons: 142 gained, 20 lost.
+  - CM 03/04 has 0 games where the later games have "unknown": of 1,232 such seasons without goals in Denmark that FM 2008 has too, 716 unknown, 267 played, 249 zero. The steps write the 0, with goals 196 times in Denmark ("0 games, 17 goals"); stage 2 leaves
+    the games empty (known games 6,126 → 5,168). The countries already built have such rows too: not counted there but in Sweden (2).
+  - One season and club twice (106 players in Denmark) is no error in most cases: FM13 marks one of the two rows as a youth or reserve team (flag 2), and the other sources have both rows too. Stage 2 has 140: it takes both rows.
+  - A pattern of the port: a row with the numbers of the season next to it, which is then missing (2769402645317321813, Vejle 2000 / 2001). Stage 2 corrects both.
+- Careers, stage 2 adopted for Denmark only (user, 2026-12-29: 'adopt it in Denmark'; the finished countries stay as they are). Working build 141,477 → 146,343 records, only career records differ: 6,440 → 6,652 seasons in all, no career lost.
+  Most of the added records are no seasons: an unknown number is written as empty (283 → 1,444 seasons without games), and FM13's rows bring the division (2,606 → 4,028). `silent_check` names what the steps would have added (17 players) as left out
+  by the criterion.
+- Denmark delivered for import (2026-12-29). The user approved the divisions, the captain, the retired numbers, and the players missing with CA 80+ and 20 attributes or more (in the best of CM 03/04, FM 2008 and FM13, as in Sweden): Kenneth Jensen,
+  Andreas Østergaard, Saad Saltam Al-Shammari, Michael Larsen, Henrik Bøgebjerg, Casper Jacobsen. The others stay out.
+  - The club table of CM 03/04 was read wrong at three positions: the numbers of a record's end can also be found one byte off, before its name. Position 256, Independiente Santa Fé, had HIK's id, so nine of the missing "players of HIK" (51 → 42) were its
+    players; Seraing and Hoogstraten had Anderlecht's. `club_chain` now takes the end after the name and stops at a repeated id (`tests/test_cm0304_clubs.py`). Only the contracts used the table (`cm0304_find`), not the careers; no finished country has one of
+    these clubs in its divisions.
+  - 15 pairs with FM13 the readers left out, confirmed from the table of pairs (`fm13_matches/denmark.csv`; most changed their surname later). Not taken: 25 (Toni Ruiz in FM13), 13928 (born 1985 there), 928250 (Ronnie Bendtsen in every game, Oldřich Kugen in
+    the retro). Jonathan Richter / his twin's id: `NOT_SAME`.
+  - Morten Olsen twice in the port (1947 / 1949), neither with a club, so no check saw him: joined, and `silent_check` now lists "same name, day and month, birth year up to 3 apart". None in the nine finished countries.
+  - "Oldřich Kugen": seven Danes had this name from the FM23 save, and two reached the file (Brian Pedersen 12889, Ronnie Bendtsen 928250). `fm24_identity.identity` took the bytes 00 01 48 07 of another list for a birth date (12/09/1864). The wrong
+    names also kept `fm23_save_reader` from finding the save's table of nations: 45 persons of Denmark had no nationality. Both corrected; 519 → 561 of the port's own persons decoded. Check "name of the FM23 save is not FM24's".
+  - The same in countries already imported: the table of nations was not found for Portugal and Argentina (0 persons with a nation of 258 and 465). Players created again without one: Portugal 20, Argentina 36, England 2, France 1. In the day-one save of
+    Portugal, Yannick Quesnel is Portuguese. Persons of the port's own without one are English, which is right (Pavey, Bothroyd). Check "base player created again without a nationality". Those files are NOT corrected yet.
+- Denmark imported (user's print, 2026-12-29; 147,203 changes in the editor). Failed changes: no print of the clubs; persons 6 in 5, all of them persons the Empty Database deletes, so without effect after the merge:
+  - Jess Thorup, Christian Lønstrup, Thomas Thomasberg 1 each: the port deletes a title without a competition, as Cartier's in France; no other person of the file has that form. Not written any more for persons the Empty Database deletes.
+  - Michael Laudrup 2: probably his two career-plan deletes (`CAREER_PLAN_DELETES_DROPPED`); no other form of his is his alone. Jeppe Tengbjerg 1: cause not found.
+  - The day-one save was started with two databases, Denmark's and Sweden's (`rgman/rgman.dat` in the save names them; the other nine saves have one): 1,628 persons of Sweden's file are in it, and of Denmark's base players the Empty Database deletes 124 are
+    empty records (type 16) and 3 absent. In Sweden's own save the same kind are 97 complete. The 1,083 players the port created are there. `merged_check` counted the empty records as present (missing 1).
+    Both checks now refuse a save with more than one database (`silent_check.one_database`).
+- Denmark's second day-one save, with its database alone (2026-12-29), against the delivered file: positions of 1,107 players and the fields of 1,225, 0 differences; nationality of 1,285 persons, 0; favourites / disliked 51 of 51; duplicates 0, deleted present 0. The
+  players the Empty Database deletes are complete. Missing 1, Anders Nielsen (2812, club abroad); empty records 7, two of them at Slagelse (Martin Hove Christensen), the others abroad.
+  - Careers, the first with the criterion of trust: of 946 players with two seasons or more, 940 have every season of the file in the game (`pl_hist_dt.cmt`). Of the other six, Nielsen is not in the game and Ambrosius has no record. Sweden: 1,132 of 1,142.
+  - The bytes 00 01 48 07 also come after a name index that is not 0: 109 persons of this save were read as "Eddie" and "Nasary". `identity` never takes them for a birth date now. No such name in the data of any country.

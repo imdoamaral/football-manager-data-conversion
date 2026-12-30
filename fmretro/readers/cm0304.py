@@ -149,6 +149,9 @@ def positions(r):
             "Pamr": min(r[6], right), "Pace": r[7]}
 
 
+CLUB_NAME = rb"(?s)\x64.{4}\0.."
+
+
 def club_chain(s):
     """[(position, club id, start of its record, end)]: every club record is closed by [u32 position][u32 id], and the next one
     starts with [00][u32 nation, FFFFFFFF = none]. The positions go up by one: the longest unbroken series is the table."""
@@ -163,7 +166,31 @@ def club_chain(s):
     while found[i][3] is not None:
         out.append((found[i][4], found[i][1], found[found[i][3]][0] + 8, found[i][0]))
         i = found[i][3]
-    return out[::-1]
+    return _without_repeated_ids(s, out[::-1])
+
+
+def _without_repeated_ids(s, chain):
+    """A record can hold the numbers of its own end one byte off, before it: position 256 read as id 512 (HIK) is Independiente Santa Fé, 423
+    (Denmark, 2026-12-29: 43 of its players proposed for HIK), positions 97 and 110 read as 256 (Anderlecht) are Seraing and Hoogstraten. Such a
+    false end comes before the club's name: the right one is the next with an id of its own."""
+    times = collections.Counter(uid for _, uid, _, _ in chain)
+    out = list(chain)
+    for n, (pos, uid, start, end) in enumerate(chain):
+        if times[uid] < 2 or last_pair(s, start, end, CLUB_NAME):
+            continue
+        after = chain[n + 1][3] if n + 1 < len(chain) else len(s)
+        ends = (m for m in re.finditer(rb"(?s)(?=" + re.escape(struct.pack("<I", pos)) + rb"(.{4})\0(?:.\0\0\0|\xff{4}))", s[end + 1:after]))
+        for m in ends:
+            right, at = u32(m.group(1), 0), end + 1 + m.start()
+            if right not in times and last_pair(s, start, at, CLUB_NAME):
+                out[n] = pos, right, start, at
+                if n + 1 < len(out):
+                    out[n + 1] = (*out[n + 1][:2], at + 8, out[n + 1][3])
+                break
+    left = [uid for uid, k in collections.Counter(uid for _, uid, _, _ in out).items() if k > 1]
+    if left:
+        raise ValueError(f"server_db.dat: club ids {left} at more than one position of the table, expected one each")
+    return out
 
 
 def scan(p, names):
@@ -238,7 +265,7 @@ def club_names(s, chain):
     """{club id: (name, short name)}: the names follow d + 4 bytes + 00 + 2 bytes."""
     out = {}
     for _, cid, start, end in chain:
-        found = last_pair(s, start, end, rb"(?s)\x64.{4}\0..")
+        found = last_pair(s, start, end, CLUB_NAME)
         if found:
             out[cid] = found
     return out

@@ -1,0 +1,52 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat of the installed database, python -m retro2003.fm24_retired_numbers denmark), those not valid in 2003/04 (user 2026-12-25 rule): deleted with their exact values. Honorees: en.wikipedia 'Retired numbers in association football', read 2026-12-29 (Richter, Green, Frederiksen); the two of Midtjylland are FM24's persons, playing after 2003 in its careers. approved by the user (2026-12-29). Left as FM24 has them: AaB 12 (the page: Torben Boye, to 2002); no source: the other numbers 12, Vejle (or Vejgaard) 7",
+ "_whole_lists": [
+  "526",
+  "542",
+  "569",
+  "932443"
+ ],
+ "526": [
+  {
+   "rsnp": 33964601384676,
+   "rsnn": 23,
+   "rsnr": 2,
+   "honoree": "Frank Kristensen",
+   "why": "played for the club after 2003"
+  },
+  {
+   "rsnp": 612114444201143,
+   "rsnn": 32,
+   "rsnr": 2,
+   "honoree": "Kristian Bach Bak Nielsen",
+   "why": "played for the club after 2003"
+  }
+ ],
+ "542": [
+  {
+   "rsnp": null,
+   "rsnn": 7,
+   "rsnr": 1,
+   "honoree": "Rasmus Green",
+   "why": "at Næstved in 2005-06"
+  }
+ ],
+ "569": [
+  {
+   "rsnp": 64501818866346,
+   "rsnn": 22,
+   "rsnr": 2,
+   "honoree": "Søren Frederiksen",
+   "why": "at Viborg until 2005"
+  }
+ ],
+ "932443": [
+  {
+   "rsnp": 7330177736116930,
+   "rsnn": 26,
+   "rsnr": 2,
+   "honoree": "Jonathan Richter",
+   "why": "at Nordsjælland 2005-09"
+  }
+ ]
+}

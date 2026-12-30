@@ -141,7 +141,7 @@ def repeated_history_sets(out, stats):
 
 
 # career-plan (Pcpl) row deletes FM24 has no row for (user's Brazil import 2026-12-22): Rogerio Ceni
-CAREER_PLAN_DELETES_DROPPED = {3300977, 11964, 7931, 2014384}      # 11964 Guti: the same row twice; 7931 Javier Zanetti (user 2026-12-25); 2014384 Rory Delap
+CAREER_PLAN_DELETES_DROPPED = {3300977, 11964, 7931, 2014384, 601710}      # 11964 Guti: the same row twice; 7931 Javier Zanetti (user 2026-12-25); 2014384 Rory Delap; 601710 Michael Laudrup, 2 (Denmark, 2026-12-29)
 
 
 def career_plan_deletes(out, stats):
@@ -246,16 +246,28 @@ ACHIEVEMENTS_REBUILT = {100013: [{"team": 1651, "comp": 1301385, "plac": 1, "yea
                                  {"team": 844, "comp": 1301398, "plac": 2, "year": 1999}]}
 
 
+def achievement_delete_without_competition(record: str) -> bool:
+    """FM24 refuses it: Cartier (France), Thorup, Lønstrup and Thomasberg (Denmark, 2026-12-29), the only ones of ten countries. The merge empties the
+    list of a person the Empty Database deletes, so there the change is not needed."""
+    if f'"property" value="{prop_id("Pacl")}"' not in record[:400] or 'id="lsop" value="2"' not in record:
+        return False
+    return '<null id="competition"/>' in record.partition('id="olvl"')[2]
+
+
 def fixed_achievement_deletes(out, stats):
     """The port's translated common name is refused with or without the old value (Juninho; the common name itself
     passes): dropped. Achievement changes before a clear of the same list are dropped (Hasselbaink)."""
     pacl, acn = prop_id("Pacl"), prop_id("PAcn")
     last_clear = {int(UID_RE.search(r).group(1)): i for i, r in enumerate(out)
                   if f'"property" value="{pacl}"' in r[:400] and 'lsop" value="3"' in r}
+    deleted = set(json.load(open(DB.src("empty_db_deleted.json"))))
     res = []
     for i, r in enumerate(out):
         if f'"property" value="{acn}"' in r[:400]:
             stats["translated common name dropped"] += 1
+            continue
+        if achievement_delete_without_competition(r) and int(UID_RE.search(r).group(1)) // MULT in deleted:
+            stats["achievement deletes without a competition: dropped"] += 1
             continue
         if f'"property" value="{pacl}"' in r[:400] and i < last_clear.get(int(UID_RE.search(r).group(1)), -1):
             stats["achievement changes before the list's clear: dropped"] += 1

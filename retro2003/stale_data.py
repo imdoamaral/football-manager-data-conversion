@@ -106,6 +106,9 @@ STEPS = (
     Step("retro2003.fm24_club_relations", "--fm13 {c}", (RELATIONS, LEGENDS), ("src/{c}_fm13_careers.json",)),
     Step("retro2003.cm0304_history", "{c}", (FM13, FM08, IDENTITY, FM23, NAMES08), ("src/{c}_cm0304_history.json",), unjudged=(FINAL, DOB, CLUB_IDS)),
     Step("retro2003.cm0304_clubs", "{c}", (CLUBS, ROSTER), ("src/{c}_cm0304_clubs.json",), only_with=CLUBS),
+    # compared with the present pairs only (pilot of Denmark, 2026-12-29); the build does not read it. Also the dumps of the games in src/save_cache/
+    Step("retro2003.pairs", "{c}", (XML, FM13, FM08, "src/{c}_cm0304_history.json", "src/fm19_fm23_match.json"),
+         ("src/{c}_pairs.json", "out/{c}_pairs.md"), optional=("ref/fm13_matches/{c}.csv",), unjudged=(FINAL,), only_with="src/{c}_pairs.json"),
     Step("retro2003.fm24_layer", "{c}",
          (XML, "VALIDATION_XML", FM19, "src/fm19_history_blocks.json", "src/fm19_fm23_match.json", "src/{c}_fm19_compare.json", IDENTITY,
           "src/{c}_fm23_names.json", "src/{c}_fm24_club_history.json", "src/{c}_fm24_club_links.json", "src/{c}_fm24_club_records.json",
@@ -121,7 +124,7 @@ STEPS = (
          # the nation tables are a cache of the FM19 file, for one nation id; the other two the build writes itself
          unjudged=(CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
          code=("retro2003/layer/*.py", "retro2003/attributes.py", "retro2003/cm0304_clubs.py")),
-    Step("retro2003.silent_check", "{c}", (FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
+    Step("retro2003.silent_check", "{c}", (IDENTITY, "src/{c}_fm23_names.json", FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
                                            "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
                                            NAMES08, FM19, FM23, "src/empty_db_deleted.json", "src/fm24_db_persons.json",

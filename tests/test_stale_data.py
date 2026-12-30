@@ -51,7 +51,7 @@ class Files(unittest.TestCase):
         found = self.found()
         self.assertEqual({k for k, v in found.items() if v == "RUN"},
                          {'retro2003.fm24_save_relations "<FM24 save>" italy', "retro2003.fm08_db_reader italy", "retro2003.cm0304_history italy",
-                          "retro2003.fm24_db_reader", "retro2003.fm24_layer italy", "retro2003.silent_check italy"})
+                          "retro2003.fm24_db_reader", "retro2003.pairs italy", "retro2003.fm24_layer italy", "retro2003.silent_check italy"})
         # one file for every country: the ids of the FM13 pairs say whom to read in FM24 (2026-12-28)
         self.assertEqual({k for k, v in self.found(OTHER).items() if v == "RUN"}, {"retro2003.fm24_db_reader"})
 

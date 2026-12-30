@@ -1,4 +1,5 @@
 """Which walk of a save's person table is kept (fm24_identity.person_records; Sweden, 2026-12-29)."""
+import struct
 import unittest
 from unittest import mock
 
@@ -24,6 +25,16 @@ class PersonWalk(unittest.TestCase):
 
     def test_no_anchor_reads_persons_then_ancelotti(self):
         self.assertIs(self.kept({1: self.OTHER, I.ANCELOTTI: self.GOOD}, [1, 4]), self.GOOD)
+
+
+class NoDate(unittest.TestCase):
+    def test_a_list_read_as_a_birth_date(self):
+        """928250, Ronnie Bendtsen: 00 01 48 07 later in his record, read as a birth date, gave him the names 0, 326 and 316 of the tables."""
+        def person(first, surname, common, full, date):
+            return struct.pack("<IBIBIB", first, 0, surname, 0, common, 0) + struct.pack("<I", len(full)) + full + struct.pack("<HH", *date)
+        record = bytes(20) + person(1, 2, 0xFFFFFFFF, b"Ronnie Lars Bendtsen", (143, 2003)) + bytes(20) + person(0, 326, 316, b"", (256, 1864)) + bytes(60)
+        names = {0: "Oldřich", 1: "Ronnie"}, {2: "Bendtsen", 326: "Kugen"}, {316: "Weiss"}
+        self.assertEqual(I.identity(record, *names)[1:], (1, 2, 0xFFFFFFFF))
 
 
 if __name__ == "__main__":

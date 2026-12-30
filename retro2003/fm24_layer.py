@@ -10,6 +10,8 @@ Usage: python -m retro2003.fm24_layer <country> [--club <team id> | --uids <id o
     values); rows of the csv that did not come from an editor XML (weights checked by hand) still are.
     --balance-players: with the OPTIONAL balancing of extras/player_balancing (rule of thirds, CA / PA of young
     players); without it the players keep the retro database's values
+    --career-trust / --one-career / --career-steps: the careers decided once per player by one criterion of trust (layer/career_trust.py; default of
+    one_career.PILOT, adopted for Denmark by the user on 2026-12-29), once per player by the steps' rules, or by the steps (every other country)
     --club: a small TEST file instead (e.g. 1100 Roma): the country file's records of the persons whose
     current club (last Pcti) is that team, their creation (ADDR) records, then their layer records - one XML
     to open over the default FM24 database (the layer alone fails there: the port's created persons do not
@@ -60,6 +62,7 @@ from retro2003.layer.port_base import (Port, achievements, careers_the_port_dele
 from retro2003.layer.records import ADDR_ID, FOOTER, HEADER, MULT, PLHS_ID, UID_RE, from_template, prop_id
 from retro2003.layer.lists import persons_last
 from retro2003.layer.created_legends import created_as_favourites
+from retro2003.layer import one_career
 from retro2003.layer.positions import natural_position_first, without_positions_of_non_players
 from retro2003.layer.declared import declare_players, fm24_second_nations
 from retro2003.layer.favourite_clubs import fm24_clubs
@@ -196,9 +199,12 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out += clear_finance_lists(country, out, stats)
     out += club_nulls(country, out, stats)
     out += club_record_nulls(country, out, stats)
-    out += cm0304_careers(country, out, stats)
-    out += fm13_careers_of_empty(country, out, stats)
-    legends = legend_records(country, out, stats)       # written at the end
+    pilot, trust = one_career.way(country, sys.argv)
+    seen, early = one_career.for_the_lists(country, out) if pilot else ([], None)      # careers the lists of the clubs see, not written yet
+    if not pilot:
+        out += cm0304_careers(country, out, stats)
+        out += fm13_careers_of_empty(country, out, stats)
+    legends = legend_records(country, out + seen, stats)       # written at the end
     out += attribute_reset(country, out, stats)
     out += save_attributes(country, out, stats)
     out = drop_impossible_body(out, stats)
@@ -242,14 +248,17 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = manual_edits(country, out, stats)            # last: the user's editor values win
     out = natural_position_first(without_positions_of_non_players(out, stats), stats)
     out = late_person_refs_last(out, stats)
-    anew = club_relation_records(country, out, stats)[len(out):] + legends
+    anew = club_relation_records(country, out + seen, stats)[len(out) + len(seen):] + legends
     anew = created_as_favourites(anew, stats)
     out = drop_rewritten(out, anew, stats) + anew                         # last: they name the persons of the file
     # after the clubs' lists: youth rows without a game would make a legend of who came later as a player (Iniesta, 1996)
-    out += right_years(country, out, stats)                               # before the sources' seasons, compared year by year
-    out += fm13_careers_of_late(country, out, stats)
-    out += fill_career_gaps(country, out, stats)
-    out += complete_careers(country, out, stats)
+    if pilot:
+        out += one_career.decide(country, out, stats, trust, early)
+    else:
+        out += right_years(country, out, stats)                           # before the sources' seasons, compared year by year
+        out += fm13_careers_of_late(country, out, stats)
+        out += fill_career_gaps(country, out, stats)
+        out += complete_careers(country, out, stats)
     out = persons_last(out, stats)
     out = retired_number_deletes(country, stats) + out                   # first: before any person record
     return out

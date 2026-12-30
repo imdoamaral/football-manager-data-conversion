@@ -6,6 +6,7 @@ file covers). Note only what fails (one screenshot each). Values below are Italy
 country swap in its own clubs / persons.
 
 ## 1. Game start
+- [ ] Only this country's merged database is ticked in the new game, no other country's.
 - [ ] Game starts without a league-size error ("Requer 20 equipas…").
 - [ ] Top division = the 2003/04 clubs (`output/2003/fm24/<country>_divisions.md`). Italy: Ancona, Reggina,
       Siena, Chievo, Perugia, Modena, Empoli in Serie A; Atalanta, Napoli, Fiorentina, Genoa in Serie B.

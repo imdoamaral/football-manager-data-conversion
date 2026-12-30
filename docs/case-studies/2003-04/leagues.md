@@ -20,7 +20,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | Belgium | – | 1 | 2 | 2 | 2 | 35 | FM20 |  |
 | Croatia | – | 1 | 1 | 1 | 0 | 11 | FM20 |  |
 | Czech Republic | – | – | 1 | 1 | 0 | 16 | FM21 |  |
-| Denmark | 1 | 1 | 2 | 2 | 14 | 48 | FM23 |  |
+| Denmark | 1 | 1 | 2 | 2 | 14 | 48 | FM23 | built |
 | England | 2 | 4 | 6 | 6 | 44 | 185 | FM21 | built |
 | Finland | – | – | 1 | 1 | 0 | 28 | FM21 |  |
 | France | 2 | 3 | 3 | 3 | 38 | 87 | FM23 | built |

@@ -92,7 +92,7 @@ import typing
 from extras.player_balancing import balance as B
 from fmretro import db_profile as DB
 from fmretro import fm21_save_reader as R
-from retro2003 import editor_edits, fm24_identity
+from retro2003 import editor_edits, fm13_db_reader, fm24_identity
 from retro2003 import attributes
 from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
@@ -105,6 +105,7 @@ from retro2003.layer.checks import empty_db_deleted
 from retro2003.layer.second_nations import NATION, P2NI, lost_second_nations, nation_of
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
 from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
+from retro2003.layer import one_career
 from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import _cell_number, empty_careers, fm24_club_ids, installed_clubs, late_careers
 from retro2003.layer.shifted_years import shifted_seasons
@@ -123,6 +124,7 @@ from retro2003.fm24_club_relations import ROW
 
 RETIRED = f'"property" value="{prop_id("Cren")}"'
 MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
+ADDR = 1094992978                 # creation of an entity
 MIN_SQUAD = 18
 FOREIGN_SQUAD = 11       # the country's own players abroad are fewer at one club: 4 at most in the four files
 GAME_START = (2023, 7, 1)
@@ -317,8 +319,22 @@ def identity(r, F, SU, C):
     return None
 
 
+def save_databases(path: str) -> list[str]:
+    """The names of the editor databases a game was started with, as its rules file has them (rgman.dat: [name]["CBDN"])."""
+    files, data = R.read_container(path)
+    return [n.decode("latin1") for n in re.findall(rb"([A-Za-z0-9_ -]+)CBDN", R.extract(data, files["rgman/rgman.dat"]))]
+
+
+def one_database(path: str, names: list[str]) -> None:
+    """Each country's database has the Empty Database's deletes in it: with two of them the second deletes the first one's base persons again.
+    Denmark's first game had Sweden's too, and 124 players were empty records, Wieghorst and Silberbauer among them (2026-12-29)."""
+    if len(names) > 1:
+        sys.exit(f"{path}: started with the databases {', '.join(names)}, expected only one: start a new game with that country's alone")
+
+
 def load_save(path, persons):
     """(data, {uid: (start, end)} of the persons of the save). The walk starts at a person of the file kept under his FM24 id."""
+    one_database(path, save_databases(path))
     b = R.load_game_db(path)
     base = [u for u in sorted(persons) if u % MULT == 0 and "PCAB" in persons[u] and b.find(struct.pack("<Q", u)) >= 0]
     saved = under_file_ids(fm24_identity.person_records(b, R.find_name_tables(b), base[::max(1, len(base) // 6)][:6]), persons)
@@ -601,6 +617,19 @@ def trained_at_absent_clubs(records: typing.Iterable[str], clubs: typing.Contain
 TWO_PERSONS = {frozenset((1197569508420000962, 3708947258460774932))}
 
 
+def without_nationality(records: list[str], persons: dict[int, dict[str, str]]) -> list[int]:
+    """Players FM24 had whom the file creates again with no nation. The merge gives them another: Yannick Quesnel, French, is Portuguese in the
+    day-one save (Portugal 20, Argentina 38 persons, 2026-12-29). A person of the port without one is English in the game (Kenny Pavey)."""
+    again = {int(re.findall(r'id="db_unique_id" value="(\d+)"', r)[-1]) for r in records if f'"property" value="{ADDR}"' in r[:400]}
+    return [u for u in sorted(again) if u % MULT == 0 and "PCAB" in persons.get(u, {}) and "Pnti" not in persons[u]]
+
+
+def names_misread(saved: dict[str, list], known: dict[str, dict]) -> list[str]:
+    """Persons whose name in the FM23 save is not FM24's: seven Danes were read as "Oldřich Kugen", two of them reached the file (2026-12-29)."""
+    return [f"{i}: {' '.join(n for n in name if n)} / FM24 {known[i].get('Pfna') or ''} {known[i].get('Psna') or ''}" for i, name in saved.items()
+            if i in known and not fm13_db_reader.names_agree(name, [known[i].get(k) for k in ("Pfna", "Psna", "Pcna")])]
+
+
 def same_common_name(persons: dict[int, dict[str, str]]) -> list[tuple[str, str, list[int]]]:
     """(name, birth date, persons) of those with one birth date whose common name is another's common or full name: the port has one player
     twice, his full name written in two ways (Hélder Sousa and Hélder Bruno Macedo Sousa)."""
@@ -818,8 +847,8 @@ def main():
         if day and any(full):
             born[full, day].append(u)
             d, m, y = map(int, re.findall(r"\d+", day))
-            if club and all(full):
-                same_day[full, d, m].append((int(club) & NONE32, y, u))
+            if all(full):
+                same_day[full, d, m].append((int(club or 0) & NONE32, y, u))
             if club:
                 squad_day[int(club) & NONE32, day].append((" ".join(value(p.get(k)) or "" for k in ("Pfna", "Psna")), full, u))
         pa = int(value(p.get("PPAB")) or 0)
@@ -834,13 +863,19 @@ def main():
     for full, people in same_day.items():
         for i, (club, year, u) in enumerate(people):
             for c, y, v in people[i + 1:]:
-                if c == club and 0 < abs(y - year) <= 3:
+                if c == club and club and 0 < abs(y - year) <= 3:
                     found["probable duplicate at one club"].append(f"{' '.join(full[0])}, club {club}: {u}, {v}")
+                elif 0 < abs(y - year) <= 3:          # Morten Olsen, 14/08/1947 and 14/08/1949, neither with a club (Denmark, 2026-12-29)
+                    found["same name, day and month, birth year up to 3 apart"].append(f"{' '.join(full[0])}: {u} ({year}, club {club}), {v} ({y}, club {c})")
     for (club, _), people in squad_day.items():
         for i, (name, full, u) in enumerate(people):
             for other, full2, v in people[i + 1:]:
                 if full != full2 and alike(name, other):
                     found["probable duplicate at one club"].append(f"{name} / {other}, club {club}: {u}, {v}")
+    if all(map(os.path.exists, (DB.src(f"{country}_fm23_names.json"), DB.src(f"{country}_fm24_identity.json")))):
+        saved, known = (json.load(open(DB.src(f"{country}_{n}.json"), encoding="utf-8")) for n in ("fm23_names", "fm24_identity"))
+        found["name of the FM23 save is not FM24's: read wrong?"] += names_misread(saved, known)
+    found["base player created again without a nationality"] += [f"{who(u)} ({u // MULT})" for u in without_nationality(records, persons)]
     for name, day, uids in same_common_name(persons):
         found["same common name and birth date"].append(f"{name}, {day}: {', '.join(map(str, uids))}")
     for (full, _), uids in born.items():
@@ -876,15 +911,17 @@ def main():
         found["injury proneness other than the birth date's rule"].append(f"{who(u)}, born {born}: {in_file}, rule {rule}")
     for u, career in empty_careers(country, records):
         found["empty club history FM13 can fill"].append(f"{who(u)}: {len(career)} rows from {career[0]['year']}")
+    # these are the steps' rules: where the criterion of trust decides, it left these seasons out on purpose (Denmark, 2026-12-29)
+    left = ": left out by the criterion of trust, to look at" if country in one_career.PILOT else ""
     for u, career, _ in late_careers(country, [r + "\n\t\t</record>" for r in records]):
-        found["career FM13 starts earlier"].append(f"{who(u)}: {len(career)} rows from {min(r['year'] for r in career)}")
+        found["career FM13 starts earlier" + left].append(f"{who(u)}: {len(career)} rows from {min(r['year'] for r in career)}")
     with_careers = file_careers(r + "\n\t\t</record>" for r in records)
     for kind, u, what in doubts(country, with_careers):
         found[kind].append(f"{who(u)} ({u}): {', '.join(str(x) if isinstance(x, int) else f'{x[0]} (club {x[1]})' for x in what)}")
     for u, moves in shifted_seasons(country, (r + "\n\t\t</record>" for r in records)).items():
         found["seasons one year off"].append(f"{who(u)} ({u}): {', '.join(f'{_cell_number(x["year"])} is {y}' for x, y in moves)}")
     for u, rows in fm08_careers(country, with_careers).items():
-        found["seasons of FM 2008 the file lacks"].append(f"{who(u)}: {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+        found["seasons of FM 2008 the file lacks" + left].append(f"{who(u)}: {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
     for u, installed in shown_instead(with_careers).items():
         if own_row(with_careers[u], installed, installed_clubs()):
             found["no career row: the game shows FM24's career"].append(f"{who(u)} ({u // MULT}): to {max(r['year'] for r in installed)}")
@@ -894,7 +931,7 @@ def main():
     for (old, name, new, now), n in renamed_clubs(records, roster).items():
         found["career rows at a club FM24 has under another id"].append(f"{name} ({old}) = {now} ({new})? {n} rows")
     for u, rows in career_gaps(country, [r + "\n\t\t</record>" for r in records]).items():
-        found["season missing inside a career"].append(f"{who(u)} ({u}): {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
+        found["season missing inside a career" + left].append(f"{who(u)} ({u}): {', '.join(str(y) for y in sorted({r['year'] for r in rows}))}")
     for i in positions_of_non_players(records):
         u = int(re.search(r'db_unique_id" value="(\d+)"', records[i])[1])
         found["position of a person who is no player: the editor refuses it"].append(who(u))

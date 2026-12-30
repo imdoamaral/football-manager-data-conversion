@@ -21,12 +21,21 @@ right one), a favourite person of Elpys José Espinal (Italy) whom the file dele
 left without one (Fernandinho), and FM 2008 completes short careers (Alex Mineiro). In effect from the next build of each country; the row that keeps FM24's
 career out is still to be seen in the game.
 
-**Pilot with the next country (user, 2026-12-29): one decision per player for the careers.** In place of the steps from `cm0304_careers` to `complete_careers`: all sources' rows of a
-player gathered, years aligned, each season chosen once, written once. Stage 1 gives the same records as the present steps; stage 2 has one criterion of trust, and its gains and
-losses are counted against the present steps before it is adopted. Keep: the port's rows stay and only differences are written; legends and favourites see only the careers they see
-today; the cases already decided (Fàbregas, Kaká). The finished countries stay with the present steps until then.
-Before it, in the same pilot (user, 2026-12-29): **one table of pairs per country**, each person with his id in each game, the proof and how sure it is, in place of the rules of each reader (FM13,
-FM 2008, CM 03/04, FM19, duplicates). At first only compared with the present pairs.
+**Denmark: built, imported and merged; day-one save compared** (2026-12-29; `denmark_fm24_delivered_2026-12-29.xml`, 147,168 records). Positions, fields, nationalities and lists: 0 differences. In `retro2003.baseline`, whose build has the five refused
+changes less: not worth another import. OPEN: the user's look at some careers in the game, before another country takes the criterion of trust; Tengbjerg's failed change (926082).
+
+**Decided, only after Denmark is closed (user, 2026-12-29): `anexos-claude/` becomes `input/`**, with `databases/` (retro XMLs and .fmf, Empty Database, CM 03/04, FM 2008), `saves/` (FM19, FM23, FM24 with every league) and `day_one/` (`denmark.fm`,
+`sweden.fm`...). Files moved, not changed; paths in the code, `.gitignore` and the docs; the save caches go by file name; then all the tests and `baseline check`.
+
+**OPEN, several countries in one game:** the merged databases cannot be used together (each repeats the Empty Database's deletes). The countries have to be joined BEFORE one single merge; for the single file of the end of the project.
+Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot of 322 (the port's; not repaired, as Ince's), two clubs called FC Nordjylland (the port brings the extinct one back).
+
+**OPEN, nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
+(log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
+
+**Careers by one criterion of trust: adopted for Denmark only (user, 2026-12-29); the finished countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+the log. To be seen in the game with Denmark's first import, before any other country takes it.
+**Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
 **England: confirmed in the game (user, 2026-12-26).** Imported file: 638,331 records, no failed change in the editor, merged, day-one save
 compared with the file (log, end). Kept as `output/2003/fm24/england_fm24_imported_2026-12-26.xml`. Corrected after it, for a next import

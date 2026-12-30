@@ -42,6 +42,8 @@ from fmretro import fm21_save_reader as R
 MULT = 2 ** 32 + 1
 NONE32 = 0xFFFFFFFF
 PCBI, PNTI = "1348690537", "1349416041"
+NO_DATE = (256, 1864)             # the bytes 00 01 48 07 of another list, never a birth date: read as one they gave seven Danes the name
+                                  # "Oldřich Kugen" (Brian Pedersen 12889, Ronnie Bendtsen 928250; 2026-12-29), a hundred persons of a day-one save "Eddie"
 ANCELOTTI = 20178 * MULT          # a base person in every database
 
 
@@ -49,7 +51,7 @@ def identity(r, F, SU, C):
     """(birth date position, first, surname, common name ids) of an FM24 person record."""
     for p in range(len(r) - 40, 18, -1):
         day, year = struct.unpack_from("<HH", r, p)
-        if not (1 <= day <= 366 and 1850 <= year <= 2015):
+        if not (1 <= day <= 366 and 1850 <= year <= 2015) or (day, year) == NO_DATE:
             continue
         for L in range(0, 160):
             q = p - L
