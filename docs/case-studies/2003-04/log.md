@@ -2143,3 +2143,4 @@ FM 2008 row of the open items, as it was:
   Daniel Edfalk (6411027, born 1979) had the favourite club, the birth city, the personality and the hair colour of Oscar Wretling (born 1987). Somebody else = another birth date and no name in common, or, without a name in FM24, birth years more than two apart. The id's lists are still cleared: FM24 has the id.
   - The other added players with FM24 data are the same person by this rule, in every country: a birth date a few days or months off, a first name in another form.
   - New check: "club of another person, today's owner of the id in FM24" (`tests/test_id_owners.py`).
+  - `baseline check` of the fourteen countries other than Norway (which waits for a build): thirteen identical; Sweden 13 records less and 5 more, all of Edfalk. His personality is CM 03/04's again: ambition 11 in place of 3, the other four values were equal. References saved.
