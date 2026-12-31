@@ -236,6 +236,40 @@ SAME_PERSON = {
     176327324452160442: 2516064398879399445,
     2679863095570629529: 940373401928369050,    # Andrew Bagshaw, Aberdeen, twice (9 and 4/7/1988): kept = the birth date of FM13 and FM 2008, and more records
     1222850939970026607: 408167696290184358,    # "David Clark", Ayr = David Craig: same birth date, city and club; no game has a David Clark there
+    # Turkey, before its first import (2026-12-30): Sweden's case. A base id without a name and the player the port created again: one club, one birth
+    # date, and the base id is that player's in CM 03/04 (28 of the 30 in FM 2008 too). Kept: the port's re-creation, with the name
+    8475396: 1918144555361402535,                 # Olcan Adın, Fenerbahçe
+    470871: 2125309403865717973,                  # Tolga Zengin, Trabzonspor
+    14629: 3269308745190636694,                   # Ali Lukunku, Galatasaray
+    457031: 1493594322502991387,                  # Erman Özgür, Akçaabat Sebatspor
+    8476240: 1749155145879821969,                 # Gürhan Gürsoy, Adanaspor
+    142898: 3908988263671840263,                  # Lubomir Meszaros, Adanaspor
+    8480814: 1147646311809851028,                 # Arif Çoban, Ankaragücü
+    471046: 4138901788626828832,                  # Oğuzhan Bahadır, Ankaragücü
+    8476606: 3647916932827758576,                 # Abdullah Çetin, Diyarbakırspor
+    450665: 974349775897148908,                   # Cumhur Bozacı, Diyarbakırspor
+    106669: 1384632861924310429,                  # Ramazan Tunç, Diyarbakırspor
+    106671: 1839855255921409438,                  # Ali Akdeniz, Denizlispor
+    464975: 477096247823867088,                   # Soner Şahin, Denizlispor
+    451607: 3010751615273844205,                  # Bekir Gür, Elazığspor
+    470778: 2291105311975849501,                  # Jean-Emmanuel Effa Owona, Elazığspor
+    470833: 2691982720272481822,                  # Onur Okan, Gaziantepspor
+    8480808: 1612714591915515539,                 # Selahattin Özkan, Gençlerbirliği: "Selcuk" in the port; no other game has a Selcuk Özkan born that day
+    116355: 2922393267430923396,                  # Aleksandar Aleksandrov, İstanbulspor
+    105594: 3897843845740936666,                  # Alioum Boukar, Konyaspor
+    457928: 422852958361009692,                   # Sedat Yeşilkaya, Konyaspor
+    450470: 3879942623912697029,                  # Serkan Özsoy, Malatyaspor
+    470853: 1494366132421049887,                  # Sancak Kaplan, Malatyaspor
+    450099: 2643290718900747479,                  # Göksel Gencer, Samsunspor
+    8476310: 1894437461255569391,                 # Emre Aygün, Trabzonspor
+    457068: 2144977704086576330,                  # Osman Kurtuldu, Trabzonspor
+    470872: 2321538930542288086,                  # Hakan Arıkan, Kocaelispor
+    456624: 2849850586903658010,                  # Koray Avcı, Rizespor
+    142893: 2489240665965510150,                  # Pavol Sedlák, Rizespor
+    451788: 4098278965739044334,                  # Sinan Yeşil, Antalyaspor
+    453987: 2819776040486092271,                  # Candan Genç, Kayserispor
+    2000067151: 2017723410860523499,              # Alpay Özalan, Incheon United: born 1974 / 1973, his year in CM 03/04 and FM 2008
+    2000066536: 1769720394187849642,              # Riadh Bouazizi, Gaziantepspor: the same
 }
 
 

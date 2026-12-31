@@ -43,7 +43,7 @@ YEAR_SHIFT = 4      # FM19 → FM23 dates (2,595 of 2,666 persons created in FM1
 
 
 def norm(s):
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = unicodedata.normalize("NFKD", (s or "").replace("ı", "i")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z]", "", s)
 
 

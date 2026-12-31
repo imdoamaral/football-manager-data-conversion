@@ -1,7 +1,7 @@
 """
 port_history.py
-The careers of the persons the port creates: the operations that never named a row, not even in its author's editor, and the check
-that no season is lost.
+The careers of the persons the port creates: a career given as one value turned into operations, the operations that never named a row,
+not even in its author's editor, and the check that no season is lost.
 """
 import collections
 import functools
@@ -11,9 +11,71 @@ import typing
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
 from retro2003.layer.lists import replay_history
-from retro2003.layer.records import MULT, PLHS_ID, RID_RE, UID_RE, fourcc, port_history_to_fm24
+from retro2003.layer.records import MULT, PLHS_ID, RID_RE, UID_RE, fourcc, new_random, port_history_to_fm24, prop_id
 
 TEXT_CELL = '<string id="hsfl"'
+WHOLE_LIST = '\t\t\t<list id="new_value">\n'
+WHOLE_ROW_RE = re.compile(r"(?ms)^\t{4}<record>\n(.*?)^\t{4}</record>\n")
+CELL_RE = re.compile(r'(?ms)^\t{5}(?:<record id="(\w+)">\n.*?^\t{5}</record>|<\w+ id="(\w+)"[^\n]*/>)\n')
+# the columns a set can name and their cell in the blank row of the port's layers (2637, 2640)
+BLANK_ROW = {"year": '<integer id="year" value="1900"/>', "yror": '<integer id="yror" value="0"/>', "column_id": '<null id="column_id"/>',
+             "onln": '<boolean id="onln" value="false"/>', "ytht": '<boolean id="ytht" value="false"/>', "apps": '<unsigned id="apps" value="0"/>',
+             "gols": '<unsigned id="gols" value="0"/>', "cash": '<null id="cash"/>', "divi": '<null id="divi"/>'}
+
+
+@functools.lru_cache(maxsize=None)
+def whole_list_operations(rec: str) -> tuple[str, ...]:
+    """A career given as one value, the list with all its rows, as the operations that make the same rows: for each one an add, then a set
+    for each cell that is not the blank row's. The person's later operations name these rows (3378886671015249793, Ankaragücü 1998 to 2002;
+    32 persons of Turkey, 2026-12-30). Cached, so that every reading of the file gives the same records."""
+    head, rest = rec.split(WHOLE_LIST, 1)
+    body, tail = rest.split("\t\t\t</list>\n", 1)
+
+    def operation(lines: str) -> str:
+        return new_random(f'{head}\t\t\t<record id="new_value">\n{lines}\t\t\t</record>\n{tail}')
+
+    def ident(name: str) -> str:
+        return f'<unsigned id="id" value="{prop_id(name)}"/>\n'
+
+    out = []
+    for row in WHOLE_ROW_RE.findall(body):
+        cells = {m[1] or m[2]: m[0] for m in CELL_RE.finditer(row)}
+        now = {name: f"\t\t\t\t\t{BLANK_ROW[name]}\n" if name in BLANK_ROW else cell for name, cell in cells.items()}
+        out.append(operation(f'\t\t\t\t{ident("nwvl")}\t\t\t\t<integer id="lsop" value="0"/>\n'))
+        for name, cell in cells.items():
+            if cell == now[name]:
+                continue
+            column = "clid" if name == "column_id" else name
+            value = re.sub(r"(?m)^\t", "", cell).replace(f'id="{name}"', 'id="value"', 1).replace(ident(column), ident("valu"))
+            out.append(operation(f'\t\t\t\t{ident(column)}{value}\t\t\t\t<integer id="lsop" value="1"/>\n'
+                                 f'\t\t\t\t<record id="olvl">\n\t\t\t\t\t{ident("olvl")}{"".join(now.values())}\t\t\t\t</record>\n'))
+            now[name] = cell
+    return tuple(out)
+
+
+def with_operations(records: typing.Iterable[str]) -> typing.Iterator[str]:
+    """The records of a file, the careers given as one value as operations. Such a value takes the place of the list the person had."""
+    started = set()
+    for r in records:
+        if PLHS_ID not in r[:400] or '<integer id="database_table_type" value="1"/>' not in r[:120]:
+            yield r
+            continue
+        u = int(UID_RE.search(r).group(1))
+        if WHOLE_LIST in r:
+            if u in started or u % MULT == 0:
+                yield clear_list(r)
+            yield from whole_list_operations(r)
+        else:
+            yield r
+        started.add(u)
+
+
+@functools.lru_cache(maxsize=None)
+def clear_list(rec: str) -> str:
+    """The clear (lsop 3) of the list that `rec` gives a whole value to."""
+    head, tail = rec.split(WHOLE_LIST, 1)[0], rec.split("\t\t\t</list>\n", 1)[1]
+    return new_random(f'{head}\t\t\t<record id="new_value">\n\t\t\t\t<unsigned id="id" value="{prop_id("nwvl")}"/>\n'
+                      f'\t\t\t\t<integer id="lsop" value="3"/>\n\t\t\t</record>\n{tail}')
 
 
 def unnamed_operations(records: list[str]) -> list[int]:
@@ -46,7 +108,7 @@ def created_careers(records: typing.Iterable[str]) -> dict[int, list[str]]:
 @functools.lru_cache(maxsize=None)
 def unnamed_history_operations(path: str) -> frozenset[tuple[int, str]]:
     """{(person, db_random_id)} of these operations in the port's country file."""
-    return frozenset((u, RID_RE.search(records[n]).group(1)) for u, records in created_careers(H.records(path)).items()
+    return frozenset((u, RID_RE.search(records[n]).group(1)) for u, records in created_careers(with_operations(H.records(path))).items()
                      for n in unnamed_operations(records))
 
 
@@ -95,4 +157,4 @@ def lost_seasons(source: typing.Iterable[str], built: typing.Iterable[str]) -> d
 
 
 def lost_seasons_of(country: str, built: typing.Iterable[str]) -> dict[int, list[tuple[int, int]]]:
-    return lost_seasons(H.records(DB.src(f"{country}.xml")), built)
+    return lost_seasons(with_operations(H.records(DB.src(f"{country}.xml"))), built)

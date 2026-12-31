@@ -19,8 +19,9 @@ KIT_LISTS = {str(int.from_bytes(x, "big")) for x in (b"Tko1", b"Tko2")}      # c
 KIT_COLOURS = ("ksfg", "ksbg", "ksou", "nmcl", "nmoc")
 KIT_PARTS = ["1", "2", "3", "4", "5"]
 # kits the port creates row by row, written whole too: Gretna's away kit, three colours refused (user's print, 2026-12-30). The other clubs
-# with such a chain passed, one of them with a colour set twice as well: they stay
-CREATED_KITS = {(5100045, "Tko2")}
+# with such a chain passed, one of them with a colour set twice as well: they stay. Ankaraspor 130355 (Turkey, 2026-12-30): three failed changes, and
+# the only club of the file with such kits
+CREATED_KITS = {(5100045, "Tko2"), (130355, "Tko1"), (130355, "Tko2")}
 
 
 def kit_value(col: str, head: str) -> str | tuple[int, ...]:
@@ -63,6 +64,9 @@ def rebuild_kits(country, out, stats):
         rows = []
         for n in idx:
             head, row = out[n].split('<record id="olvl">', 1)[0], kit_row(out[n])
+            if 'id="lsop" value="3"' in head:       # the port clears the list first (Ankaraspor); ours does it too
+                rows = []
+                continue
             if 'id="lsop" value="0"' in head:       # the blank row: the next edit's old value has it
                 continue
             if 'id="lsop" value="4"' in head:       # a copy

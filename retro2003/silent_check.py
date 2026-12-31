@@ -129,6 +129,7 @@ from retro2003 import fm24_club_relations as FR
 from retro2003 import fm24_comp_history as CH
 from retro2003.fm24_club_links import linked_clubs
 from retro2003.fm24_club_relations import ROW
+from retro2003.fm24_db_reader import NUMBERED_AGAIN
 
 RETIRED = f'"property" value="{prop_id("Cren")}"'
 MULT, HIGH_PA, HIGH_CA = 2 ** 32 + 1, 140, 130
@@ -653,7 +654,7 @@ def other_nationality(persons: dict[int, dict[str, str]], known: dict[str, int])
     for u, p in persons.items():
         nation = re.search(r'id="Nnat" value="(\d+)"', re.split(r'<\w+ id="odvl"', p.get("Pnti") or "")[0])
         own = known.get(str(u))
-        if nation and own:
+        if nation and own and not (u % MULT == 0 and u // MULT >= NUMBERED_AGAIN):
             n = int(nation[1])
             n = n // MULT if n >= MULT else n
             if n != own:
@@ -702,10 +703,23 @@ def players_as_staff(records: typing.Iterable[str]) -> list[int]:
     return [u for u, kind in kinds.items() if kind == "1" and u in able]
 
 
+def full_name_of_another(persons: dict[int, dict[str, str]]) -> list[tuple[int, str, str]]:
+    """[(uid, name, full name)] of the base persons numbered again in every game whose full name shares no word with their name: Hakan Şükür
+    was Liam Hjaltason Johannesen, FM24's owner of his number (Turkey, 2026-12-30)."""
+    res = []
+    for u, p in persons.items():
+        full = value(p.get("Pfln"), r'id="new_value" value="([^"]*)"')
+        name = " ".join(filter(None, (value(p.get(k), r'id="new_value" value="([^"]*)"') for k in ("Pfna", "Psna", "Pcna"))))
+        if u % MULT == 0 and u // MULT >= NUMBERED_AGAIN and full and name and not set(norm(full).split()) & set(norm(name).split()):
+            res.append((u, name, full))
+    return res
+
+
 def names_misread(saved: dict[str, list], known: dict[str, dict]) -> list[str]:
-    """Persons whose name in the FM23 save is not FM24's: seven Danes were read as "Oldřich Kugen", two of them reached the file (2026-12-29)."""
+    """Persons whose name in the FM23 save is not FM24's: seven Danes were read as "Oldřich Kugen", two of them reached the file (2026-12-29).
+    The numbers every game gives again belong to two persons (Arif Erdem 2000067150, Francesco La Corte in FM24)."""
     return [f"{i}: {' '.join(n for n in name if n)} / FM24 {known[i].get('Pfna') or ''} {known[i].get('Psna') or ''}" for i, name in saved.items()
-            if i in known and not fm13_db_reader.names_agree(name, [known[i].get(k) for k in ("Pfna", "Psna", "Pcna")])]
+            if i in known and int(i) < NUMBERED_AGAIN and not fm13_db_reader.names_agree(name, [known[i].get(k) for k in ("Pfna", "Psna", "Pcna")])]
 
 
 def same_common_name(persons: dict[int, dict[str, str]]) -> list[tuple[str, str, list[int]]]:
@@ -803,8 +817,8 @@ def second_nation_set_twice(records: typing.Iterable[str]) -> list[int]:
 def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, str]]:
     """Changes of base persons the Empty Database deletes whose value the merge has emptied already (France, 2026-12-29): a contract
     expiry emptied without a club (Stassin), a second nation deleted (Courtois). A provisional contract unticked is refused at the import
-    already (McPake and Campbell, Scotland, 2026-12-30), and so is the port's delete of a title with a year, no date and no job (Paul
-    Lambert, five of five; the only ones of the twelve files). gone: uids."""
+    already (McPake and Campbell, Scotland, 2026-12-30), and so are deletes of
+    titles (Paul Lambert, five of five; Keçeli and Taşdemir, Turkey, 2026-12-30): the merge empties the list, none is written. gone: uids."""
     club: dict[int, bool] = {}
     emptied, res = [], []
     for r in records:
@@ -820,7 +834,7 @@ def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[in
             res.append((u, "second nation"))
         elif prop == str(prop_id("Pirc")) and '<boolean id="new_value" value="false"/>' in r:
             res.append((u, "provisional contract"))
-        elif prop == PACL_ID and 'id="lsop" value="2"' in r and '<null id="ajob"/>' in r and '<null id="year"/>' not in r:
+        elif prop == PACL_ID and 'id="lsop" value="2"' in r:
             res.append((u, "title"))
     return res + [(u, "contract expiry") for u in emptied if not club.get(u)]
 
@@ -971,6 +985,7 @@ def main():
     if all(map(os.path.exists, (DB.src(f"{country}_fm23_names.json"), DB.src(f"{country}_fm24_identity.json")))):
         saved, known = (json.load(open(DB.src(f"{country}_{n}.json"), encoding="utf-8")) for n in ("fm23_names", "fm24_identity"))
         found["name of the FM23 save is not FM24's: read wrong?"] += names_misread(saved, known)
+    found["full name of another person"] += [f"{name} ({u // MULT}): {full}" for u, name, full in full_name_of_another(persons)]
     found["base player created again without a nationality"] += [f"{who(u)} ({u // MULT})" for u in without_nationality(records, persons)]
     with open(DB.src("save_nationality.json"), encoding="utf-8") as f:
         found["nationality is not FM24's, to look at"] += [f"{who(u)} ({u}): {n}, FM24 {own}" for u, n, own in other_nationality(persons, json.load(f))]

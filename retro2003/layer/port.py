@@ -12,7 +12,7 @@ import re
 from fmretro import db_profile as DB
 from fmretro import fm21_club_history as H
 from fmretro.person_builder import Builder
-from retro2003.layer.port_history import unnamed_history_operations
+from retro2003.layer.port_history import unnamed_history_operations, with_operations
 from retro2003.layer.records import (ADDR_ID, COPY_ID, DELE_ID, MULT, PACL_ID, PBNL_ID, PLHS_ID, PNRS_ID, PROP_RE, PWES_ID, RID_RE, UID_RE,
                                      olvl_block, port_history_to_fm24, port_pnrs_to_fm24, prop_id, to_fm24)
 
@@ -28,7 +28,8 @@ COPIED_PERSONS = {1123}             # Luis Enrique (Barcelona) → copy 31042557
 # first two (Greece, 2026-12-30; none in the ten countries before it, silent_check looks for them)
 LOST_CONTRACTS = {1588095203721657864: (983, "2001-07-01", "2005-06-30"),        # Sotiris Kyrgiakos, Panathinaikos
                   2720781365048417400: (983, "2002-07-01", "2005-06-30"),        # Pantelis Konstantinidis, Panathinaikos
-                  2743841839031565941: (129705, "2003-07-01", "2008-06-30")}     # Kostas Koutroubis, Patraikos
+                  2743841839031565941: (129705, "2003-07-01", "2008-06-30"),     # Kostas Koutroubis, Patraikos
+                  444910080735223190: (130364, "2003-08-26", "2004-08-26")}      # Ibrahim Mollaibrahimağaoğlu, Artvin Hopaspor (Turkey, 2026-12-30)
 REAL_TO_FILE = 20                                                                # years from a real date to the file's
 
 
@@ -47,10 +48,11 @@ def port_file(path):
     """Records of the country file (split), without the deletes of COPIED_PERSONS and without the port's 'duplicate
     person' operations (COPY): the FM24 editor runs them on import and makes a second person under a new id, from FM24's
     data (Luis Enrique 2002043015, user 2026-12-23). The persons they were for have their own records in the file.
-    Career operations that named no row for the port's author are left out too (port_history). An old value that is no date is corrected."""
+    Career operations that named no row for the port's author are left out too, and a career given as one value comes as
+    operations (port_history). An old value that is no date is corrected."""
     revived = revived_persons(os.path.basename(path)[:-4])
     unnamed = unnamed_history_operations(path)
-    for r in H.records(path):
+    for r in with_operations(H.records(path)):
         if f'value="{COPY_ID}"' in r[:400]:
             continue
         if f'value="{PLHS_ID}"' in r[:400] and (int(UID_RE.search(r).group(1)), RID_RE.search(r).group(1)) in unnamed:
@@ -127,11 +129,18 @@ def port_record(rec, olvl19, layer_cleared, stats, ach_cleared=frozenset(), dele
 
 
 def lost_contracts(records: list[str], stats: collections.Counter) -> list[str]:
-    """The contracts of LOST_CONTRACTS after the creation record of the player, unless the port has one."""
+    """The contracts of LOST_CONTRACTS after the creation record of the player, unless the port has it. A contract at another club goes: the
+    port has Mollaibrahimağaoğlu at Edmonton Aviators (72001785), founded in 2004 and absent from FM24, which left him without a club."""
     pcti = f'"property" value="{prop_id("Pcti")}"'
-    has = {int(UID_RE.search(r).group(1)) for r in records if pcti in r[:400]}
-    out = []
+    has, out = set(), []
     for r in records:
+        uid = int(UID_RE.search(r).group(1)) if pcti in r[:400] else None
+        if uid in LOST_CONTRACTS and f'value="{LOST_CONTRACTS[uid][0]}"' in r:
+            has.add(uid)
+    for r in records:
+        if pcti in r[:400] and (uid := int(UID_RE.search(r).group(1))) in LOST_CONTRACTS and uid not in has:
+            stats["contract at a club FM24 lacks: replaced"] += 1
+            continue
         out.append(r)
         uid = int(UID_RE.findall(r)[-1]) if f'value="{ADDR_ID}"' in r[:400] else None
         if uid in LOST_CONTRACTS and uid not in has:

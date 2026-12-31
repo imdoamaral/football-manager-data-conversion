@@ -28,6 +28,9 @@ from retro2003 import fm24_club_relations as F
 
 MULT = 2 ** 32 + 1
 BIRTH = re.compile(rb"(?s)(?=(.[\x00\x01][\x6d-\xdf]\x07))")
+# every game numbers its persons without a fixed id again from here on: the port's 2000067135 is Hakan Şükür, FM24's Liam Hjaltason Johannesen,
+# whose full name Hakan Şükür had (Turkey, 2026-12-30; Deisler, Knavs, João Pinto had one of another person too)
+NUMBERED_AGAIN = 2_000_000_000
 NO_DATE = b"\x01\0\x6c\x07"
 PERSONALITY = ("Pada", "Pamb", "Ploy", "Ppre", "Ppro", "Pspo", "Ptem", "Pcvy")
 # after the relation rows: [squad number, ff in the database][01][preferred number, ff = none] (checked on six players the
@@ -147,6 +150,7 @@ def main():
     for p in glob.glob(DB.src("*_fm13.json")) + glob.glob(DB.src("*_fm08.json")):
         with open(p, encoding="utf-8") as f:
             wanted |= {i for v in json.load(f).values() if (i := v.get("fm13_id") or v.get("fm08_id"))}
+    wanted = {i for i in wanted if i < NUMBERED_AGAIN}
     clubs = F.C24.index_table(F.C24.server_tables(F.C24.FM24_DB, ["table_3.dat"])["table_3.dat"])
     out = {u: person(r, where[u], clubs) for u, r in records(database(), ids, wanted).items() if u in where}
     json.dump(out, open(DB.src("fm24_db_persons.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)

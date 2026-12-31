@@ -17,7 +17,7 @@ ORPHAN_ABSENT = set()          # filled by main from <country>_orphans.json ("ab
 
 
 def norm(n):                                             # "Cafu" (FM24 legend) = "Cafú" (the file)
-    return "".join(c for c in unicodedata.normalize("NFKD", n) if not unicodedata.combining(c)).lower()
+    return "".join(c for c in unicodedata.normalize("NFKD", n.replace("ı", "i")) if not unicodedata.combining(c)).lower()
 
 
 def person_by_name(names, first, name, club):

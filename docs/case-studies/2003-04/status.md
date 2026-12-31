@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -34,10 +34,10 @@ their day-one saves. Denmark does not count. Not tried yet; also a rehearsal for
 **OPEN, several countries in one game:** the merged databases cannot be used together (each repeats the Empty Database's deletes). The countries have to be joined BEFORE one single merge; for the single file of the end of the project.
 Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot of 322 (the port's; not repaired, as Ince's), two clubs called FC Nordjylland (the port brings the extinct one back).
 
-**OPEN, nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
+**Corrected in the code (2026-12-30), in each country's next build: nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
-**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece and Scotland (user, 2026-12-30); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
 the log. The version with the years corrected is right in Greece's day-one save (1,017 careers of 1,017); Denmark's import is pending.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
@@ -80,7 +80,11 @@ Argentina, Portugal...). No size cutoff: every country with an active league in 
 others go to "rest of the world" (user, 2026-12-25).
 **Scotland: imported, merged, day-one save against the file (user, 2026-12-30; log, end).** Imported file: `scotland_fm24_delivered_2026-12-30.xml` (160,658 records); `_final` (160,744) has the corrections of the refused changes, for a next
 import only: the titles of Lambert, Dodds, Larsson and Bollan, Gretna's away kit, the Challenge Cup of 2020 and 2021. Leftovers: Raith Rovers with 16 players, Linlithgow Rose and Bonnyrigg Rose without a goalkeeper, practically no squads in the Lowland and
-Highland Leagues, Scott Booth (PA 140, 9 attributes). Next country: by the order above.
+Highland Leagues, Scott Booth (PA 140, 9 attributes).
+
+**Turkey: built, imported, day-one save compared (2026-12-30; log, end).** Imported: `turkey_fm24_delivered_2026-12-30_v2.xml` (151,073 records; 150 players of CM 03/04, Cenk Gönen and the criterion of trust added, user, 2026-12-30). The next import, `turkey_fm24_next_import_2026-12-30.xml` (150,930),
+repairs Ankaraspor's kits and leaves out title deletes the merge makes needless; no need to import again for them. Open: one failed change of Yozgatspor (130372), cause not found. Provisional until the user's review: the divisions (`rosters/turkey.json`; Erzurumspor and Gümüşhanespor, in the 1. League without a squad). Leftovers: 98 clubs with fewer than 18 players (the port has squads for 38 only),
+42 clubs with some players and no goalkeeper, three players with a high PA and few attributes (Róbson da Silva Ourique 160 / 5, Stephen Baidoo 140 / 11, Tamer Tuna 150 / 7), captains of 4 clubs. Next country: by the order above.
 
 **Rules in force**
 - A change of a rule updates code, pages and checks, tested on the last file; the XML is built when the user is about to evaluate a country (user 2026-12-26).

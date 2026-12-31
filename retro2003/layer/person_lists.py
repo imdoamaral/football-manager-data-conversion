@@ -167,6 +167,8 @@ def ops_that_cannot_apply(out, stats):
     - a wage (Pcwg) for a person whose club the port empties (Gascoigne);
     - "Com contrato provisorio" (Pirc) Sim > Nao of a person the Empty Database deletes: Reeves, Clough, then Nugent, Bromby and Murphy,
       then McPake and Campbell (Scotland, 2026-12-30). The box ends unticked without it, and the merge creates the person again unticked;
+    - the delete of a title with a year, no date and no job (Paul Lambert, Scotland; Tamer Tuna 106670, no title in FM13 to replace the list
+      with, Turkey, 2026-12-30): the merge empties the list anyway;
     - a retirement (PErt) row delete after the list's own clear (Royle, Ferguson);
     - a favourite person (Pfvp) edit with no row added before it, for a person the Empty Database deletes (Reeves, Talbot):
       it edits an FM23 row."""
@@ -250,12 +252,13 @@ ACHIEVEMENTS_REBUILT = {100013: [{"team": 1651, "comp": 1301385, "plac": 1, "yea
                                  {"team": 844, "comp": 1301398, "plac": 2, "year": 1999}]}
 
 
-def achievement_delete_without_competition(record: str) -> bool:
-    """FM24 refuses it: Cartier (France), Thorup, Lønstrup and Thomasberg (Denmark, 2026-12-29), the only ones of ten countries. The merge empties the
-    list of a person the Empty Database deletes, so there the change is not needed."""
-    if f'"property" value="{prop_id("Pacl")}"' not in record[:400] or 'id="lsop" value="2"' not in record:
-        return False
-    return '<null id="competition"/>' in record.partition('id="olvl"')[2]
+def achievement_delete(record: str) -> bool:
+    """A title taken from the list. Not written for a person the Empty Database deletes: the merge empties his list, and FM24 refuses the delete where
+    its row differs. Those without a competition: Cartier (France), Thorup, Lønstrup and Thomasberg (Denmark, 2026-12-29); with a year, no date
+    and no job: Paul Lambert (Scotland), Tamer Tuna (Turkey); all of them since Mustafa
+    Keçeli and İsmet Taşdemir (Turkey, 2026-12-30; one failed change each, not opened in the print; title deletes are the likely ones: only 32 persons of the file
+    have any)."""
+    return f'"property" value="{prop_id("Pacl")}"' in record[:400] and 'id="lsop" value="2"' in record
 
 
 def fixed_achievement_deletes(out, stats):
@@ -270,8 +273,8 @@ def fixed_achievement_deletes(out, stats):
         if f'"property" value="{acn}"' in r[:400]:
             stats["translated common name dropped"] += 1
             continue
-        if achievement_delete_without_competition(r) and int(UID_RE.search(r).group(1)) // MULT in deleted:
-            stats["achievement deletes without a competition: dropped"] += 1
+        if achievement_delete(r) and int(UID_RE.search(r).group(1)) // MULT in deleted:
+            stats["achievement deletes of persons the merge writes again: dropped"] += 1
             continue
         if f'"property" value="{pacl}"' in r[:400] and i < last_clear.get(int(UID_RE.search(r).group(1)), -1):
             stats["achievement changes before the list's clear: dropped"] += 1

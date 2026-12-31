@@ -198,8 +198,10 @@ class Finder:
                 out.append((True, "same date and name", person))
             elif born in dates and (mine & theirs or variant):
                 out.append((False, "same date, a name in common", person))
-            elif len(mine & theirs) >= 2 and surname & last and (not dates or near(dates, 2)):
-                out.append((bool(dates) and any(d[5:] == born[5:] or d[:4] == born[:4] for d in dates) and X.names_agree(names, other),
+            # CM 03/04 has most Turks with the surname first (Biryol Zafer 454615, whom the retro has too; 2026-12-30)
+            elif len(mine & theirs) >= 2 and (surname & last or mine == theirs) and (not dates or near(dates, 2)):
+                out.append((bool(dates) and any(d[5:] == born[5:] or d[:4] == born[:4] for d in dates)
+                             and (mine == theirs or X.names_agree(names, other)),
                             "two names in common", person))
             elif surname & last and club in clubs and (not dates or near(dates, 1)):
                 out.append((False, "surname and club in common", person))

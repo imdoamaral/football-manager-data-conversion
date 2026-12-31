@@ -204,7 +204,7 @@ def main():
 
 def I_norm(s):
     import unicodedata
-    return "".join(ch for ch in unicodedata.normalize("NFKD", s) if not unicodedata.combining(ch)).lower()
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s.replace("ı", "i")) if not unicodedata.combining(ch)).lower()
 
 
 if __name__ == "__main__":

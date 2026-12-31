@@ -205,6 +205,9 @@ def absent_person_fill(country, out, stats):
             p.update({k: v for k, v in named08[pid].items() if v and not p.get(k)})
         if not p:
             continue
+        # the FM23 save's table of nations is read with some ids of another table (7 for Cameroon, 1 for Algeria: Alioum Saïdou 456844,
+        # Galatasaray, came out as of Benin; 2026-12-30), and a nationality the port changed is in the file already
+        p["Pnti"] = nationality.get(str(u)) or p.get("Pnti")
         b, h = PB.Builder(u), have[u]
         if u in squad:      # never named by the file: creation + identity + contract (Sora: Baldini, Battisti)
             b.out.append(addr_record(u, 2))

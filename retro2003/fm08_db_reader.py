@@ -52,7 +52,38 @@ CONFIRMED = {3810701665134493203: 308379,
              2055935468518407287: 5206340,        # Stuart McGrady, Ayr
              2631518479917038887: 5207963,        # Mark Malloy = Molloy
              3415815087673744542: 5204746,        # Craig Lumsden
-             4230374017820171779: 2018734}        # José Quitongo
+             4230374017820171779: 2018734,        # José Quitongo
+             # Turkey (2026-12-30): the table of pairs read by hand; FM 2008 has another day, a second given name less or another spelling
+             1948905835523205: 453765,        # Mahmut Hoşgiz
+             59847824354221263: 464971,       # Can Emre Yücel
+             214609622178512684: 451874,      # Sedat Doyanç
+             224735308226543017: 452160,      # Tugrul Doğan Balci
+             228489466038880196: 457859,      # Rezmi Kızılşimşek
+             357803758812708504: 463655,      # Bekir Ceyhan
+             380688804768024517: 455577,      # Yunus Altun
+             424041156768480709: 456475,      # Tayfun Ridvan Albayrak
+             510219688360970210: 456860,      # Halit Güven Kocabal
+             573960086906781651: 8325318,     # Redi Jupi
+             1142624773488295430: 453590,     # Muharrem Güven
+             1587919642638466767: 456227,     # Nebi Emre Dogru
+             1844896916166721303: 8476192,    # Ahmet Görkem Görk
+             1973574561556643272: 459149,     # Mehmet Uğur Uyanikoglu
+             2017864504831164081: 454536,     # Zeynel Oktay
+             2049833342279663130: 453081,     # Latif Gülen
+             2131078841939691519: 456292,     # Sinan Erten
+             2283275530760666535: 8480842,    # Adnan Kadioglu
+             2312615375690955969: 3601116,    # Müslüm Can
+             2547882014739695486: 451515,     # Murat Bölükbası
+             2788914071944347114: 8480853,    # Hamdi Altiok
+             3083103457434568199: 457861,     # João Batista Casemiro Marques
+             3463507787509972697: 453441,     # Şafak Bayman
+             3472986148885399485: 453997,     # Erhan Eren Kurnaz
+             3480936309530607288: 455422,     # Ömer Faruk Bayar
+             3514257919943425649: 470931,     # Hidayet Seker
+             3562442337696521285: 454849,     # Habip Anapal
+             3864518021878548464: 453881,     # Fazlı Ulosoy
+             4004049943063338061: 458906,     # Bülent Özgür Çelik
+             4064003675018018412: 450781}     # Emre Eren
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 
@@ -117,6 +148,10 @@ def match(fps, p08, f13, rejected, clubs_of, career, cm):
             w = X.whole_names(f, s, c)
             cand = proved(u, [i for i in same if w & X.whole_names(p08[i]["Pfna"], p08[i]["Psna"], p08[i]["Pcna"])])
             how = "full name + date"
+        if not cand:                                  # FM 2008 has most Turks with the surname first (Yilmaz Okan, 451272): 284 players (2026-12-30)
+            w = sorted(X.norm(f"{f or ''} {s or ''}").split())
+            cand = proved(u, [i for i in same if len(w) > 1 and w == sorted(X.norm(f"{p08[i]['Pfna'] or ''} {p08[i]['Psna'] or ''}").split())])
+            how = "full name in another order + date"
         if not cand:
             cand, how = X.loose_match(f, s, c, dob, p08, by_fdm, by_fd, by_sdm)
             cand, how = proved(u, cand), f"loose: {how}"

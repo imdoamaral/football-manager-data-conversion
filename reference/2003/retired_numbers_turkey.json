@@ -1,0 +1,215 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers turkey), those not valid in 2003/04 (user 2026-12-25 rule); read 2026-12-30. Every honoree but Hagi was a player of 2003 or of the years after (birth dates of FM24's database). Galatasaray 10 (Hagi): worn by Hakan Şükür in 2003-04 (en.wikipedia, squad table of the season). İstanbul BBSK 12: Recep Tayyip Erdoğan, of İstanbul Başakşehir, the club's name since 2014 (en.wikipedia, list of retired numbers). Left: Fenerbahçe 12, given to the supporters on 28 July 2001 (the same list); Beşiktaş 16, Bursaspor 16, Denizlispor 18 and Eskişehirspor 2, no source found for the year and nobody wears them in the file; Diyarbakır Bld. and Tosya Bld., whose rows the reader gives to two clubs.",
+ "_whole_lists": [
+  "1871",
+  "1875",
+  "1876",
+  "1879",
+  "130343",
+  "130382",
+  "457419",
+  "1301254",
+  "70028001",
+  "70054564",
+  "70061796"
+ ],
+ "1868": [
+  {
+   "rsnp": 301126913176228181,
+   "rsnn": 4,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 301108517831295130,
+   "rsnn": 14,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 300918431168664504,
+   "rsnn": 15,
+   "rsnr": 4,
+   "honoree": "Oğuz Yılmaz",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 8590055188091765166,
+   "rsnn": 20,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "1871": [
+  {
+   "rsnp": 8652572397059448,
+   "rsnn": 10,
+   "rsnr": 4,
+   "honoree": "Gheorghe Hagi",
+   "why": "worn in 2003/04 by Hakan Şükür"
+  }
+ ],
+ "1875": [
+  {
+   "rsnp": 1996644397029360,
+   "rsnn": 38,
+   "rsnr": 4,
+   "honoree": "Arslan Kamber",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "1876": [
+  {
+   "rsnp": 458165636407475,
+   "rsnn": 41,
+   "rsnr": 4,
+   "honoree": "Serdar Topraktepe",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 300990148532589810,
+   "rsnn": 89,
+   "rsnr": 4,
+   "honoree": "Mesut Özdemir",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "1879": [
+  {
+   "rsnp": 1962958968518989,
+   "rsnn": 61,
+   "rsnr": 4,
+   "honoree": "Gökdeniz Karadeniz",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 301090732371718253,
+   "rsnn": 97,
+   "rsnr": 2,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "130343": [
+  {
+   "rsnp": null,
+   "rsnn": 12,
+   "rsnr": 3,
+   "honoree": null,
+   "why": "named after a person of the years after"
+  }
+ ],
+ "130382": [
+  {
+   "rsnp": 300761334149842135,
+   "rsnn": 58,
+   "rsnr": 4,
+   "honoree": "Ziya Erdal",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "457419": [
+  {
+   "rsnp": 300745064813721099,
+   "rsnn": 4,
+   "rsnr": 4,
+   "honoree": "Sabri Turgut",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "1301254": [
+  {
+   "rsnp": 1971836665921888,
+   "rsnn": 66,
+   "rsnr": 4,
+   "honoree": "Adem Koçak",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 391274102032045497,
+   "rsnn": 78,
+   "rsnr": 4,
+   "honoree": "Bertul Kocabaş",
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "70028001": [
+  {
+   "rsnp": 301027282819839672,
+   "rsnn": 4,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 301073732891156727,
+   "rsnn": 11,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 300919423306110111,
+   "rsnn": 17,
+   "rsnr": 4,
+   "honoree": "Yasin Güreler",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 300891007802473159,
+   "rsnn": 25,
+   "rsnr": 4,
+   "honoree": "Murat Erdemir",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 301065589633161615,
+   "rsnn": 52,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "70054564": [
+  {
+   "rsnp": 301027463208466146,
+   "rsnn": 17,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  }
+ ],
+ "70061796": [
+  {
+   "rsnp": 300853525622872240,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Ziya Alkurt",
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 301094700921500681,
+   "rsnn": 8,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": 301090612112633937,
+   "rsnn": 27,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  },
+  {
+   "rsnp": null,
+   "rsnn": 33,
+   "rsnr": 4,
+   "honoree": null,
+   "why": "honoree active in 2003 or came later"
+  }
+ ]
+}

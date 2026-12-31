@@ -72,6 +72,15 @@ def records(uid, club, v, history, nations, home):
     return b.out
 
 
+def names_of(person: str, names: tuple[str | None, ...]) -> tuple[str | None, ...] | None:
+    """CM 03/04's names of the player the list calls `person`; the first two change places when the list has them the other way round: most
+    Turks have the surname first in the database (Kocabey Mustafa 457379; 2026-12-30). None: another person."""
+    first, surname, common = names
+    if person.startswith(" ".join(n for n in (first, surname) if n)):
+        return names
+    return (surname, first, common) if first and surname and person.startswith(f"{surname} {first}") else None
+
+
 def main():
     country = sys.argv[1].lower()
     with open(DB.ref("cm0304_players", f"{country}.csv"), encoding="utf-8") as f:
@@ -86,8 +95,10 @@ def main():
         uid = int(w["cm_id"])
         v = decode(p, *at[uid], names, TABLES) if uid in at else None
         full = " ".join(n for n in v["names"][:2] if n) if v else None
-        if not v or not w["person"].startswith(full) or v["birth"].isoformat() != w["birth"]:
+        names_right = names_of(w["person"], v["names"]) if v else None
+        if not names_right or v["birth"].isoformat() != w["birth"]:
             raise SystemExit(f"{uid} {w['person']} {w['birth']}: the database has {full} {v and v['birth']}")
+        v["names"] = names_right
         rec = records(uid, int(w["club"]), v, career(uid), nations, home)
         out += rec
         stats["players"] += 1

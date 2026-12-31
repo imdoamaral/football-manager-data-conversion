@@ -286,10 +286,14 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 | Spor Toto 2. League (generic) | 463481 | 3 |
 | Spor Toto 2. League Group 1 | 463485 | 3 |
 | Spor Toto 2. League Group 2 | 463486 | 3 |
+| 3. League Group 1 | 70043162 | 4 |
+| 3. League Group 2 | 70043163 | 4 |
+| 3. League Group 3 | 70043164 | 4 |
+| 3. League Group 4 | 70043165 | 4 |
 | Ziraat Turkish Cup | 130284 | cup |
 | TFF Super Cup | 155007 | cup |
 
-*TFF 3. Lig (level 4) not confirmed — recommended, not required.*
+*The four of level 4: names, nation and clubs in FM24's own database (`check_ids`, 2026-12-30), not seen in the editor yet.*
 
 ## Competitions — Netherlands
 | Competition | ID | Level |

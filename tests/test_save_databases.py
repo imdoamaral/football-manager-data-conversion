@@ -2,7 +2,7 @@
 import unittest
 
 from retro2003 import silent_check as S
-from retro2003.layer.person_lists import achievement_delete_without_competition
+from retro2003.layer.person_lists import achievement_delete
 from retro2003.layer.records import prop_id
 
 DELETE = """
@@ -28,11 +28,11 @@ class Databases(unittest.TestCase):
 
 
 class Achievements(unittest.TestCase):
-    def test_delete_without_a_competition(self):
+    def test_delete(self):
         pacl = prop_id("Pacl")
-        self.assertTrue(achievement_delete_without_competition(DELETE.format(pacl, '<null id="competition"/>')))
-        self.assertFalse(achievement_delete_without_competition(DELETE.format(pacl, '<record id="competition"/>')))
-        self.assertFalse(achievement_delete_without_competition(DELETE.format(prop_id("Plhs"), '<null id="competition"/>')))
+        self.assertTrue(achievement_delete(DELETE.format(pacl, '<null id="competition"/>')))
+        self.assertTrue(achievement_delete(DELETE.format(pacl, '<record id="competition"/>')))
+        self.assertFalse(achievement_delete(DELETE.format(prop_id("Plhs"), '<null id="competition"/>')))
 
 
 if __name__ == "__main__":

@@ -154,7 +154,11 @@ COMP_NATION = {
     463486: "turkey",     # Spor Toto 2. League Group 2      (level 3)
     130284: "turkey",     # Ziraat Turkish Cup
     155007: "turkey",     # TFF Super Cup
-    # TFF 3. Lig (level 4) not confirmed — recommended, not required
+    # name, nation and clubs checked in FM24's installed database (retro2003.check_ids), 2026-12-30
+    70043162: "turkey",   # TFF 3. League Group 1           (level 4)
+    70043163: "turkey",   # TFF 3. League Group 2           (level 4)
+    70043164: "turkey",   # TFF 3. League Group 3           (level 4)
+    70043165: "turkey",   # TFF 3. League Group 4           (level 4)
     # Denmark (IDs confirmed in the editor)
     6: "denmark",           # SAS Ligaen                      (level 1)
     7: "denmark",           # 1. Division                     (level 2)

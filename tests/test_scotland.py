@@ -50,7 +50,7 @@ class FirstImport(unittest.TestCase):
 
     def test_title_delete(self):
         records = [title_deleted('<null id="ajob"/>'), title_deleted('<unsigned id="ajob" value="16"/>')]
-        self.assertEqual(refused_after_merge(records, {3513 * MULT}), [(3513 * MULT, "title")])
+        self.assertEqual(refused_after_merge(records, {3513 * MULT}), [(3513 * MULT, "title")] * 2)
 
     def test_created_kit(self):
         """Gretna's away kit: a row added, coloured, copied to another part."""

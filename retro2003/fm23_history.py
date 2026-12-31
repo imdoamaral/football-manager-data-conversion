@@ -190,7 +190,7 @@ def orphans(country, index):
     duplicated players in game (user 2026-12-10: Roque Junior, Kaladze at Milan, Pelizzoli at Roma). Names of
     the base persons: FM19 save (same id). Also returns the absent base persons without a unique re-creation."""
     def norm(x):
-        return unicodedata.normalize("NFKD", x or "").encode("ascii", "ignore").decode().lower().strip()
+        return unicodedata.normalize("NFKD", (x or "").replace("ı", "i")).encode("ascii", "ignore").decode().lower().strip()
     fn, sn = str(int.from_bytes(b"Pfna", "big")), str(int.from_bytes(b"Psna", "big"))
     rx = re.compile(r'<integer id="database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>'
                     r'\s*<unsigned id="property" value="(\d+)"')

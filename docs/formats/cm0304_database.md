@@ -19,6 +19,8 @@ Five u32 counts at byte 12, persons from byte 28 (237,204 of 237,213 read). A re
 | +15 | u32 position in the player table |
 | +20 (type 1), +97 or +113 (2), +112 or +128 (3), +29 (4) | identity block |
 
+Most Turkish persons have the surname in the first-name field and the first name in the surname field, in CM 03/04 and in FM 2008 (FM13 has them right): compare the words of the two in any order (2026-12-30).
+
 Identity block: `[u32 first name][u32 surname][u32 common name][u16 day, from 0][u16 year][u32 nation][caps][goals]`, second nation at +24,
 position in the personality table at +43. The nation number is the position in the nation table of `server_db.dat`, whose records end with
 `[u32 position][u32 nation id][00]` (150 → 776 Italy). From the nation (+16 of the

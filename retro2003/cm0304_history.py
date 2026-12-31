@@ -34,10 +34,12 @@ CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Sa
 def pairs(persons, cm, known, base=frozenset()):
     """{uid: (CM 03/04 id, rule)}. persons: {uid: (first, surname, common, birth date)}, known: {uid: ids of other databases},
     base: the base persons (uids) the build creates."""
-    by_name = collections.defaultdict(list)
+    by_name, by_words = collections.defaultdict(list), collections.defaultdict(list)
     for i, v in cm.items():
         if v["birth"]:
-            by_name[X.norm(" ".join(n for n in v["names"][:2] if n))].append(i)
+            name = X.norm(" ".join(n for n in v["names"][:2] if n))
+            by_name[name].append(i)
+            by_words[tuple(sorted(name.split()))].append(i)
     hit = {}
     for u, (f, s, c, dob) in persons.items():
         if u % MULT == 0 and u not in base or not dob:
@@ -51,10 +53,12 @@ def pairs(persons, cm, known, base=frozenset()):
                 break
         if u in hit:
             continue
-        same = by_name.get(X.norm(" ".join(n for n in (f, s) if n)), [])
+        name = X.norm(" ".join(n for n in (f, s) if n))
+        same, turned = by_name.get(name, []), by_words[tuple(sorted(name.split()))]      # Turks: the surname first in CM 03/04 (2026-12-30)
         for rule, cand in (("full name and birth date", [i for i in same if cm[i]["birth"] == day]),
                            ("full name, birth date near", [i for i in same if abs(int(cm[i]["birth"][:4]) - dob.year) <= 1
-                                                           and X.same_person((f, s, c), cm[i]["names"], day, cm[i]["birth"])])):
+                                                           and X.same_person((f, s, c), cm[i]["names"], day, cm[i]["birth"])]),
+                           ("full name in another order and birth date", [i for i in turned if " " in name and cm[i]["birth"] == day])):
             if len(cand) == 1:
                 hit[u] = cand[0], rule
             if cand:

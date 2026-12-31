@@ -2064,3 +2064,31 @@ FM 2008 row of the open items, as it was:
   - The save was refused at first as another country's: only 4 persons in a sample of 50 of the person table have a name, 5 were asked. The sample has 500 now, 2 % asked, and `merged_check` uses the same function (`fm24_identity.person_records`). All twelve saves read.
   - `baseline check` of the eleven countries: only these three kinds of records differ, each one compared with its rule: titles from FM13 for 39 persons (Alex Ferguson 57, Markus Babbel 21; none after 2003), nine provisional contracts of England,
     60 editions of 2020 / 2021 and shared titles in the new form. They enter each country's next build. References saved; `COUNTRIES` of `baseline.py` has Scotland. Scotland is closed (user, 2026-12-30).
+- Turkey built (2026-12-30; user: 'gere o xml da turquia'): `turkey_fm24_delivered_2026-12-30.xml`, 133,008 records, `--balance-players`. Not imported yet.
+  - Divisions 20 / 18 / 19 + 19 / 15 x 4 (136 clubs; `_rule` in the json): the season's 18 and the two best of the relegated of 2003, Altay and Göztepe. The port has Sarıyer and Mardinspor in the second level, with squads; the season had Erzurumspor and Gümüşhanespor, without squads in the port.
+    Ids of the 3. League 70043162 to 70043165: `check_ids`.
+  - 32 careers are given as one value, the whole list (no `lsop`): turned into the operations of the same rows (`port_history.whole_list_operations`).
+  - The Turkish ı was dropped when names are compared, and FM 2008 and CM 03/04 have most Turks with the surname first: pairs with FM 2008 711 -> 1,031 of 1,144 persons, careers of CM 03/04 370 -> 714. 45 pairs of the table read by hand (15 `fm13_matches/turkey.csv`, 30 `CONFIRMED`).
+  - 32 players the port has twice, a base id without a name and a re-creation: `SAME_PERSON`.
+  - Hakan Şükür (2000067135) had the full name of FM24's owner of that number, Liam Hjaltason Johannesen: ids from 2,000,000,000 on are given again by every game, so FM24's data are not read for them. Deisler, Knavs and João Pinto had the same error in the files of Germany and Portugal, already imported:
+    right in the next build. New check: "full name of another person".
+  - Alioum Saïdou came out as of Benin: the FM23 save's table of nations has ids of another table (7 for Cameroon). FM24's nationality comes first for persons the file creates (`absent_person_fill`). The open item of the lost nationalities is solved with it.
+  - Yunus Altun without a birth date (`NO_BIRTH_DATE`); Mollaibrahimağaoğlu at Edmonton Aviators, a club FM24 lacks (`LOST_CONTRACTS`: Artvin Hopaspor, CM 03/04); Tamer Tuna's title delete, of the form of Lambert's: dropped (`undated_title_delete`).
+  - Marco Aurélio is Brazilian in the file, Turkish in FM24: right, naturalised after 2003. Captains of 4 clubs, retired numbers of 12 (sources in the json files).
+  - Criterion of trust compared, not adopted: 742 persons with a change, 621 without a career get one, 3,672 seasons added; seasons at another club than two sources 15 -> 9.
+  - `baseline check` of the twelve countries: only `Pnti` differs by the code: Argentina 31 and Portugal 19 nationalities that were missing, Lee Phillips (England) Welsh as in FM13, FM 2008 and CM 03/04, one of Germany Cameroonian instead of Beninese. References saved; `COUNTRIES` has Turkey.
+- Turkey, players added and criterion of trust (user, 2026-12-30: 'Aplique 1 e 2'): `turkey_fm24_delivered_2026-12-30_v2.xml`, 151,073 records; the first file is kept.
+  - CM 03/04: 152 proposed with 20 attributes or more, 150 added. Erman Yıldırım (452569, Fenerbahçe) and Kemal Dulda (452605, Erciyesspor) are in the file already with another birth date. All 150 have the surname first in the database: `cm0304_reader.names_of` puts the names in the order of the list.
+  - Cenk Gönen (8486100): Göztepe's youth from 1999 to 2004 (tr.wikipedia).
+  - Trust: 845 persons with a change, 621 without a career get one, 3,910 seasons added.
+- Turkey imported (user's prints and day-one save, 2026-12-30; `turkey_fm24_delivered_2026-12-30_v2.xml`, 151,135 changes in the editor, as many as the file holds). Failed changes: clubs 8 in 3, persons 2 in 2. The prints show how many, not which.
+  - Denizlispor 4: its four retired numbers, deletes without the honoree, the only ones of the file. Expected: they fail after the import and pass after the merge (Porto, Hammarby).
+  - Ankaraspor 3: the only club of the file whose kits the port creates row by row, as Gretna's. Both kits are written whole now (`CREATED_KITS`); `rebuild_kits` did not know a kit list the port clears first. Proven only by the next import.
+  - Yozgatspor 1: cause not found. Its twelve season deletes equal FM24's rows, its stadium exists there, and no form of a change is its alone.
+  - Mustafa Keçeli (454866) and İsmet Taşdemir (450104) 1 each, both deleted by the Empty Database: probably a title delete (32 persons have any). The merge empties the list, so no title delete is written for such a person any more
+    (`achievement_delete`; Turkey 123 records); it replaces the narrower rules of Cartier and of Tamer Tuna. Check: `refused_after_merge`.
+  - Day-one save against the file: positions of 1,071 players and the fields of 1,205, 0 differences; second nations 20, lists 40 of 40; duplicates 0, deleted present 0. Missing 1, Tolunay Kafkas (club 137957, outside the divisions). Not found by one check only:
+    Axel Smeets, who is in the game (FM id 14; the walk of the table loses the first ids, as with Maldini), Faruk Atalay and Ümit Erbay (clubs outside the divisions).
+  - The seasons of a club cannot be read from the save: the search does not find even the played ones, so it says nothing about Yozgatspor.
+  - `baseline check` of the other twelve countries: only title deletes less (Denmark 152, England 29, Germany 25, Italy 24, France 16, Sweden 12, Brazil 5, Scotland 2, Spain 1; Argentina, Portugal, Greece identical); in England two list clears of
+    James Milner also change places, without effect. References saved, Turkey's too.

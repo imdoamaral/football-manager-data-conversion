@@ -39,7 +39,7 @@ FILE_SHIFT = 20                                   # file birth dates = real + 20
 
 
 def norm(s):
-    return re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()).strip()
+    return re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", (s or "").replace("ı", "i")).encode("ascii", "ignore").decode().lower()).strip()
 
 
 def whole_names(first, sur, common):

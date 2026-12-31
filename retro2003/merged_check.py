@@ -36,7 +36,7 @@ KEY = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" 
 
 
 def norm(s):
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    s = unicodedata.normalize("NFKD", (s or "").replace("ı", "i")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z ]", "", s).strip()
 
 

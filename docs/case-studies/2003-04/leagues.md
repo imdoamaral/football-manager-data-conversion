@@ -25,7 +25,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | Finland | – | – | 1 | 1 | 0 | 28 | FM21 |  |
 | France | 2 | 3 | 3 | 3 | 38 | 87 | FM23 | built |
 | Germany | 1 | 2 | 2 | 2 | 18 | 63 | FM22 | built |
-| Greece | – | 1 | 1 | 1 | 1 | 40 | FM23 |  |
+| Greece | – | 1 | 1 | 1 | 1 | 40 | FM23 | built |
 | Holland | – | 2 | 2 | 2 | 9 | 37 | FM20 |  |
 | Hungary | – | – | 1 | 1 | 0 | 12 | FM21 |  |
 | Israel | – | – | 1 | 1 | 0 | 30 | FM23 |  |
@@ -35,12 +35,12 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | Portugal | – | 1 | 2 | 2 | 3 | 57 | FM23 | built |
 | Republic of Ireland | – | – | 1 | 1 | 0 | 10 | FM21 |  |
 | Russia | – | 1 | 1 | 1 | 2 | 38 | FM22 |  |
-| Scotland | 1 | 2 | 3 | 3 | 12 | 42 | FM19 |  |
+| Scotland | 1 | 2 | 3 | 3 | 12 | 42 | FM19 | built |
 | Serbia | – | 1 | 1 | 1 | 0 | 27 | FM23 |  |
 | Spain | 1 | 2 | 3 | 3 | 20 | 122 | FM21 | built |
 | Sweden | – | 1 | 2 | 2 | 0 | 66 | FM23 | built |
 | Switzerland | – | 1 | 1 | 1 | 2 | 10 | FM20 |  |
-| Turkey | – | 1 | 1 | 1 | 3 | 38 | FM19 |  |
+| Turkey | – | 1 | 1 | 1 | 3 | 38 | FM19 | built |
 | Ukraine | – | 1 | 1 | 1 | 2 | 29 | FM23 |  |
 | Argentina | 1 | 1 | 2 | 2 | 24 | 65 | FM21 | built |
 | Australia | – | – | 1 | 1 | 0 | 13 | FM21 |  |
