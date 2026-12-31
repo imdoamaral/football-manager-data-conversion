@@ -124,7 +124,9 @@ from retro2003.layer.port_history import lost_seasons_of
 from retro2003.layer.positions import POSITIONS, editor_positions, positions_of_non_players
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
-from retro2003.layer.records import PACL_ID, deleted_persons, prop_id
+from retro2003.layer.clubs import kit_row, kit_value
+from retro2003.layer.colours import KIT_COLOURS, KITS
+from retro2003.layer.records import PACL_ID, PROP_RE, UID_RE, deleted_persons, fourcc, prop_id
 from retro2003 import fm24_club_history as C24
 from retro2003 import fm24_club_relations as FR
 from retro2003 import fm24_comp_history as CH
@@ -716,6 +718,31 @@ def full_name_of_another(persons: dict[int, dict[str, str]]) -> list[tuple[int, 
     return res
 
 
+def refused_kit_edits(records: typing.Iterable[str]) -> dict[tuple[int, str], int]:
+    """{(club, kit list): edits whose old row has another colour than the edit before gave it}: the editor reads a number as blue, green, red, so
+    a colour of an old editor is stored with red and blue exchanged and the next edit of the row finds nothing (Uralan 9, Chita 1, Gretna 3,
+    Ankaraspor 3: user's prints, 2026-12-30 and 31; layer.colours)."""
+    given, res = {}, collections.Counter()
+    for r in records:
+        prop = PROP_RE.search(r[:400])
+        if not prop or prop.group(1) not in KITS or '<record id="olvl">' not in r:
+            continue
+        club, name, row = int(UID_RE.search(r).group(1)) // MULT, fourcc(prop.group(1)), kit_row(r)
+        head = r.split('<record id="olvl">', 1)[0]
+        column = re.search(r'<record id="new_value">\s*<unsigned id="id" value="(\d+)"', head)
+        key = club, name, row.get("kit_part")
+        if 'id="lsop" value="4"' in head:                       # a copy: a new row, with the colours of its old value
+            given.pop(key, None)
+        if 'id="lsop" value="1"' not in head or not column:
+            continue
+        column = fourcc(column.group(1))
+        stored = given.get(key, {})
+        res[club, name] += any(row.get(c) != v and row.get(c) == v[::-1] for c, v in stored.items())
+        if column in KIT_COLOURS:
+            given[key] = {**stored, column: kit_value(column, head)}
+    return {k: n for k, n in res.items() if n}
+
+
 def fm13_namesakes(fm13: dict[str, dict], fm08: dict[str, dict]) -> list[str]:
     """Persons paired in FM13 by the birth year alone, whom FM 2008 has under another id with the file's exact birth date: the FM13 one is
     probably another player of the same name (Lobanov, Fernando Martinez: Russia, 2026-12-31). Wrong: a row without fm13_id in fm13_matches."""
@@ -997,6 +1024,7 @@ def main():
     if all(map(os.path.exists, (DB.src(f"{country}_fm13.json"), DB.src(f"{country}_fm08.json")))):
         found["FM13 pair of another person, to look at"] += fm13_namesakes(
             *(json.loads(pathlib.Path(DB.src(f"{country}_{g}.json")).read_text(encoding="utf-8")) for g in ("fm13", "fm08")))
+    found["kit edits the editor refuses, red and blue exchanged"] += [f"{c} {k}: {n}" for (c, k), n in refused_kit_edits(records).items()]
     found["full name of another person"] += [f"{name} ({u // MULT}): {full}" for u, name, full in full_name_of_another(persons)]
     found["base player created again without a nationality"] += [f"{who(u)} ({u // MULT})" for u in without_nationality(records, persons)]
     with open(DB.src("save_nationality.json"), encoding="utf-8") as f:

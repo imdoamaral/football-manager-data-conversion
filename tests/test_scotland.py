@@ -8,7 +8,6 @@ import unittest
 from unittest import mock
 
 from fmretro import db_profile as DB
-from retro2003.layer.clubs import rebuild_kits
 from retro2003.layer.duplicates import merge_port_duplicates
 from retro2003.layer.fields import typed_feet
 from retro2003.layer.identity import IDENT_PROPS, identity_fm19
@@ -51,22 +50,6 @@ class FirstImport(unittest.TestCase):
     def test_title_delete(self):
         records = [title_deleted('<null id="ajob"/>'), title_deleted('<unsigned id="ajob" value="16"/>')]
         self.assertEqual(refused_after_merge(records, {3513 * MULT}), [(3513 * MULT, "title")] * 2)
-
-    def test_created_kit(self):
-        """Gretna's away kit: a row added, coloured, copied to another part."""
-        prop = str(int.from_bytes(b"Tko2", "big"))
-
-        def op(lsop: int, change: str = "", part: int = 1, blue: int = 0) -> str:
-            old = "" if lsop == 0 else (f'<record id="olvl"><integer id="kits" value="2"/><integer id="kit_part" value="{part}"/>'
-                                        f'<colour id="ksbg" red="0" green="0" blue="{blue}" alpha="255"/></record>')
-            return record(5100045 * MULT, prop, f'<record id="new_value">\n<unsigned id="id" value="{change or 1853322860}"/>'
-                          f'<integer id="value" value="{-16777216 + 246 if change == KSBG else 3}"/><integer id="lsop" value="{lsop}"/>{old}</record>'
-                          ).replace('table_type" value="1"', 'table_type" value="3"')
-        KSBG, KTPR = (str(int.from_bytes(x, "big")) for x in (b"ksbg", b"ktpr"))
-        clear, rows = rebuild_kits("scotland", [op(0), op(1, KSBG), op(4, blue=246), op(1, KTPR, blue=246)], collections.Counter())
-        self.assertIn('id="lsop" value="3"', clear)
-        self.assertEqual(re.findall(r'"kit_part" value="(\d)"', rows), ["1", "3"])
-        self.assertEqual(re.findall(r'blue="(\d+)"', rows), ["246", "246"])
 
 
 class Scotland(unittest.TestCase):

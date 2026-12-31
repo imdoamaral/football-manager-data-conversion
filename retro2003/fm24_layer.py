@@ -80,6 +80,7 @@ from retro2003.layer.overlay import birth_dates, fm13_records, future_coaches, m
 from retro2003.layer.club_lists import club_relation_records, drop_rewritten, legend_records
 from retro2003.layer.clubs import (clear_finance_lists, club_history_records, club_nulls, club_record_nulls, comp_history_records,
                                    division_records, drop_extinct_roster_clubs, extinct_records, rebuild_kits)
+from retro2003.layer.colours import colours_in_fm24_order
 from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
                                           ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets, trained_at_known_clubs)
 from retro2003.layer.affiliations import reserve_team_links
@@ -228,7 +229,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = missing_birth_dates(out, stats)               # before the balancing, which needs the age
     out = repeated_history_sets(out, stats)
     out = career_plan_deletes(out, stats)
-    out = rebuild_kits(country, out, stats)
+    out = rebuild_kits(country, colours_in_fm24_order(out, stats), stats)
     out = cm0304_clubs.complete(country, out, stats)
     out = fill_lost_fields(country, out, stats)
     out = fm24_clubs(out, stats, dict(games(country)).get("FM24", {}))

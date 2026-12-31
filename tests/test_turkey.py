@@ -8,7 +8,6 @@ import unittest
 from retro2003 import cm0304_history, cm0304_reader, fm08_db_reader, fm13_db_reader, fm19_match, silent_check
 from retro2003.fm24_db_reader import NUMBERED_AGAIN
 from retro2003.layer import persons
-from retro2003.layer.clubs import rebuild_kits
 from retro2003.layer.lists import replay_history
 from retro2003.layer.person_lists import achievement_delete
 from retro2003.layer.port import lost_contracts
@@ -126,23 +125,6 @@ class TitleDeletes(unittest.TestCase):
         """Tamer Tuna's, Keçeli's and Taşdemir's: the merge empties the list."""
         self.assertTrue(achievement_delete(TITLE_DELETE))
         self.assertTrue(achievement_delete(TITLE_DELETE.replace('<null id="ajob"/>', '<unsigned id="ajob" value="1"/>')))
-
-
-class Kits(unittest.TestCase):
-    def test_list_cleared_by_the_port_first(self):
-        """Ankaraspor's home kit: a clear, then the rows one by one."""
-        prop = str(int.from_bytes(b"Tko1", "big"))
-
-        def op(body: str) -> str:
-            return record(130355 * MULT, prop, f'<record id="new_value">\n{body}</record>').replace('table_type" value="1"', 'table_type" value="3"')
-        old = '<record id="olvl"><integer id="kits" value="1"/><integer id="kit_part" value="1"/></record>'
-        kits = int.from_bytes(b"kits", "big")
-        out = rebuild_kits("turkey", [op('<integer id="lsop" value="3"/>'), op('<integer id="lsop" value="0"/>'),
-                                      op(f'<unsigned id="id" value="{kits}"/><integer id="value" value="27"/><integer id="lsop" value="1"/>{old}')],
-                           collections.Counter())
-        self.assertEqual(len(out), 2)
-        self.assertIn('id="lsop" value="3"', out[0])
-        self.assertIn('id="kits" value="27"', out[1])
 
 
 if __name__ == "__main__":

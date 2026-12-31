@@ -12,27 +12,24 @@ from fmretro import fm21_club_history as H
 from fmretro.record_ids import new_record_id
 from retro2003.layer.persons import file_persons, person_by_name
 from retro2003.layer.port import port_file
+from retro2003.layer.colours import KIT_COLOURS, channels
 from retro2003.layer.records import (CLHS_ID, FM24_VERSION, MULT, PROP_RE, UID_RE, clear_record, fourcc, new_random, null_record, port_history_to_fm24,
                                      prop_id, to_fm24)
 
 KIT_LISTS = {str(int.from_bytes(x, "big")) for x in (b"Tko1", b"Tko2")}      # club home / away kit
-KIT_COLOURS = ("ksfg", "ksbg", "ksou", "nmcl", "nmoc")
 KIT_PARTS = ["1", "2", "3", "4", "5"]
-# kits the port creates row by row, written whole too: Gretna's away kit, three colours refused (user's print, 2026-12-30). The other clubs
-# with such a chain passed, one of them with a colour set twice as well: they stay. Ankaraspor 130355 (Turkey, 2026-12-30): three failed changes, and
-# the only club of the file with such kits
-CREATED_KITS = {(5100045, "Tko2"), (130355, "Tko1"), (130355, "Tko2")}
 
 
 def kit_value(col: str, head: str) -> str | tuple[int, ...]:
-    """The new value of a kit edit. A colour is a signed ARGB integer, or a colour element (Greece: 27 of the port's 31 edits, 2026-12-30)."""
+    """The new value of a kit edit. A colour is a number (in FM24's order by now: layer.colours), or a colour element (Greece: 27 of the port's 31
+    edits, 2026-12-30)."""
     colour = re.search(r'<colour id="value" red="(\d+)" green="(\d+)" blue="(\d+)"', head)
     if colour:
         return tuple(int(x) for x in colour.groups())
     number = re.search(r'<integer id="value" value="(-?\d+)"', head)
     if not number:
         raise ValueError(f"kit edit of {col}: expected an integer or a colour as the new value, found {head[-300:]}")
-    return tuple(int(number.group(1)) >> k & 255 for k in (16, 8, 0)) if col in KIT_COLOURS else number.group(1)
+    return channels(int(number.group(1))) if col in KIT_COLOURS else number.group(1)
 
 
 def kit_row(record: str) -> dict[str, str | tuple[int, ...] | None]:
@@ -50,7 +47,7 @@ def rebuild_kits(country, out, stats):
     every edit fails (user's Brazil import 2026-12-22: ~740 failures). Each edit's olvl holds the whole row, so the
     chain of edits gives the final rows: a kit whose five parts are all known, once each, is written whole (clear +
     row list, the form Spain's import accepted); the edits of the others are dropped, FM24's kit stays (user
-    2026-12-22). Kits the port clears or adds rows to are left as they are, but for CREATED_KITS."""
+    2026-12-22). Kits the port clears or adds rows to are left as they are: their edits name the port's own rows."""
     lists = collections.defaultdict(list)
     for n, r in enumerate(out):
         mp = PROP_RE.search(r[:400])
@@ -58,20 +55,11 @@ def rebuild_kits(country, out, stats):
             lists[int(UID_RE.search(r).group(1)), mp.group(1)].append(n)
     drop, put = set(), {}
     for (u, prop), idx in lists.items():
-        created = (u // MULT, fourcc(prop)) in CREATED_KITS
-        if not created and any('id="lsop" value="1"' not in out[n] for n in idx):
+        if any('id="lsop" value="1"' not in out[n] for n in idx):
             continue
         rows = []
         for n in idx:
             head, row = out[n].split('<record id="olvl">', 1)[0], kit_row(out[n])
-            if 'id="lsop" value="3"' in head:       # the port clears the list first (Ankaraspor); ours does it too
-                rows = []
-                continue
-            if 'id="lsop" value="0"' in head:       # the blank row: the next edit's old value has it
-                continue
-            if 'id="lsop" value="4"' in head:       # a copy
-                rows.append(row)
-                continue
             col = fourcc(re.search(r'<record id="new_value">\s*<unsigned id="id" value="(\d+)"', head).group(1))
             col = {"ktpr": "kit_part"}.get(col, col)
             assert col in row, col
@@ -83,7 +71,7 @@ def rebuild_kits(country, out, stats):
         drop.update(idx)
         name = fourcc(prop)
         parts = sorted(x["kit_part"] for x in rows)
-        if parts != (sorted(set(parts)) if created else KIT_PARTS):
+        if parts != KIT_PARTS:
             stats[f"kits {name}: parts missing or repeated, FM24's kit kept"] += 1
             stats["kits: edits dropped"] += len(idx)
             continue

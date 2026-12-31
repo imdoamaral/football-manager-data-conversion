@@ -21,6 +21,9 @@ Working notes of the 2001/02 conversion (Git tag `retro2001-final`), where this 
 - The old header (svvs 2400, empty orvs, verf 24.0.0, XSvC/EdBr/EdDt) caused the "base de dados antiga" warning;
   header and footer now copied from editor-saved FM24 files.
 
+- **A colour written as a number** (`<integer>`; kits `Tko1` / `Tko2`, `tbcl`, `ttcl`, `Sscl`, `cbcl`): the FM24 editor reads its bytes as blue, green, red. Records of versions 2636 to 2773 have red, green, blue; 2959 and 2961 have FM24's order (no version between them seen). Taken as it is,
+  an old number exchanges red and blue, and the next edit of the same row, whose `olvl` names the right colour, is refused (2003/04: Russia, Turkey, Scotland, 2026-12-31). `<colour red green blue alpha>` has no such doubt.
+
 ## FM24 editor sample: second nation + history dates (Dybala, 2026-12-04)
 `dybala_segunda_pais_historial.xml` (user added a second nation and moved a leaving and a joining
 date one day back):
