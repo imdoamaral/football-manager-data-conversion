@@ -324,6 +324,31 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *Name, nation and clubs in FM24's own database (`check_ids`, 2026-12-31), not seen in the editor yet.*
 
+## Competitions — Belgium
+| Competition | ID | Level |
+|---|---|---|
+| Jupiler Pro League | 1 | 1 |
+| Belgian Challenger Pro League | 2 | 2 |
+| Belgian First National Amateur Division | 8154824 | 3 |
+| Belgian Second Amateur Division (generic) | 217951 | 4 |
+| Belgian Second Amateur Division VV A | 18097860 | 4 |
+| Belgian Second Amateur Division VV B | 18097862 | 4 |
+| Belgian Second Amateur Division ACFF C | 18097863 | 4 |
+| Belgian Third Amateur Division (generic) | 217952 | 5 |
+| Belgian Third Amateur Division VV A | 18097864 | 5 |
+| Belgian Third Amateur Division VV B | 18097865 | 5 |
+| Belgian Third Amateur Division ACFF C | 18097866 | 5 |
+| Belgian Third Amateur Division ACFF D | 18097867 | 5 |
+| Belgian Third Division A / B | 3 / 4 | 3 in 2003/04 |
+| Belgian Fourth Division (generic) | 146961 | 4 in 2003/04 |
+| Belgian Fourth Division A / B / C / D | 6600088 / 6600089 / 6600090 / 6600091 | 4 in 2003/04 |
+| Challenger Pro League Opening / Closing Stage | 89062118 / 89062128 | histories |
+| Croky Cup | 1301404 | cup |
+| Belgian Super Cup | 1301403 | cup |
+| Belgian League Cup | 1301405 | cup |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2026-12-31), not seen in the editor yet.*
+
 ## Competitions — Netherlands
 | Competition | ID | Level |
 |---|---|---|

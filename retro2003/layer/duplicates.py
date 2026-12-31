@@ -291,6 +291,13 @@ SAME_PERSON = {
     1100225: 1336572276666318928,               # Reine Almqvist, coach of Bryne: born on 12 April 1948 / 14 December 1949
     556889155186621694: 213662569004843109,     # Jo Nymo Maitland = Matland, Tromsø: one id in the other games; kept = the right spelling
     939300089601096966: 2773454302802657383,    # Hans Norbye = Nordbye, Tromsø: the same; kept = the one with the attributes
+    # Belgium, before its first import (2026-12-31): three base ids without a name and the port's re-creation, as Norway's; then one id in the
+    # other games for the two copies
+    528868: 20182203563146468,                  # Sambégou Bangoura, Standard
+    6667: 1562987537873812904,                  # Didier Dheedene, Austria Wien
+    3201358: 1305233347711385347,               # Jan Huygens, Roeselare
+    572057510797278742: 3201512,                # Peter Ballette = Balette, coach of Heusden-Zolder
+    2366516588275211770: 3219145326764653978,   # Daan Van Gyseghem = Van Gijsegem, Mouscron: kept = the birth date of the other games
 }
 
 

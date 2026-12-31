@@ -153,6 +153,31 @@ COMP_NATION = {
     862768: "netherlands",    # Dutch Vierde Divisie C = Hoofdklasse Sunday A
     862769: "netherlands",    # Dutch Vierde Divisie D = Hoofdklasse Sunday B
     862770: "netherlands",    # Dutch Hoofdklasse Zondag C
+    # Belgium: name, nation and clubs checked in FM24's installed database (retro2003.check_ids), 2026-12-31
+    1: "belgium",           # Jupiler Pro League  (level 1)
+    2: "belgium",           # Belgian Challenger Pro League  (level 2)
+    8154824: "belgium",     # Belgian First National Amateur Division  (level 3)
+    18097860: "belgium",    # Belgian Second Amateur Division VV A  (level 4)
+    18097862: "belgium",    # Belgian Second Amateur Division VV B  (level 4)
+    18097863: "belgium",    # Belgian Second Amateur Division ACFF C  (level 4)
+    217951: "belgium",      # Belgian Second Amateur Division  (generic, level 4)
+    18097864: "belgium",    # Belgian Third Amateur Division VV A  (level 5)
+    18097865: "belgium",    # Belgian Third Amateur Division VV B  (level 5)
+    18097866: "belgium",    # Belgian Third Amateur Division ACFF C  (level 5)
+    18097867: "belgium",    # Belgian Third Amateur Division ACFF D  (level 5)
+    217952: "belgium",      # Belgian Third Amateur Division  (generic, level 5)
+    3: "belgium",           # Belgian Third Division A  (level 3 in 2003/04)
+    4: "belgium",           # Belgian Third Division B  (level 3 in 2003/04)
+    146961: "belgium",      # Belgian Fourth Division  (generic, level 4 in 2003/04)
+    6600088: "belgium",     # Belgian Fourth Division A  (level 4 in 2003/04)
+    6600089: "belgium",     # Belgian Fourth Division B  (level 4 in 2003/04)
+    6600090: "belgium",     # Belgian Fourth Division C  (level 4 in 2003/04)
+    6600091: "belgium",     # Belgian Fourth Division D  (level 4 in 2003/04)
+    89062118: "belgium",    # Belgian Challenger Pro League Opening Stage  (histories)
+    89062128: "belgium",    # Belgian Challenger Pro League Closing Stage  (histories)
+    1301404: "belgium",     # Croky Cup  (cup)
+    1301403: "belgium",     # Belgian Super Cup  (cup)
+    1301405: "belgium",     # Belgian League Cup  (cup)
     # Turkey (IDs confirmed in the editor)
     130286: "turkey",     # Süper Lig                        (level 1)
     463479: "turkey",     # PTT 1. League                    (level 2)
@@ -328,7 +353,6 @@ COMP_NATION = {
     14063636: "argentina",# Supercopa Argentina
     # ── UNCONFIRMED IDs — commented out until validated in the editor ──────
     # Netherlands level 5+ discarded by default (semi-professional)
-    # Belgium:    40
     # Switzerland:      50
 }
 

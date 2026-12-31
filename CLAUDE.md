@@ -6,7 +6,7 @@ The approach comes first; the converted databases are its examples. Write public
 `docs/formats/`) so that they hold for other versions, databases and tasks; details of one database go to its case study.
 
 - **2003/04 (current work):** FM23 port + FM19 original + FM13 / FM 2008 overlays → FM24, one XML per country (`retro2003/`; Italy,
-  Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands built). Profile `FM_DB=2003` (default).
+  Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium built). Profile `FM_DB=2003` (default).
 - **2001/02 (finished / paused):** lessons in `docs/approach/6-learning-from-failures.md`. Its code, reference data, rules (old
   CLAUDE.md) and logs are in the Git tag `retro2001-final`; its local outputs stay in `output/2001/`.
 
@@ -20,7 +20,7 @@ The approach comes first; the converted databases are its examples. Write public
   - the form: `records` (a record), `lists` (list operations and their replay), `port` (the port's records), `references` (and nations)
   - the persons: `persons` (who one is), `identity` (names, creation), `id_owners` (ids of CM 03/04 that are somebody else's in FM24), `duplicates`, `fields`, `personality` (whole from one game), `moves` (of FM19, lost in the port), `favourite_clubs` (FM24's, for whom the port created again), `declared` (declared for his country), `second_nations` (FM24's, lost in the merge), `positions`, `careers`, `career_gaps`, `installed_careers` (FM 2008's seasons; FM24's own career kept out), `shifted_years` (seasons one year off), `career_doubts` (what looks wrong, only shown), `one_career` (all of these in one decision per player) with `career_trust` (its criterion), `career_years` (seasons in a wrong year) and `same_clubs` (ids of one club, to compare only): Denmark only, `port_history`, `person_lists`
   - the sources: `port_base` (the port and FM19: first half of the build), `overlay` (FM13 / FM 2008)
-  - the clubs: `clubs`, `colours` (numbers of the old editors: red and blue in FM24's order), `affiliations` (reserve teams), `club_lists` (legends, favourites), `created_legends` (a created legend as a favourite); `base_lists` (lists FM24 already fills); `checks` (edits by hand, end of the build)
+  - the clubs: `clubs`, `colours` (numbers of the old editors: red and blue in FM24's order), `refused_edits` (edits FM24 refuses that ask for nothing), `affiliations` (reserve teams), `club_lists` (legends, favourites), `created_legends` (a created legend as a favourite); `base_lists` (lists FM24 already fills); `checks` (edits by hand, end of the build)
 
   `retro2003/international.py` is no part of a country's build: titles of the national teams and awards, one file imported once
 

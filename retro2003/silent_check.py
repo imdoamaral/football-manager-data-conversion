@@ -130,6 +130,7 @@ from retro2003.layer.positions import POSITIONS, editor_positions, positions_of_
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
 from retro2003.layer.clubs import kit_row, kit_value
+from retro2003.layer.refused_edits import refused_edit
 from retro2003.layer.colours import KIT_COLOURS, KITS
 from retro2003.layer.records import PACL_ID, PROP_RE, UID_RE, deleted_persons, fourcc, prop_id
 from retro2003 import fm24_club_history as C24
@@ -972,6 +973,13 @@ def relations_against_the_rule(country: str, records: list[str]) -> list[tuple[i
     return sorted({key[:3] for key in rows({k: v for k, v in now.items() if k in anew}) - rows(anew)})
 
 
+def nameless_staff(persons: dict[int, dict[str, str]], names: typing.Container[int]) -> list[int]:
+    """Who is at a club, is no player and has no name in the file (Gilbert Bodart, 1742, coach of Oostende: a base person no save names; Belgium,
+    2026-12-31)."""
+    return [u for u, p in persons.items() if value(p.get("Pcti"), r'id="Ttea" value="(\d+)"') and not p.get("PCAB")
+            and u not in names and not any(value(p.get(k)) for k in ("Pfna", "Psna", "Pcna"))]
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -1029,6 +1037,8 @@ def main():
         found["preferred move of FM19 that the file lacks"].append(f"{who(u)}: {', '.join(moves)}")
     for u, game in not_from_one_game(records, games(country)):
         found["personality other than that of the most recent game"].append(f"{who(u)}: {game}")
+    for u in nameless_staff(persons, names):
+        found["staff at a club without a name"].append(str(u // MULT if u % MULT == 0 else u))
     for u, p in persons.items():
         club = value(p.get("Pcti"), r'id="Ttea" value="(\d+)"')
         if club and p.get("PCAB"):
@@ -1085,6 +1095,7 @@ def main():
     if all(map(os.path.exists, (DB.src(f"{country}_fm13.json"), DB.src(f"{country}_fm08.json")))):
         found["FM13 pair of another person, to look at"] += fm13_namesakes(
             *(json.loads(pathlib.Path(DB.src(f"{country}_{g}.json")).read_text(encoding="utf-8")) for g in ("fm13", "fm08")))
+    found["edit the editor refuses, FM23's row"] += [f"{int(UID_RE.search(r).group(1)) & NONE32}: {why}" for r in records if (why := refused_edit(r))]
     found["kit edits the editor refuses, red and blue exchanged"] += [f"{c} {k}: {n}" for (c, k), n in refused_kit_edits(records).items()]
     found["full name of another person"] += [f"{name} ({u // MULT}): {full}" for u, name, full in full_name_of_another(persons)]
     found["base player created again without a nationality"] += [f"{who(u)} ({u // MULT})" for u in without_nationality(records, persons)]

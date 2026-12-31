@@ -2,7 +2,8 @@
 308073, CA 133, left out of Brazil's file).
 
 A base person absent from FM23 and FM24 without a name in the port, the FM19 save or the FM23 save is dropped by the build: nearly all of
-them are in the port again under another id (user 2026-12-12). This script finds those who are not:
+them are in the port again under another id (user 2026-12-12). One whom FM23 has would be created without a name. This script finds those
+who are not in the port again:
 
     python -m retro2003.fm08_names <country> [<country> ...] [--db "<FM 2008 db folder>"]
     → output/2003/src/<country>_fm08_names.json    {person id: {Pfna, Psna, Pcna, Pnti}}, read by layer.identity.create_absent_persons
@@ -86,6 +87,12 @@ def names_for(absent: set[int], source: dict[int, Known], port: dict[int, Known]
     return found
 
 
+def base_ids(source: dict[int, Known]) -> set[int]:
+    """The base persons of a country's file. Not only those FM23 lacks: it has Gilbert Bodart (1742, coach of Oostende), whom no save names
+    (Belgium, 2026-12-31)."""
+    return {u // MULT for u in source if u % MULT == 0}
+
+
 def saved_names(country: str) -> set[int]:
     """Ids the FM19, FM23 or FM24 save names: the build takes the name from there."""
     f19 = json.load(open(DB.src("fm19_save_persons.json"), encoding="utf-8"))
@@ -110,8 +117,7 @@ def main() -> None:
     port = persons(H.records(DB.MASTER))
     for country in (a.lower() for a in args):
         source = persons(H.records(DB.src(f"{country}.xml")))            # with the players the country's lists add
-        absent = {int(k) for k in json.load(open(DB.src(f"{country}_orphans.json"), encoding="utf-8")).get("absent", {})}
-        found = names_for(absent, source, port | source, p08, saved_names(country))
+        found = names_for(base_ids(source), source, port | source, p08, saved_names(country))
         path = DB.src(f"{country}_fm08_names.json")
         with open(path, "w", encoding="utf-8") as f:
             json.dump({str(i): {"Pfna": v["Pfna"], "Psna": v["Psna"], "Pcna": v["Pcna"],

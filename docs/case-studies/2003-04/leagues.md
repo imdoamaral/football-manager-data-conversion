@@ -17,7 +17,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | Country | FM19 | FM20 | FM22 | FM23 | Squads FM19 | Squads FM23 | Most players from | File |
 |---|---|---|---|---|---|---|---|---|
 | Austria | – | – | 1 | 1 | 0 | 12 | FM21 |  |
-| Belgium | – | 1 | 2 | 2 | 2 | 35 | FM20 |  |
+| Belgium | – | 1 | 2 | 2 | 2 | 35 | FM20 | built |
 | Croatia | – | 1 | 1 | 1 | 0 | 11 | FM20 |  |
 | Czech Republic | – | – | 1 | 1 | 0 | 16 | FM21 |  |
 | Denmark | 1 | 1 | 2 | 2 | 14 | 48 | FM23 | built |

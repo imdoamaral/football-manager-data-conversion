@@ -24,7 +24,7 @@ from retro2003.layer.lists import _list_effect, replay_history
 from retro2003.layer.persons import added_players
 from retro2003.layer.records import ADDR_ID, MULT, PLHS_ID, clear_record, deleted_persons, fourcc, to_fm24
 
-PILOT = {"denmark", "greece", "scotland", "turkey", "russia", "norway", "netherlands"}   # with the criterion of trust (user, 2026-12-29 to 2026-12-31); the other countries stay as they are
+PILOT = {"denmark", "greece", "scotland", "turkey", "russia", "norway", "netherlands", "belgium"}   # with the criterion of trust (user, 2026-12-29 to 2026-12-31); the other countries stay as they are
 Row = dict[str, typing.Any]
 Season = tuple[int, int, int | None, int | None]               # (year, club, games, goals)
 UNKNOWN = 255

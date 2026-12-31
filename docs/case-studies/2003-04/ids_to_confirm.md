@@ -16,9 +16,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 | austria | 136544 | Austrian First Division | 8 | 16 |  |
 |  | 5607687 | Austrian Regional League Central | 7 | 16 |  |
 |  | 136543 | Austrian Premier Division | 7 | 12 |  |
-| belgium | 2 | Belgian Challenger Pro League | 16 | 16 |  |
-|  | 1 | Jupiler Pro League | 10 | 0 |  |
-|  | 8154824 | Belgian First National Amateur Division | 6 | 18 |  |
 | china | 130931 | Chinese Super League | 18 | 16 |  |
 |  | 131126 | Chinese National First Division | 16 | 16 |  |
 |  | 1002872 | Chinese National Second Division Northern Group | 10 | 8 |  |

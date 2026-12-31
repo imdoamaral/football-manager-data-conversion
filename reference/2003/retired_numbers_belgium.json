@@ -1,0 +1,15 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers belgium), those not valid in 2003/04 (user 2026-12-25 rule), read 2026-12-31. Club Brugge 23: François Sterchele, died on 8 May 2008 (en.wikipedia). Left: Charleroi 11 (Dante Brogno, since 2001), Namur 3 (Michel Soulier, died in 1977), Genk 12 (the supporters), and the rows of number 0, which the reader gives to several clubs with the same person.",
+ "_whole_lists": [
+  "186"
+ ],
+ "186": [
+  {
+   "rsnp": null,
+   "rsnn": 23,
+   "rsnr": 1,
+   "honoree": "François Sterchele",
+   "why": "died in 2008"
+  }
+ ]
+}

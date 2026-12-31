@@ -30,7 +30,8 @@ NO_BIRTH_DATE = {435145296409427258: (1976, 6, 9),       # Raúl González (club
                  913990371311779561: (1977, 11, 4),      # Dalibor Mitrović (club 400362, CA 120; France, 2026-12-29)
                  3467782984984853905: (1979, 12, 8),     # Laurent Delchié (club 2025, CA 102; France, 2026-12-29)
                  187460373604629965: (1973, 9, 27),      # Nikolaj Rasmussen (club 2159, CA 105; Sweden, 2026-12-29)
-                 380688804768024517: (1977, 8, 25)}      # Yunus Altun (club 130377, CA 120; Turkey, 2026-12-30)
+                 380688804768024517: (1977, 8, 25),      # Yunus Altun (club 130377, CA 120; Turkey, 2026-12-30)
+                 3064674847984090604: (1982, 8, 6)}      # Ben Mangaka Mbemba (club 199, CA 110; Belgium, 2026-12-31)
 
 
 def birth_dates(out, stats):

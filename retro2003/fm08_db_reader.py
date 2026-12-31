@@ -160,7 +160,25 @@ CONFIRMED = {3810701665134493203: 308379,
              2270722221822754494: 3700120,      # Henar
              2482171733825191063: 3200223,      # Ismael Ayaz
              2723344249258674481: 856371,      # Anouar Hamdi
-             2854351111247792459: 528872}      # Kris Ottoy = Kris Vande Walle
+             2854351111247792459: 528872,      # Kris Ottoy = Kris Vande Walle
+             # Belgium (2026-12-31): the table of pairs read by hand; the same id in the other games, another day, year or spelling
+             3201512: 3201512,                    # Peter Balette, Heusden-Zolder
+             20182203563146468: 528868,           # Sambégou Bangoura, Standard
+             70218551086710259: 2596,             # Sergei Omelianovitch = Omelianovych, Geel
+             554310645800664330: 534528,          # Muhammet Yoldas, Genk
+             773089515285413397: 533888,          # Marc Brijs = Brys, Beerschot
+             1126627772655377480: 6600647,        # Mustafa Yildiz, Heusden-Zolder
+             1305233347711385347: 3201358,        # Jan Huygens, Roeselare
+             1330892779415838187: 8152200,        # Luc Espeel, Roeselare
+             1562987537873812904: 6667,           # Didier Dheedene
+             1861037493372747192: 116174,         # Mohammed Aliyu-Datti, Standard
+             2007512375220411876: 529206,         # Mário Machado, Virton
+             2369578358706699406: 621,            # Oleg Yaschuk = Iachtchouk, Anderlecht
+             2726164075761802593: 3201728,        # Yve Thijs = Thys, FC Brussels
+             3128440629699968493: 6601338,        # Marco Nijs = Nys, Denderleeuw
+             3476891485338238117: 8152531,        # Sishuba Asanda, Antwerp
+             3797326668736658703: 664,            # Emmanuel Godfroid
+             4102157097867058609: 8159322}        # Sébastien Dutho = Duthoo, Eupen
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 

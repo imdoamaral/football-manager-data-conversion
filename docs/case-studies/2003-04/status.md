@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -37,7 +37,7 @@ Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot
 **Corrected in the code (2026-12-30), in each country's next build: nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
-**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway and the Netherlands (user, 2026-12-31); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway, the Netherlands and Belgium (user, 2026-12-31); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
 the log. The version with the years corrected is right in Greece's day-one save (1,017 careers of 1,017); Denmark's import is pending.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
@@ -103,6 +103,13 @@ corrected with Ibrahimović's favourite clubs (Milan, Malmö) in `netherlands_fm
 Divisions approved by the user (2026-12-31; `rosters/netherlands.json`, 18 / 20 / 18 / 18 + 18; the season had 18 / 19 / 14 x 6). The user's choice, in no file yet: 6 young players (clubs of 2003/04 not checked).
 Leftovers: 56 clubs with fewer than 18 players, 54 of them amateur (Almere 10, Helmond Sport 16); 17 players with a high PA and few attributes (Petrović 170 / 8, Reneerkens 165 / 6, Thijssen 160 / 0); Yurtcan Kayis (FC Emmen) with the end of his contract
 emptied by the port; a club history row after 2003 of Collinet (2009) and Smeekes (2020); careers that two sources contradict (`silent_check`); captains of 5 clubs. No person at a Dutch club in the files split before.
+
+**Belgium: imported, day-one save compared (user, 2026-12-31; log, end).** Imported: `belgium_fm24_delivered_2026-12-31_v2.xml` (141,377 records, `--balance-players`; 236 players of CM 03/04, Chadli, Wuytens, Lamah, Brüls and the criterion of trust, user, 2026-12-31; the first file, 111,453, is kept), person and club checks 0. Five failed changes (Sint-Truidense 4, La Louvière 1),
+out of `belgium_fm24_next_import_2026-12-31.xml`; no need to import again for them: they changed nothing. Not in the game: Regi Van Acker (200476), coach at an Austrian club.
+Divisions approved by the user (2026-12-31; `rosters/belgium.json`, 16 / 16 / 18 / 18 x 3; the season had 18 / 18 / 16 + 16 / 16 x 4): Heusden-Zolder and Antwerp, last in the season, start in the second level; Beveren is 539089 and Germinal Beerschot 298, as in the port.
+Leftovers: 70 clubs with fewer than 18 players, one of them in the second level (Heusden-Zolder 17), the others below (the port has squads for about 36 clubs); 42 with some players and no goalkeeper, all below the second level; Godwin Okpara (PA 145, 12 attributes); Kurt Van De Paar without a contract;
+four players of CM 03/04 whose nationality is another in FM24 (Mateso, Houzé, Öcak, Malki: CM 03/04's kept); careers that sources contradict (`silent_check`); Antwerp's U23 without its main club (the port's).
+82 persons at Belgian clubs are still in files split before (France 39, Brazil 10, Spain 7, Norway 6, the Netherlands 5, Denmark 3, Argentina, Germany, Italy, Sweden and Turkey 2 each, Greece and Russia 1): split those countries again before their next import, or they are in two files.
 
 **Club colours with red and blue exchanged, corrected in the code (2026-12-31; log, end), in each country's next build:** Brazil (62 records, Flamengo among them), Scotland, Sweden, Turkey, Denmark, France; the seats of two or three stadiums and a cup's colour in England, Italy and Spain.
 

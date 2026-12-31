@@ -2160,3 +2160,21 @@ FM 2008 row of the open items, as it was:
     A club the file already gives keeps its level. The user confirmed the aim: the favourites of the most recent game, so that a player has more chance to repeat his career.
   - `baseline check`: clubs added, none removed, in Italy (Quagliarella, Soncin, Grassadonia), Spain (Jordi Cruijff), Brazil (Filipe Luís, Diego Souza, Fábio Santos), England (Deeney, Babbel), Argentina (Boselli, Cristante), Germany (4 persons, Eberl), France (4 persons, Ben Arfa), Denmark, Scotland and Norway; the others identical. References saved, but for Norway's.
 - The Netherlands: divisions approved (user, 2026-12-31: 'Aprovo as divisões'), 18 / 20 / 18 / 18 + 18 as built. No record changes.
+- Belgium (user, 2026-12-31: 'gere o xml da bélgica'), built for the first import: 111,453 records, checks 0; tests in `tests/test_belgium.py`. 24 competitions added to `COMP_NATION`, all confirmed by `check_ids`.
+  - Divisions 16 / 16 / 18 / 18 x 3 by the rule of more clubs than places. Beveren (266) and Germinal Beerschot (6600031) are extinct in FM24; the port plays them with 539089 and 298, whose own clubs of 2003/04 (Red Star Waasland, Olympia Wilrijk) are left out. Provisional.
+  - Gilbert Bodart (1742), coach of Oostende, would have had no name: a base person FM23 has, whom no save names. `fm08_names` looked only at those FM23 lacks; now at every base person of the file. New check "staff at a club without a name".
+  - Five duplicates (`SAME_PERSON`: Bangoura, Dheedene, Huygens, Balette, Van Gyseghem), Ben Mbemba's birth date, 18 pairs in `fm13_matches/belgium.csv` and 17 in `CONFIRMED`, read by hand in the table of pairs. Three proposals refused: Ramcic, Adam Wallace and Michel Stuer are other players.
+  - Captains of the 18 clubs of the season's first division (nl.wikipedia); retired number 23 of Club Brugge cleared (Sterchele, 2008).
+  - `baseline check`: fifteen countries identical; Norway differs in what waits for its build (53 players, careers). References saved, but for Norway's.
+- Belgium, players added and criterion of trust (user, 2026-12-31: 'Inclua os três'): second file, 141,377 records, checks 0; the first is kept. 236 of the 985 missing players of CM 03/04, those with 20 attributes or more (`cm0304_players/belgium.csv`); none is in the source under another record (birthday and names looked for).
+  - Four young players, the club of 2003/04 confirmed on Wikipedia: Chadli (Standard's youth, 1998 to 2005), Wuytens (PSV's, 2001 to 2008; not in the list of the Netherlands), Lamah (Visé, first team from 2003), Brüls (Eupen's, 2002 to 2005; the English page has other years).
+  - `same_clubs.json`: Germinal Ekeren / Germinal Beerschot, ACS / RACS Couillet, RFC Liège, Lommel. Harelbeke 252 / 201664 and Roeselare 270 / 6600032 left out: no season at both ids in the three games.
+  - Seasons at another club than two sources 3 -> 2 (Emile Mpenza, Jestrović); in another year by two sources 2 -> 0; one season at two clubs 1 -> 0.
+  - `baseline check`: fifteen countries identical, Norway as before. References saved, but for Norway's.
+- Belgium: divisions approved (user, 2026-12-31: 'Aprovo as divisões'), 16 / 16 / 18 / 18 x 3 as built. No record changes.
+- Belgium imported and merged, day-one save (user, 2026-12-31): five failed changes in the Clubs tab, none told of in the Persons tab.
+  - Day-one save against the file: positions of 1,058 players and the fields of 1,164, 0 differences; lists 34 of 34; duplicates 0, deleted present 0. Missing 1: Regi Van Acker (200476), coach at SW Bregenz, whose country is not loaded.
+  - Sint-Truidense (278), 4: the port deletes two supporters' objectives (`CAmb`, both name Japan), each twice. The rows are FM23's; FM24 has three others, so they are gone already. Adding and editing objectives works (Beveren).
+  - La Louvière (169), 1: the first edit of the home kit gives part 5 the background it already has in FM23's row, and FM24's row is another.
+  - `layer/refused_edits.py` leaves both kinds out; new check "edit the editor refuses, FM23's row". Next file: 141,372 records by the build's count, exactly those five less.
+  - `baseline check`: one kit edit that changes nothing left out in Italy, England and the Netherlands, no other record; twelve countries identical, Norway as before. References saved, but for Norway's.
