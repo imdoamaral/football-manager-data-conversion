@@ -43,6 +43,10 @@ def ability(uid):
     return S.changed(S.WEIGHT_0, uid, "PCAB", old='value="0"', new='value="135"')
 
 
+def favourite_person(uid, person):
+    return S.changed(contract(uid, ROMA, ROMA), prop="Pfvp").replace(f'<integer id="Ttea" value="{ROMA}"/>', f'<large id="Pers" value="{person}"/>', 1)
+
+
 def person_type(uid, value):
     return S.changed(S.WEIGHT_0, uid, "Ptyp", old='<integer id="new_value" value="0"/>', new=f'<integer id="new_value" value="{value}"/>')
 
@@ -69,6 +73,7 @@ SOURCE = [
     contract(FOREIGNER, SPARTAK, SPARTAK), nationality(FOREIGNER, RUSSIA),             # ... does not take Spartak's players to Italy
     S.CREATION.replace(str(CREATED), str(VERZA)),
     contract(VERZA, BARCELONA, ROMA), contract(CANELLA, BARCELONA, ROMA),
+    favourite_person(LEAVES, STAYS),                                                   # Clarence Seedorf (Italy), whose brother is in the Dutch file
 ]
 CLUB_NATIONS = {AL_AHLI: QATAR, SPARTAK: RUSSIA}
 NATIONALITIES = {u: SPAIN for u in (ABROAD, DATE_ONLY, REMOVED)}
@@ -100,6 +105,9 @@ class Ownership(unittest.TestCase):
 
     def test_the_old_club_does_not_decide(self):
         self.assertNotIn(LEAVES, self.italy)
+
+    def test_a_list_naming_a_person_of_another_file_stays_with_its_owner(self):
+        self.assertEqual((self.italy.count(LEAVES), self.spain.count(LEAVES)), (0, 3))
 
     def test_deleted_contract_is_no_contract_at_the_old_club(self):
         """The null-Pcti pattern: the only Ttea is the old club's; the person goes by nationality."""

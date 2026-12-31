@@ -40,6 +40,56 @@ def drop_foreign_refs(out, stats):
     return keep
 
 
+def rows_of_person_list(records: list[str]) -> list[tuple[int | None, list[int]]] | None:
+    """The rows a created person's list ends with: (person's uid or None, the positions of the records that make the row). None = a delete, a clear
+    or a change of a row nobody added: not followed."""
+    named = re.compile(r'id="Pers" value="(\d+)"')
+    rows: list[list] = []
+    for n, r in enumerate(records):
+        op = re.search(r'id="lsop" value="(\d)"', r)
+        new, _, old = r.partition('<record id="olvl">')
+        if op and op[1] == "0":
+            rows.append([None, [n]])
+            continue
+        was, now = ([int(v) if int(v) >= MULT else int(v) * MULT for v in named.findall(x)] for x in (old, new))
+        row = next((x for x in reversed(rows) if x[0] == (was[0] if was else None)), None)
+        if not op or op[1] != "1" or row is None:
+            return None
+        row[0] = now[0] if now else row[0]
+        row[1].append(n)
+    return [(person, positions) for person, positions in rows]
+
+
+def lists_of_deleted(out: list[str], stats: collections.Counter) -> list[str]:
+    """The favourite / disliked persons of somebody the file creates, when a row names a person the file deletes: the row stays blank and the
+    later changes of it fail (Jurgen Seedorf, whose list the port fills with 856032, deleted; 2026-12-31). That row goes and the others stay
+    of persons the merge has, but for one named by an <integer>, whose row is blank too (person_lists.port_person_refs:
+    Clarence Seedorf, of Italy's file); a list that cannot be followed goes whole."""
+    key = re.compile(r'db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
+    props = {prop_id("Pfvp"), prop_id("Pdsp")}
+    gone = {int(UID_RE.search(r).group(1)) for r in out if f'"property" value="{prop_id("DELE")}"' in r[:400]
+            and '"database_table_type" value="1"' in r[:120]}
+    created = {UID_RE.findall(r)[-1] for r in out if f'"property" value="{ADDR_ID}"' in r[:400]}
+    lists = collections.defaultdict(list)
+    for n, r in enumerate(out):
+        if (m := key.search(r[:400])) and m[2] in props and m[1] in created and int(m[1]) % MULT:
+            lists[m.groups()].append(n)
+    drop = set()
+    for positions in lists.values():
+        records = [out[n] for n in positions]
+        if not gone & {int(v) if int(v) >= MULT else int(v) * MULT for r in records for v in re.findall(r'id="Pers" value="(\d+)"', r)}:
+            continue
+        rows = rows_of_person_list(records)
+        if rows is None:
+            drop.update(positions)
+        else:
+            nobody = gone | {int(v) * MULT for r in records for v in re.findall(r'<integer id="Pers" value="(\d+)"', r.partition('<record id="olvl">')[0])}
+            drop.update(positions[n] for person, own in rows if person in nobody for n in own)
+    if drop:
+        stats["person lists of a created person: records of a row that names a deleted one dropped"] += len(drop)
+    return [r for n, r in enumerate(out) if n not in drop]
+
+
 def late_person_refs_last(out, stats):
     """Person lists naming a person the file creates further down go to the end of the file: the editor refuses the
     row (Eddy Baggio's favourite, Roberto, created 68,000 records later: 2 failures; Roberto's row naming Eddy,

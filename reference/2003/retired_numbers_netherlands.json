@@ -1,0 +1,61 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers netherlands), those not valid in 2003/04 (user 2026-12-25 rule); honorees and dates: the clubs' pages in en / nl.wikipedia, read 2026-12-31. Left: NAC 13 (Ferry van Vliet, of the season of 2001-02), the number 12 of Feyenoord, PSV, Zwolle, Roda JC and Vitesse (the supporters), and the rows of number 0, which the reader gives to several clubs with the same person.",
+ "_whole_lists": [
+  "992",
+  "1010",
+  "1043",
+  "1044"
+ ],
+ "992": [
+  {
+   "rsnp": null,
+   "rsnn": 14,
+   "rsnr": 2,
+   "honoree": "Johan Cruijff",
+   "why": "retired in 2007"
+  },
+  {
+   "rsnp": null,
+   "rsnn": 34,
+   "rsnr": 2,
+   "honoree": "Abdelhak Nouri",
+   "why": "at Ajax until 2017"
+  }
+ ],
+ "1010": [
+  {
+   "rsnp": null,
+   "rsnn": 4,
+   "rsnr": 1,
+   "honoree": "David Di Tommaso",
+   "why": "died in 2005"
+  }
+ ],
+ "1043": [
+  {
+   "rsnp": null,
+   "rsnn": 22,
+   "rsnr": 1,
+   "honoree": "Luciano van den Berg",
+   "why": "at Telstar in 2004/05"
+  }
+ ],
+ "1044": [
+  {
+   "rsnp": null,
+   "rsnn": 28,
+   "rsnr": 1,
+   "honoree": "Beau Vilters",
+   "why": "died in 2015"
+  }
+ ],
+ "1046": [
+  {
+   "rsnp": null,
+   "rsnn": 4,
+   "rsnr": 1,
+   "honoree": "Theo Bos",
+   "why": "died in 2013"
+  }
+ ]
+}

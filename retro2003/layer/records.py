@@ -129,6 +129,11 @@ def port_pnrs_to_fm24(rec, stats):
         # Paderborn: one failed change; user, 2026-12-28)
         stats["port second nations: empty nation on a blank row dropped"] += 1
         return None
+    if 'lsop" value="2"' in rec and PNRS_BLANK_RE.search(rec):
+        # the blank row the port added and deletes again still has ntin 80 (Kofi Mensah, ADO Den Haag: one failed change and an empty second
+        # nation; user, 2026-12-31)
+        stats["port second nations: blank row deleted by ntin 80"] += 1
+        return PNRS_BLANK_RE.sub(r'<integer id="ntin" value="80"/>\1<null id="nation"/>', rec)
     extra = ""
     if 'lsop" value="1"' in rec and PNRS_BLANK_RE.search(rec):
         head, tail = rec.split('\t\t\t\t<integer id="lsop"', 1)

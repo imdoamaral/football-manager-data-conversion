@@ -148,7 +148,19 @@ CONFIRMED = {3810701665134493203: 308379,
              3824773339500822395: 759396,     # Eivind Ree Hanson
              3842881080534548435: 759295,     # Bjørn Tore Søyland
              4207067858740084099: 496,        # Cato Nilsen
-             4215892775287815532: 753977}     # Birger Madsen
+             4215892775287815532: 753977,     # Birger Madsen
+             # the Netherlands (2026-12-31): the table of pairs read by hand; the same id in the other games, another day, year or spelling
+             13263: 13263,      # Dennis de Nooijer, NAC: his own id; his twin Gérard is 13277
+             13277: 13277,      # Gérard de Nooijer
+             1128619490724453675: 850938,      # Ebi Smolarek, Feyenoord
+             1494568734531681561: 15182,      # Evgeniy Levchenko
+             2143913497005292797: 127629,      # Jeroen Bijl
+             2193260721321183536: 601747,      # Gudelj
+             2219766940189754972: 857027,      # Kruijs = Kruys
+             2270722221822754494: 3700120,      # Henar
+             2482171733825191063: 3200223,      # Ismael Ayaz
+             2723344249258674481: 856371,      # Anouar Hamdi
+             2854351111247792459: 528872}      # Kris Ottoy = Kris Vande Walle
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 

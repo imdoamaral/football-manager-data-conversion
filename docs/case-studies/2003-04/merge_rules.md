@@ -22,7 +22,7 @@ work the same mechanics apply to every source, the ORDER of sources per field is
 |---|---|---|
 | Preferred moves | PM* (u64 bits) | union of the port, FM13 (else FM 2008) and, since 2026-12-28, the FM19 original's that the port lost (`layer/moves.py`; not one that hardly ever goes with a move he has); bit 49 is a hidden flag, never written as a move (bicycle kick = PMok, bit 23) |
 | Favourite / disliked persons | Pfvp, Pdsp | target already present → the SOURCE row wins (level, reason, permanent): a set on the existing row (user: "always the most recent FM", Cassano / Inter 100 → 75). Person targets only when the target is one of our persons |
-| Favourite / disliked clubs | Pfvc, Pdsc | same; a disliked club that is the person's retro club is left out — for every person, retro rows too (Cassano / Roma, Vieri / Inter). For persons the Empty Database deletes, FM24's own clubs are written into the file too (the merge loses them; Ronaldo, Messi, user 2026-12-23) |
+| Favourite / disliked clubs | Pfvc, Pdsc | same; a disliked club that is the person's retro club is left out — for every person, retro rows too (Cassano / Roma, Vieri / Inter). For persons the Empty Database deletes, FM24's own clubs are written into the file too (the merge loses them; Ronaldo, Messi, user 2026-12-23); whom FM24's database no longer has gets FM23's (`retro2003.fm23_clubs`; Ibrahimović, retired in 2023; user 2026-12-31), before FM13 / FM 2008 |
 | Achievements ("Feitos") | Pacl | added, seasons up to the retro season only |
 | Career plans | Pcpl | added; only the "wants to be / player / club" layout decoded; low priority (rarely filled) |
 | Second nationality | PNRs | only pertinent cases (naturalised and capped: Camoranesi). FM24's own, which the merge loses, are written as `P2ni`, less those the port deletes (`layer/second_nations.py`, user 2026-12-29) |
@@ -107,7 +107,7 @@ else CM 03/04, has with known games (not 0). Only when it is sure: at least two 
 a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
 club, games and goals (Seaman, Marchegiani: it would be there twice). Written last, like the careers that start late.
 
-**One criterion of trust (Denmark, Greece, Scotland, Turkey, Russia and Norway; user, 2026-12-29 to 2026-12-31; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
+**One criterion of trust (Denmark, Greece, Scotland, Turkey, Russia, Norway and the Netherlands; user, 2026-12-29 to 2026-12-31; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
 The port, FM13, FM 2008 and CM 03/04 are set side by side, player by player:
 - a source is heard when the port has no career, or with a season with games in common and the same club in most of the years both have;
 - a year the port lacks: the club with most voices; equal voices: FM13, FM 2008, CM 03/04. A year it has: another club only with two voices, or from a source that has the port's club there too;

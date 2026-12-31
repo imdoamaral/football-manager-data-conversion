@@ -26,7 +26,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | France | 2 | 3 | 3 | 3 | 38 | 87 | FM23 | built |
 | Germany | 1 | 2 | 2 | 2 | 18 | 63 | FM22 | built |
 | Greece | – | 1 | 1 | 1 | 1 | 40 | FM23 | built |
-| Holland | – | 2 | 2 | 2 | 9 | 37 | FM20 |  |
+| Holland | – | 2 | 2 | 2 | 9 | 37 | FM20 | built |
 | Hungary | – | – | 1 | 1 | 0 | 12 | FM21 |  |
 | Israel | – | – | 1 | 1 | 0 | 30 | FM23 |  |
 | Italy | 2 | 2 | 3 | 3 | 40 | 100 | FM19 | built |

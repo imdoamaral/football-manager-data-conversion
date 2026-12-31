@@ -9,8 +9,7 @@ import re
 
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
-from retro2003.layer.favourite_clubs import completed, missing_clubs
-from retro2003.layer.personality import games
+from retro2003.layer.favourite_clubs import completed, missing_clubs, most_recent
 from retro2003.layer.id_owners import without_another_s
 from retro2003.layer.persons import person_facts, save_type
 from retro2003.layer.records import ADDR_ID, CLHS_ID, DELE_ID, MULT, PTYP_ID, UID_RE, clear_record, fourcc, prop_id, to_fm24
@@ -365,7 +364,7 @@ def fm24_club_rows(country, out, persons, cleared, stats):
     fm24 = json.load(open(path, encoding="utf-8"))
     held = {(k, x["list"]) for k, rows in fm24.items() for x in rows}      # cleared even when no row of the save's stays (201052)
     fm24 = without_another_s(country, fm24)
-    base = dict(games(country)).get("FM24")          # also under the file's id where FM24's is another (Michele Anaclerio)
+    base = most_recent(country)                      # also under the file's id where FM24's is another (Michele Anaclerio)
     if base:
         kept = {u: rows for u, rows in missing_clubs(out, base, persons).items() if u in persons}
         full = completed(fm24, kept, base)

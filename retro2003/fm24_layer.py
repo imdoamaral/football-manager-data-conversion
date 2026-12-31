@@ -11,7 +11,7 @@ Usage: python -m retro2003.fm24_layer <country> [--club <team id> | --uids <id o
     --balance-players: with the OPTIONAL balancing of extras/player_balancing (rule of thirds, CA / PA of young
     players); without it the players keep the retro database's values
     --career-trust / --one-career / --career-steps: the careers decided once per player by one criterion of trust (layer/career_trust.py; default of
-    one_career.PILOT, adopted for Denmark, Greece, Scotland, Turkey, Russia and Norway by the user, 2026-12-29 to 31), once per player by the steps' rules, or by the steps (every other country)
+    one_career.PILOT, adopted for Denmark, Greece, Scotland, Turkey, Russia, Norway and the Netherlands by the user, 2026-12-29 to 31), once per player by the steps' rules, or by the steps (every other country)
     --club: a small TEST file instead (e.g. 1100 Roma): the country file's records of the persons whose
     current club (last Pcti) is that team, their creation (ADDR) records, then their layer records - one XML
     to open over the default FM24 database (the layer alone fails there: the port's created persons do not
@@ -65,7 +65,7 @@ from retro2003.layer.created_legends import created_as_favourites
 from retro2003.layer import one_career
 from retro2003.layer.positions import natural_position_first, without_positions_of_non_players
 from retro2003.layer.declared import declare_players, fm24_second_nations
-from retro2003.layer.favourite_clubs import fm24_clubs
+from retro2003.layer.favourite_clubs import fm24_clubs, most_recent
 from retro2003.layer.moves import fm19_moves, lost_in_the_port
 from retro2003.layer.personality import games, one_game_personality
 from retro2003.layer.career_gaps import fill_career_gaps
@@ -86,7 +86,7 @@ from retro2003.layer.person_lists import (career_plan_deletes, existing_created_
 from retro2003.layer.affiliations import reserve_team_links
 from retro2003.layer.base_lists import (days_in_nation_clears, deletes_only_lists_to_clear, drop_low_reputations, drop_ops_on_empty_lists,
                                         favourite_club_duplicates, fm24_list_clears, language_ops_after_clear, retired_number_deletes)
-from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, late_person_refs_last, nation_records,
+from retro2003.layer.references import (csrs_fm19_base_ops, drop_foreign_refs, late_person_refs_last, lists_of_deleted, nation_records,
                                         national_history_deletes, olvl_large_refs, rivals_unchanged, successor_refs)
 from retro2003.layer.fields import (attribute_reset, contract_ends, contract_expiry_odvl, contract_leftovers, drop_impossible_body,
                                     fill_lost_fields, pa_below_ca, positions_complete, save_attributes, unit_weights,
@@ -232,7 +232,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = rebuild_kits(country, colours_in_fm24_order(out, stats), stats)
     out = cm0304_clubs.complete(country, out, stats)
     out = fill_lost_fields(country, out, stats)
-    out = fm24_clubs(out, stats, dict(games(country)).get("FM24", {}))
+    out = fm24_clubs(out, stats, most_recent(country))
     out = one_game_personality(out, stats, games(country))              # over the original's, which fill_lost_fields completes
     out = attributes.repair(country, out, stats, prop_id, from_template, ADDR_ID)
     if "--balance-players" in sys.argv:                 # optional extra, off by default
@@ -248,7 +248,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = declare_players(out, stats, fm24_second_nations(country))                  # after every rule that writes caps or a second nation
     out = manual_edits(country, out, stats)            # last: the user's editor values win
     out = natural_position_first(without_positions_of_non_players(out, stats), stats)
-    out = late_person_refs_last(out, stats)
+    out = late_person_refs_last(lists_of_deleted(out, stats), stats)
     anew = club_relation_records(country, out + seen, stats)[len(out) + len(seen):] + legends
     anew = created_as_favourites(anew, stats)
     out = drop_rewritten(out, anew, stats) + anew                         # last: they name the persons of the file

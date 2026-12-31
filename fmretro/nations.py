@@ -146,6 +146,13 @@ COMP_NATION = {
     37059993: "netherlands",  # Derde Divisie - Sunday          (level 4)
     1301411: "netherlands",   # KNVB Cup
     120861: "netherlands",    # Johan Cruyff Shield
+    # the six groups of the Hoofdklasse, the third level of 2003/04 (retro2003.check_ids, 2026-12-31)
+    862765: "netherlands",    # Dutch Vierde Divisie A = Hoofdklasse Saturday A
+    862766: "netherlands",    # Dutch Vierde Divisie B = Hoofdklasse Saturday B
+    862767: "netherlands",    # Dutch Hoofdklasse Zaterdag C
+    862768: "netherlands",    # Dutch Vierde Divisie C = Hoofdklasse Sunday A
+    862769: "netherlands",    # Dutch Vierde Divisie D = Hoofdklasse Sunday B
+    862770: "netherlands",    # Dutch Hoofdklasse Zondag C
     # Turkey (IDs confirmed in the editor)
     130286: "turkey",     # Süper Lig                        (level 1)
     463479: "turkey",     # PTT 1. League                    (level 2)

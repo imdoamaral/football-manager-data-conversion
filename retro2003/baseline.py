@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT = os.path.join(HERE, "output", "2003")
 CODE = ("fmretro", "retro2003", "extras")
 # as the user's own files are built (new_country.md)
-COUNTRIES = {c: ["--balance-players"] for c in ("italy", "spain", "brazil", "england", "argentina", "germany", "france", "portugal", "sweden", "denmark", "greece", "scotland", "turkey", "russia", "norway")}
+COUNTRIES = {c: ["--balance-players"] for c in ("italy", "spain", "brazil", "england", "argentina", "germany", "france", "portugal", "sweden", "denmark", "greece", "scotland", "turkey", "russia", "norway", "netherlands")}
 COUNTRIES["italy"] = ["--no-manual-edits", "--balance-players"]
 # read of every country by each build (attributes.py, player_balancing/balance.py): a new country adds one
 EVERY_COUNTRY = ("_fm23_persons.json", "_fm23_created_persons.json")

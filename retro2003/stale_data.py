@@ -102,6 +102,8 @@ STEPS = (
     Step("retro2003.fm08_db_reader", "{c}", (FM13, IDENTITY, FM23), (FM08,), unjudged=(FINAL, DOB)),
     # opens the FM23 persons too, for the names, but keeps only the ids
     Step("retro2003.fm24_db_reader", "", ("src/*_fm24_identity.json", "src/*_fm13.json", "src/*_fm08.json"), ("src/fm24_db_persons.json",), unjudged=(FINAL, FM23, DOB)),
+    Step("retro2003.fm23_clubs", "", ("SAVE", "src/*_fm13.json", "src/*_fm08.json", "src/*_fm24_identity.json"), ("src/fm23_clubs.json",),
+         optional=("ref/cm0304_players/*.csv", "ref/young_players/*.csv")),
     Step("retro2003.fm24_club_relations", "--fm13 {c}", (RELATIONS, LEGENDS), ("src/{c}_fm13_careers.json",)),
     Step("retro2003.cm0304_history", "{c}", (FM13, FM08, IDENTITY, FM23, NAMES08), ("src/{c}_cm0304_history.json",), unjudged=(FINAL, DOB, CLUB_IDS)),
     Step("retro2003.cm0304_clubs", "{c}", (CLUBS, ROSTER), ("src/{c}_cm0304_clubs.json",), only_with=CLUBS),
@@ -114,7 +116,7 @@ STEPS = (
           LEGENDS, RELATIONS,
           "src/{c}_save_comp_history.json", "src/{c}_national_history.json", CREATED, FM23, "src/{c}_fm23_squad_check.json",
           "src/{c}_fm23_history.json", "src/{c}_fm19_check.json", "src/{c}_orphans.json", NAMES08, FM13, "src/{c}_fm24_relations.json",
-          "src/{c}_fm24_jobs.json", FM08, "src/fm24_db_persons.json", "src/{c}_fm13_careers.json", "src/{c}_cm0304_history.json",
+          "src/{c}_fm24_jobs.json", FM08, "src/fm24_db_persons.json", "src/fm23_clubs.json", "src/{c}_fm13_careers.json", "src/{c}_cm0304_history.json",
           ROSTER, NATION, NATIONALITIES),
          (FINAL,),
          optional=("src/{c}_cm0304_clubs.json", CLUBS, CM_PLAYERS, YOUNG, "src/empty_db_deleted.json", "ref/captains_{c}.json",
@@ -128,7 +130,7 @@ STEPS = (
     Step("retro2003.silent_check", "{c}", (NATIONALITIES, IDENTITY, "src/{c}_fm23_names.json", FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
                                            "src/{c}_cm0304_history.json", "src/{c}_fm24_jobs.json", "src/{c}_fm24_club_relations.json",
-                                           NAMES08, FM19, FM23, "src/empty_db_deleted.json", "src/fm24_db_persons.json",
+                                           NAMES08, FM19, FM23, "src/empty_db_deleted.json", "src/fm24_db_persons.json", "src/fm23_clubs.json",
                                            "src/{c}_fm19_compare.json"), ("out/{c}_silent_check.md",),
          optional=("src/{c}_fm24_club_history.json", CLUBS, SAME_CLUBS, CAREER_YEARS), unjudged=(CLUB_IDS,)),
 )

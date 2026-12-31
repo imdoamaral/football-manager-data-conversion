@@ -75,7 +75,7 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
 7. `python -m retro2003.fm24_save_relations "<FM24 save>" <country>`
    (both read the FM13 json)
    FM24 save = the one with every league loaded ('Todas as ligas', 47,226 clubs), not 'Ligas Jogaveis'
-   · then `python -m retro2003.fm08_db_reader <country>` (FM 2008 install; reads the FM13 json) · `python -m retro2003.fm24_db_reader` (every country at once; after the first build)
+   · then `python -m retro2003.fm08_db_reader <country>` (FM 2008 install; reads the FM13 json) · `python -m retro2003.fm24_db_reader` (every country at once; after the first build) · `python -m retro2003.fm23_clubs` (every country at once: the favourite clubs of whom FM24's database lacks)
    · `python -m retro2003.fm24_club_relations --fm13 <country>` (careers of the persons in the club lists; after its first run with the save)
    · then `python -m retro2003.cm0304_history <country>` (careers of CM 03/04 for the players without a history; reads the two jsons before)
    Only with a `reference/2003/clubs/<country>.json` (stadiums, corrections): `python -m retro2003.cm0304_clubs <country>`
@@ -105,7 +105,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway (Norway 3 clubs, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands (the Netherlands 5 clubs, Norway 3, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 

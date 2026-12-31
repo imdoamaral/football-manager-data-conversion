@@ -335,6 +335,8 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 | KNVB Cup | 1301411 | cup |
 | Johan Cruyff Shield | 120861 | cup |
 
+*The season's third level, the six groups of the Hoofdklasse (`check_ids`, 2026-12-31: names, nation and clubs in FM24's own database; not seen in the editor yet): Saturday A / B / C 862765 / 862766 / 862767, Sunday A / B / C 862768 / 862769 / 862770.*
+
 ## Competitions — Portugal
 | Competition | ID | Level |
 |---|---|---|

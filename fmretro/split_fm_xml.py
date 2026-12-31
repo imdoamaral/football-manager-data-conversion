@@ -409,6 +409,10 @@ def is_target(rtype, prop, uid, blob):
     # Nation financial records (rtype=9 only — NTRv/NWGv)
     if rtype == "9" and uid in target_nation_uids:
         return True
+    # a record of a person of another file who only names one of this file: his owner has it. Two rows of Clarence Seedorf (Italy) that name his
+    # brother Jurgen brought him into the Netherlands' file, and the build wrote him whole (2026-12-31)
+    if rtype == "1" and uid_nation.get(uid, TARGET) != TARGET:
+        return False
     for p in PERS_RE.findall(blob):
         if p in target_person_uids:
             return True

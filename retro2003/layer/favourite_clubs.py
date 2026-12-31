@@ -6,14 +6,17 @@ clubs the file already gives him (the port's, FM13's or FM 2008's), which win: a
 
 The same for who keeps the id (user, 2026-12-28): the save fm24_save_relations reads lacks the retired (Abbondanzieri, Frey, David James), and
 its club table lacks some clubs (River, Boca: Walter Samuel). base_lists.fm24_club_rows completes them from the installed database.
+Whom FM24's database no longer has (Ibrahimović, retired in 2023) gets FM23's, the most recent game that has him (user, 2026-12-31).
 """
 import collections
 import json
+import os
 import re
 import typing
 
 from fmretro import db_profile as DB
 from fmretro import person_builder as PB
+from retro2003.layer.personality import games
 from retro2003.layer.records import KEY, MULT, prop_id, to_fm24
 
 LISTS = {str(prop_id(p)): p for p in ("Pfvc", "Pdsc")}
@@ -31,6 +34,18 @@ def base_persons() -> set[int]:
     """The persons the Empty Database deletes, by FM24's id: the merge keeps only the clubs the file writes for them."""
     with open(DB.src("empty_db_deleted.json"), encoding="utf-8") as f:
         return {int(p) * MULT for p in json.load(f)}
+
+
+def most_recent(country: str) -> dict[str, dict]:
+    """FM24's persons under the key of the file and, for those its database lacks, FM23's clubs (retro2003.fm23_clubs)."""
+    fm24 = dict(games(country)).get("FM24")
+    if not fm24:                                                     # a new country's first build
+        return {}
+    path = DB.src("fm23_clubs.json")
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"{path}: missing, run python -m retro2003.fm23_clubs (clubs of the persons FM24 lacks)")
+    with open(path, encoding="utf-8") as f:
+        return {**json.load(f), **fm24}
 
 
 def completed(read: dict[str, list[dict]], missing: dict[int, list[dict]], base: dict[str, dict]) -> dict[str, list[dict]]:

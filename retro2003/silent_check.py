@@ -27,6 +27,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a contract or a rival at a club FM24 lacks: a stand-in of the port (Alexandropoulos and Panathinaikos' rivals, Greece, 2026-12-30)
     - an edition deleted with a shared title or "not played" in the number of the title flags (Challenge Cup 2020 and 2021, Scotland, 2026-12-30)
     - an added player with the clubs of the person who has his id in FM24 (Daniel Edfalk / Oscar Wretling, Sweden, 2026-12-31)
+    - the delete of a blank second nation by a value FM24's blank row does not have (Kofi Mensah; the Netherlands, 2026-12-31)
+    - a contract at a reserve team without a division of its own (Ronald Waterreus, first goalkeeper of PSV, at Jong PSV; the Netherlands, 2026-12-31)
     - a player at a club with a birth year no player has (Christian Steen, Aalesund: 1880; Norway, 2026-12-31)
     - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
@@ -108,7 +110,7 @@ from retro2003.layer.affiliations import lost_links
 from retro2003.layer.fields import HEIGHTS, WEIGHTS
 from retro2003.layer.identity import fm08_names
 from retro2003.layer.declared import DECLARED, fm24_second_nations, undeclared
-from retro2003.layer.favourite_clubs import base_persons, deleted_clubs, missing_clubs
+from retro2003.layer.favourite_clubs import base_persons, deleted_clubs, missing_clubs, most_recent
 from retro2003.layer.moves import lost_in_the_port, missing_moves
 from retro2003.layer.personality import games, not_from_one_game
 from retro2003.layer.checks import empty_db_deleted
@@ -702,6 +704,17 @@ def lost_contracts(records: typing.Iterable[str], persons: dict[int, dict[str, s
     return res
 
 
+def at_reserve_teams(records: typing.Iterable[str], roster: dict[str, typing.Any]) -> dict[int, int]:
+    """{person: reserve team} of the last contract, for the teams the rosters json takes out of the divisions."""
+    teams = {b["team"] for b in (roster.get("b_team_division") or {}).values() if b.get("target") is None}
+    last = {}
+    for r in records:
+        if f'"property" value="{prop_id("Pcti")}"' in r[:400]:
+            club = re.search(r'id="(?:DBID|Ttea)" value="(\d+)"/>\s*</record>', r.partition('id="odvl"')[0])
+            last[int(re.search(r'db_unique_id" value="(\d+)"', r)[1])] = int(club[1]) if club else None
+    return {u: club for u, club in last.items() if club in teams}
+
+
 def players_as_staff(records: typing.Iterable[str]) -> list[int]:
     """Persons whose last type (Ptyp) is 1, no player, and who have a CA of a player."""
     kinds, able = {}, set()
@@ -860,6 +873,26 @@ def second_nation_set_twice(records: typing.Iterable[str]) -> list[int]:
     return res
 
 
+def blank_second_nation_deletes(records: typing.Iterable[str]) -> list[int]:
+    """Persons with a delete of an added second nation that names a blank row by ntin 0: FM24's blank row has 80, so the delete fails and the row
+    stays, unless a set made it 0 (Kofi Mensah, ADO Den Haag; the Netherlands, 2026-12-31)."""
+    zeros: dict[int, int] = collections.defaultdict(int)
+    res = []
+    for r in records:
+        if f'"property" value="{prop_id("PNRs")}"' not in r[:400] or 'id="olvl"' not in r:
+            continue
+        u = int(re.search(r'db_unique_id" value="(\d+)"', r)[1])
+        new, _, old = r.partition('id="olvl"')
+        blank = '<integer id="ntin" value="0"/>' in old and '<null id="nation"/>' in old
+        if 'id="lsop" value="2"' in new and blank and not zeros[u]:
+            res.append(u)
+        elif 'id="ntin" value="80"' in old and '<integer id="value" value="0"/>' in new:
+            zeros[u] += 1
+        elif 'id="lsop" value="1"' in new and blank:
+            zeros[u] -= 1
+    return res
+
+
 def data_of_another(records: typing.Iterable[str], others: typing.Container[int], owners: dict[str, dict]) -> list[tuple[int, int]]:
     """(uid, club) of the favourite / disliked clubs an added player has from today's owner of his id in FM24 (Edfalk: Wretling's; Sweden,
     2026-12-31). others: layer.id_owners.another_s; owners: fm24_db_persons.json."""
@@ -990,7 +1023,7 @@ def main():
         found["player with caps not declared for his country"].append(who(u))
     with open(DB.src(f"{country}.xml"), encoding="utf-8") as f:
         taken = deleted_clubs(f.read().split("\n\t\t</record>"))
-    for u, rows in missing_clubs(records, dict(games(country)).get("FM24", {}), base_persons(), taken).items():
+    for u, rows in missing_clubs(records, most_recent(country), base_persons(), taken).items():
         found["FM24's favourite / disliked club that the file lacks"].append(f"{who(u)}: {', '.join(str(x['club']) for x in rows)}")
     for u, moves in missing_moves(records, lost_in_the_port(country)).items():
         found["preferred move of FM19 that the file lacks"].append(f"{who(u)}: {', '.join(moves)}")
@@ -1118,6 +1151,8 @@ def main():
         found["position of a person who is no player: the editor refuses it"].append(who(u))
     for u in second_nation_set_twice(records):
         found["second nation: the same change twice, the second one fails"].append(who(u))
+    for u in blank_second_nation_deletes(records):
+        found["second nation: the delete of a blank row fails"].append(who(u))
     for u, nation in lost_second_nations(country, [r + "\n\t\t</record>" for r in records]):
         found["second nation of FM24 the merge loses: not in the file"].append(f"{who(u)}: {nation}")
     for c, year in edition_flags(records):
@@ -1147,6 +1182,8 @@ def main():
     with open(DB.src("fm24_db_persons.json"), encoding="utf-8") as f:
         for u, club in data_of_another(records, another_s(country), json.load(f)):
             found["club of another person, today's owner of the id in FM24"].append(f"{who(u)}: {club}")
+    for u, team in at_reserve_teams(records, roster).items():
+        found["contract at a reserve team without a division"].append(f"{who(u)}: {team}")
     for u in players_as_staff(records):
         found["player written as staff"].append(who(u))
     for c, years in CH.left(country, records, CH.installed_rows()).items():

@@ -30,6 +30,9 @@ OWN_HIGH_HALF = {
     253407298713861714: 2859502795756977746,        # Artur Major, Dragões Sandinenses; 59000984, deleted (Portugal, 2026-12-29)
     365295620590976682: 8759334748470689450,         # Tony Wessberg, club 4300774; 85052014, deleted (Sweden, 2026-12-29)
     301122525651582543: 3932217169090494031,         # Bo Thomsen, Holstebro; 70110551, deleted (Denmark, 2026-12-29)
+    # the Netherlands, before its first import (silent_check, 2026-12-31)
+    1221472246964745133: 5575044251459580845,        # Gianni Zuiverloon; the other: 1221472246878076064, in Sweden's file
+    339169398953946905: 1568804680234250009,         # Maceo Rigters; the other: 339169398951943394, in Denmark's file
 }
 _UID_RE = re.compile(r'(?<=")(?:%s)(?=")' % "|".join(map(str, OWN_HIGH_HALF)))
 

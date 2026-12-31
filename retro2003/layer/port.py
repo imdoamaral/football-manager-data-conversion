@@ -29,7 +29,9 @@ COPIED_PERSONS = {1123}             # Luis Enrique (Barcelona) → copy 31042557
 LOST_CONTRACTS = {1588095203721657864: (983, "2001-07-01", "2005-06-30"),        # Sotiris Kyrgiakos, Panathinaikos
                   2720781365048417400: (983, "2002-07-01", "2005-06-30"),        # Pantelis Konstantinidis, Panathinaikos
                   2743841839031565941: (129705, "2003-07-01", "2008-06-30"),     # Kostas Koutroubis, Patraikos
-                  444910080735223190: (130364, "2003-08-26", "2004-08-26")}      # Ibrahim Mollaibrahimağaoğlu, Artvin Hopaspor (Turkey, 2026-12-30)
+                  444910080735223190: (130364, "2003-08-26", "2004-08-26"),      # Ibrahim Mollaibrahimağaoğlu, Artvin Hopaspor (Turkey, 2026-12-30)
+                  # a base person, whose club the port does not change and the merge deletes; joined = his first season there in FM13
+                  43602507999144: (991, "1997-07-01", "2004-06-30")}             # Barry van Galen, AZ (the Netherlands, 2026-12-31)
 REAL_TO_FILE = 20                                                                # years from a real date to the file's
 
 
@@ -128,11 +130,24 @@ def port_record(rec, olvl19, layer_cleared, stats, ach_cleared=frozenset(), dele
     return port_history_to_fm24(rec)
 
 
+def contract_of(uid: int) -> list[str]:
+    """The records of a contract of LOST_CONTRACTS."""
+    club, *dates = LOST_CONTRACTS[uid]
+    joined, end = (f"{int(d[:4]) + REAL_TO_FILE}{d[4:]}" for d in dates)
+    b = Builder(uid)
+    b.ref("Pcti", "Ttea", club)
+    b.date("Pcjd", joined)
+    b.date("Pcex", end)
+    return [to_fm24(x) for x in b.out]
+
+
 def lost_contracts(records: list[str], stats: collections.Counter) -> list[str]:
-    """The contracts of LOST_CONTRACTS after the creation record of the player, unless the port has it. A contract at another club goes: the
+    """The contracts of LOST_CONTRACTS after the creation record of the player (before the first record of one the port does not create: the
+    build creates him in front of it), unless the port has it. A contract at another club goes: the
     port has Mollaibrahimağaoğlu at Edmonton Aviators (72001785), founded in 2004 and absent from FM24, which left him without a club."""
     pcti = f'"property" value="{prop_id("Pcti")}"'
     has, out = set(), []
+    base = {str(u): u for u in LOST_CONTRACTS if u % MULT == 0}
     for r in records:
         uid = int(UID_RE.search(r).group(1)) if pcti in r[:400] else None
         if uid in LOST_CONTRACTS and f'value="{LOST_CONTRACTS[uid][0]}"' in r:
@@ -143,14 +158,12 @@ def lost_contracts(records: list[str], stats: collections.Counter) -> list[str]:
             continue
         out.append(r)
         uid = int(UID_RE.findall(r)[-1]) if f'value="{ADDR_ID}"' in r[:400] else None
+        first = base.pop(UID_RE.search(r).group(1), None) if base and '"database_table_type" value="1"/>' in r[:120] else None
         if uid in LOST_CONTRACTS and uid not in has:
-            club, *dates = LOST_CONTRACTS[uid]
-            joined, end = (f"{int(d[:4]) + REAL_TO_FILE}{d[4:]}" for d in dates)
-            b = Builder(uid)
-            b.ref("Pcti", "Ttea", club)
-            b.date("Pcjd", joined)
-            b.date("Pcex", end)
-            out += [to_fm24(x) for x in b.out]
+            out += contract_of(uid)
+            stats["contract the port lost written"] += 1
+        elif first and first not in has:
+            out[-1:] = [*contract_of(first), r]
             stats["contract the port lost written"] += 1
     return out
 
