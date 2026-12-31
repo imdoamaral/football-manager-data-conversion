@@ -2139,3 +2139,7 @@ FM 2008 row of the open items, as it was:
     New rule of `cm0304_find`, `later_owner`: such a player is doubtful (440 proposed → 421). The same case in Sweden and Brazil: status.
   - Trust, tried in memory on the last file (built with the steps, without the 53): 51 persons with a change, 31 seasons added, 82 numbers corrected, 3 seasons one year off.
   - `same_clubs.json`: Skjetten 754972 / 1390. The other successors (Borg, Oslo Øst, Fyllingen, FK Tønsberg, Larvik, Vesterålen) have no player with one year at both ids: left out, by the rule of the file.
+- Ids of CM 03/04 that FM24 gives to somebody else (user, 2026-12-31: only Sweden, before the Netherlands): `layer/id_owners.py`. FM24's identity, clubs, second nations, personality and staff values were joined to an added player by the id alone;
+  Daniel Edfalk (6411027, born 1979) had the favourite club, the birth city, the personality and the hair colour of Oscar Wretling (born 1987). Somebody else = another birth date and no name in common, or, without a name in FM24, birth years more than two apart. The id's lists are still cleared: FM24 has the id.
+  - The other added players with FM24 data are the same person by this rule, in every country: a birth date a few days or months off, a first name in another form.
+  - New check: "club of another person, today's owner of the id in FM24" (`tests/test_id_owners.py`).

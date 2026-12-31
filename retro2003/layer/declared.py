@@ -17,6 +17,7 @@ import typing
 
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
+from retro2003.layer.id_owners import without_another_s
 from retro2003.layer.records import KEY, MULT, NTIN_COL, UID_RE, prop_id
 
 DECLARED = 83
@@ -59,7 +60,7 @@ def fm24_second_nations(country: str) -> set[int]:
     if not os.path.exists(path):
         raise FileNotFoundError(f"{path}: missing, run python -m retro2003.fm24_identity (second nations of the base persons)")
     with open(path, encoding="utf-8") as f:
-        return {int(k) * MULT for k, v in json.load(f).items() if v.get("PNRs")}
+        return {int(k) * MULT for k, v in without_another_s(country, json.load(f)).items() if v.get("PNRs")}
 
 
 def undeclared(records: typing.Iterable[str], second_in_fm24: typing.Container[int] = ()) -> list[int]:

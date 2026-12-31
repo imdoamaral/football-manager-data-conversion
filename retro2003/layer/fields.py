@@ -10,6 +10,7 @@ import re
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
 from retro2003.layer.personality import FIELDS as PERSONALITY
+from retro2003.layer.id_owners import another_s
 from retro2003.layer.persons import ORPHAN_ABSENT, file_persons, save_type
 from retro2003.layer.positions import POSITIONS
 from retro2003.layer.records import FM24_VERSION, MULT, PCTI_ID, PTYP_ID, PWES_ID, UID_RE, fourcc, from_template, prop_id, to_fm24
@@ -395,7 +396,7 @@ def fill_lost_fields(country, out, stats):
             if prop == prop_id("Ptyp") and v:
                 kind[u] = int(v.group(1))
         res.append(r)
-    new = []
+    new, others = [], another_s(country)
     for u, props in have.items():
         if u % MULT or "DELE" in props:
             continue
@@ -403,6 +404,8 @@ def fill_lost_fields(country, out, stats):
         old = int((pairs.get(str(u)) or {}).get("fm19") or u)
         a, b, d, e, g = (f19.get(str(old // MULT)) or {} if old % MULT == 0 else {}), f23.get(k) or {}, f24.get(k) or {}, \
             (f08.get(k) or {}).get("body") or {}, f13.get(k) or {}
+        if int(k) in others:                                      # the saves and FM24 have somebody else under his id
+            a, b, d = {}, {}, {}
 
         def agreed(prop, group=None, low=1, high=250):
             x, y = ((p.get(group) or {}).get(prop) if group else p.get(prop) for p in (a, b))

@@ -101,8 +101,7 @@ Next country: the Netherlands, by the order above (1,154 persons).
 
 **Club colours with red and blue exchanged, corrected in the code (2026-12-31; log, end), in each country's next build:** Brazil (62 records, Flamengo among them), Scotland, Sweden, Turkey, Denmark, France; the seats of two or three stadiums and a cup's colour in England, Italy and Spain.
 
-**OPEN, ids of CM 03/04 that are somebody else's in FM24:** Daniel Edfalk (6411027, Sweden) has the favourite club of Oscar Wretling, today's owner of the id: `fm24_db_persons.json` is read by id alone. Six more in the lists have such an id, without FM24 data (Sweden: Zeba, Milicevic,
-Jan Johansson and one more; Brazil: Róbson, Tácio). To correct before Sweden's next build; `cm0304_find` proposes none of these any more.
+**Ids of CM 03/04 that are somebody else's in FM24, corrected in the code (2026-12-31; log, end), in Sweden's next build:** Daniel Edfalk (6411027) loses the favourite club, the birth city and the personality of Oscar Wretling. The only case of the fifteen countries with FM24 data.
 
 **OPEN, FM13 data of a namesake in finished files:** the check of Russia ("FM13 pair of another person") would find persons of England (Steve Thomas), Spain (Eduardo López Balaguer, Alberto Martínez) and Sweden (Mattias Johansson, Martin Jönsson, Teberio, Månsson; the last two are probably the right
 person under two FM13 ids). Look at each before the next build of these countries; a wrong one: a row without `fm13_id` in `fm13_matches/<country>.csv`, then the readers again.

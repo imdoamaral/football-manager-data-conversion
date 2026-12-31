@@ -26,6 +26,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - trained at a club FM24 lacks: the same (Filip Apelstav, Sweden, 2026-12-29)
     - a contract or a rival at a club FM24 lacks: a stand-in of the port (Alexandropoulos and Panathinaikos' rivals, Greece, 2026-12-30)
     - an edition deleted with a shared title or "not played" in the number of the title flags (Challenge Cup 2020 and 2021, Scotland, 2026-12-30)
+    - an added player with the clubs of the person who has his id in FM24 (Daniel Edfalk / Oscar Wretling, Sweden, 2026-12-31)
     - a player at a club with a birth year no player has (Christian Steen, Aalesund: 1880; Norway, 2026-12-31)
     - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
@@ -119,6 +120,7 @@ from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import _cell_number, empty_careers, fm24_club_ids, installed_clubs, late_careers
 from retro2003.layer.shifted_years import shifted_seasons
 from retro2003.layer.career_doubts import doubts
+from retro2003.layer.id_owners import another_s
 from retro2003.layer.installed_careers import file_careers, fm08_careers, installed_careers, own_row, shown_instead
 from retro2003.layer.overlay import players_who_coach
 from retro2003.layer.port_history import lost_seasons_of
@@ -858,6 +860,19 @@ def second_nation_set_twice(records: typing.Iterable[str]) -> list[int]:
     return res
 
 
+def data_of_another(records: typing.Iterable[str], others: typing.Container[int], owners: dict[str, dict]) -> list[tuple[int, int]]:
+    """(uid, club) of the favourite / disliked clubs an added player has from today's owner of his id in FM24 (Edfalk: Wretling's; Sweden,
+    2026-12-31). others: layer.id_owners.another_s; owners: fm24_db_persons.json."""
+    res = []
+    for r in records:
+        m = re.search(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"', r[:400])
+        if not m or int(m[1]) % MULT or int(m[1]) // MULT not in others or m[2] not in (str(prop_id("Pfvc")), str(prop_id("Pdsc"))):
+            continue
+        clubs = {x["club"] for x in (owners.get(str(int(m[1]) // MULT)) or {}).get("clubs") or []}
+        res += [(int(m[1]), int(c) & NONE32) for c in re.findall(r'id="Cclu" value="(\d+)"', r) if int(c) & NONE32 in clubs]
+    return list(dict.fromkeys(res))
+
+
 def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, str]]:
     """Changes of base persons the Empty Database deletes whose value the merge has emptied already (France, 2026-12-29): a contract
     expiry emptied without a club (Stassin), a second nation deleted (Courtois), the signing date of a national-team
@@ -1129,6 +1144,9 @@ def main():
     with open(CM_PERSONS, encoding="utf-8") as f:
         for u, club in lost_contracts(records, persons, json.load(f)).items():
             found["created player without a contract, at a club in CM 03/04"].append(f"{who(u)}: club {club}")
+    with open(DB.src("fm24_db_persons.json"), encoding="utf-8") as f:
+        for u, club in data_of_another(records, another_s(country), json.load(f)):
+            found["club of another person, today's owner of the id in FM24"].append(f"{who(u)}: {club}")
     for u in players_as_staff(records):
         found["player written as staff"].append(who(u))
     for c, years in CH.left(country, records, CH.installed_rows()).items():

@@ -15,6 +15,7 @@ import typing
 
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
+from retro2003.layer.id_owners import without_another_s
 from retro2003.layer.records import DELE_ID, KEY, MULT, PNRS_ID, prop_id
 
 P2NI, PNTI = str(prop_id("P2ni")), str(prop_id("Pnti"))
@@ -44,7 +45,7 @@ def lost_second_nations(country: str, records: typing.Iterable[str]) -> list[tup
     if not os.path.exists(path):
         raise FileNotFoundError(f"{path}: missing, run python -m retro2003.fm24_identity (second nations of the base persons)")
     with open(path, encoding="utf-8") as f:
-        wanted = {int(k) * MULT: v for k, v in json.load(f).items() if v.get("PNRs") and v.get("empty_db_deleted")}
+        wanted = {int(k) * MULT: v for k, v in without_another_s(country, json.load(f)).items() if v.get("PNRs") and v.get("empty_db_deleted")}
     own: dict[int, int | None] = {}
     named, out_of_it, present = collections.defaultdict(set), set(), set()
     # an element can hold two records (records.port_pnrs_to_fm24)

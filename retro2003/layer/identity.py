@@ -10,6 +10,7 @@ import re
 
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
+from retro2003.layer.id_owners import without_another_s
 from retro2003.layer.persons import ORPHAN_ABSENT
 from retro2003.layer.records import ADDR_ID, DELE_ID, MULT, UID_RE, shift_new_value_date, to_fm24
 
@@ -352,7 +353,8 @@ def identity_records(country, out, stats):
     # persons the file deletes (DELE): identity changes on them fail (user's import 2026-12-12: Rincón,
     # Berisha... 4 failed changes each)
     deleted = {u for u, prop in have if prop == "1145392197"}
-    for pid, v in json.load(open(path, encoding="utf-8")).items():
+    ident24 = without_another_s(country, json.load(open(path, encoding="utf-8")))
+    for pid, v in ident24.items():
         u = int(pid) * MULT
         if u not in uids or u in deleted:
             stats["identity: skipped, person deleted by the file"] += u in deleted
@@ -379,7 +381,7 @@ def identity_records(country, out, stats):
             stats[f"identity (FM24 save): {k} written"] += 1
         # (FM19 fallback below)
         # second nationalities: second_nations.py
-    new += identity_fm19(json.load(open(path, encoding="utf-8")), have, uids, deleted, stats)
+    new += identity_fm19(ident24, have, uids, deleted, stats)
     return new
 
 

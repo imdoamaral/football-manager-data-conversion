@@ -14,6 +14,7 @@ import typing
 
 from fmretro import db_profile as DB
 from fmretro import person_builder as PB
+from retro2003.layer.id_owners import without_another_s
 from retro2003.layer.records import KEY, MULT, prop_id, to_fm24
 
 FIELDS = ("Pada", "Pamb", "Pcvy", "Ploy", "Ppre", "Ppro", "Pspo", "Ptem")
@@ -36,7 +37,7 @@ def games(country: str) -> Games:
             res.append((name, json.load(f)))
     data = dict(res)
     if "FM24" in data:
-        res[0] = ("FM24", by_file_id(data["FM24"], [data[n] for n in ("FM13", "FM 2008") if n in data]))
+        res[0] = ("FM24", by_file_id(without_another_s(country, data["FM24"]), [data[n] for n in ("FM13", "FM 2008") if n in data]))
     return res
 
 

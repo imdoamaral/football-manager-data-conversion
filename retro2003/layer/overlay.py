@@ -8,6 +8,7 @@ import os
 import re
 
 from fmretro import db_profile as DB
+from retro2003.layer.id_owners import without_another_s
 from retro2003.layer.persons import FM13_SHIFT, save_type
 from retro2003.layer.positions import POSITIONS, main_positions, positions_of_2003
 from retro2003.layer.records import ADDR_ID, MULT, fourcc, from_template, prop_id, to_fm24
@@ -382,7 +383,7 @@ def fm13_club_relations(country, data, out, stats):
     if not os.path.exists(path):
         print(f"  FM13 clubs: {path} missing - run fm24_save_relations.py <FM24 save> {country}")
         return []
-    fm24 = json.load(open(path, encoding="utf-8"))
+    fm24 = without_another_s(country, json.load(open(path, encoding="utf-8")))
     known = {int(c) for c in json.load(open(DB.src("fm24_club_ids.json"), encoding="utf-8"))}
     key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
                      r'<unsigned id="property" value="(\d+)"')
