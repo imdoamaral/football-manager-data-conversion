@@ -5,6 +5,7 @@ import unittest
 from unittest import mock
 
 from retro2003 import silent_check
+from retro2003.cm0304_find import later_owner
 from retro2003.layer import checks
 from retro2003.layer.fields import contract_ends
 from tests import records as S
@@ -47,6 +48,20 @@ class NationalTeamDate(unittest.TestCase):
 
     def test_a_person_who_stays_keeps_it(self):
         self.assertEqual(self.left(set()), [self.EMPTIED])
+
+
+class IdOfAnotherInALaterGame(unittest.TestCase):
+    """13781 is Pål-Erik Ytreeide in CM 03/04 and Mats Solheim from FM 2008 on: FM24's data of Solheim would come to him."""
+    SOLHEIM = {"Pfna": "Mats", "Psna": "Solheim", "Pcna": None, "dob": "1987-12-03"}
+    BREKKE = {"Pfna": "Leif Arne", "Psna": "Brekke", "Pcna": None, "dob": "1977-03-12"}
+
+    def test_somebody_else(self):
+        found = later_owner(13781, {"names": ("Pål-Erik", "Ytreeide", None), "birth": "1974-01-30"}, {"fm08": {"13781": self.SOLHEIM}})
+        self.assertEqual((found[0], found[2][2][:2]), (False, ("Mats", "Solheim")))
+
+    def test_the_same_person(self):
+        brekke = {"names": ("Leif Arne", "Brekke", None), "birth": "1977-03-12"}
+        self.assertIsNone(later_owner(484, brekke, {"fm08": {"484": self.BREKKE}, "fm13": {}}))
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ Usage: python -m retro2003.fm24_layer <country> [--club <team id> | --uids <id o
     --balance-players: with the OPTIONAL balancing of extras/player_balancing (rule of thirds, CA / PA of young
     players); without it the players keep the retro database's values
     --career-trust / --one-career / --career-steps: the careers decided once per player by one criterion of trust (layer/career_trust.py; default of
-    one_career.PILOT, adopted for Denmark, Greece, Scotland, Turkey and Russia by the user, 2026-12-29 to 31), once per player by the steps' rules, or by the steps (every other country)
+    one_career.PILOT, adopted for Denmark, Greece, Scotland, Turkey, Russia and Norway by the user, 2026-12-29 to 31), once per player by the steps' rules, or by the steps (every other country)
     --club: a small TEST file instead (e.g. 1100 Roma): the country file's records of the persons whose
     current club (last Pcti) is that team, their creation (ADDR) records, then their layer records - one XML
     to open over the default FM24 database (the layer alone fails there: the port's created persons do not

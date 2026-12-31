@@ -93,12 +93,16 @@ goalkeeper; 6 players with a high PA and few attributes (Terekhin 140 / 0, Sonin
 36 persons at Russian clubs are still in files split before (Brazil 23, Argentina 5, Spain 4, Italy 2, Turkey 1): split those countries again before their next import, or they are in two files.
 
 **Norway: imported, day-one save compared (user, 2026-12-31; log, end).** Imported: `norway_fm24_delivered_2026-12-31.xml` (127,362 records, `--balance-players`), person and club checks 0. One failed change, Semb's (national coach), corrected in `norway_fm24_next_import_2026-12-31.xml`; no need to import again for it.
-Built with the old career steps and without the 55 missing players of CM 03/04 with 20 attributes or more (`norway_cm0304_missing.csv`, 440 in all): both offered, not decided. Provisional until the user's review: the divisions (`rosters/norway.json`, 16 / 16 / 14 + 14 / 14 x 6; the season had 14 / 16 / 14 x 4 and 24 groups). Leftovers: 112 clubs with fewer than 18 players, most of the third and
+**Waiting for a build (user, 2026-12-31: 'aplique as duas mas nao gere agora'):** 53 players of CM 03/04 (`cm0304_players/norway.csv`) and the criterion of trust (`one_career.PILOT`) are in the code and the data, in no XML yet; `norway_fm24_next_import_2026-12-31.xml` has neither.
+Before the import: every step `python -m retro2003.stale_data norway` lists (the split and the readers too, for the new players), `silent_check`, `merged_check` after it; until then `baseline check` shows Norway's careers as a difference. Provisional until the user's review: the divisions (`rosters/norway.json`, 16 / 16 / 14 + 14 / 14 x 6; the season had 14 / 16 / 14 x 4 and 24 groups). Leftovers: 112 clubs with fewer than 18 players, most of the third and
 fourth levels, 32 with some players and no goalkeeper; Peter Sørensen (PA 140, 16 attributes), Ørjan Berg (155 / 5), Øyvind Bolthof (145 / 17); Kai Birger Myrvold without a contract; captains of 3 clubs.
 45 persons at Norwegian clubs are still in files split before (Sweden 30, Denmark 5, Scotland 3, Spain 3, Brazil, England, France and Germany 1 each): split those countries again before their next import, or they are in two files.
 Next country: the Netherlands, by the order above (1,154 persons).
 
 **Club colours with red and blue exchanged, corrected in the code (2026-12-31; log, end), in each country's next build:** Brazil (62 records, Flamengo among them), Scotland, Sweden, Turkey, Denmark, France; the seats of two or three stadiums and a cup's colour in England, Italy and Spain.
+
+**OPEN, ids of CM 03/04 that are somebody else's in FM24:** Daniel Edfalk (6411027, Sweden) has the favourite club of Oscar Wretling, today's owner of the id: `fm24_db_persons.json` is read by id alone. Six more in the lists have such an id, without FM24 data (Sweden: Zeba, Milicevic,
+Jan Johansson and one more; Brazil: Róbson, Tácio). To correct before Sweden's next build; `cm0304_find` proposes none of these any more.
 
 **OPEN, FM13 data of a namesake in finished files:** the check of Russia ("FM13 pair of another person") would find persons of England (Steve Thomas), Spain (Eduardo López Balaguer, Alberto Martínez) and Sweden (Mattias Johansson, Martin Jönsson, Teberio, Månsson; the last two are probably the right
 person under two FM13 ids). Look at each before the next build of these countries; a wrong one: a row without `fm13_id` in `fm13_matches/<country>.csv`, then the readers again.

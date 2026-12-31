@@ -11,6 +11,8 @@ living person of the retro database can be him:
     year up to two years off or no date; the surname and the club in common, up to one year off;
     the same name with any birth date, when the club, the birthday or the birth year is the
     same (Peccarisi 1978 / 1972).
+  - an id FM 2008 or FM13 gives to somebody else is doubtful too: the readers join FM24's data by the id (Pål-Erik Ytreeide 13781 = Mats
+    Solheim, Norway, 2026-12-31; Daniel Edfalk got the favourite club of Oscar Wretling, Sweden).
 Clubs with another id in FM24 (refounded): the CM club where most of the players of ours are; at least 5 of them and 60 %.
 
 Usage:
@@ -211,6 +213,16 @@ class Finder:
         return sorted(out, key=lambda x: (not x[0], x[2][0] not in COUNTRIES))
 
 
+def later_owner(uid: int, player: dict, games: dict[str, dict[str, dict]]) -> tuple | None:
+    """The person who has the player's id in a later game when it is somebody else, in the form of Finder.same: no name in common, nor the
+    birth date. games: {game: fmretro.readers' persons}."""
+    for game, persons in games.items():
+        v = persons.get(str(uid))
+        if v and v["dob"] != player["birth"] and not words(player["names"]) & words((v["Pfna"], v["Psna"], v.get("Pcna"))):
+            return False, "the id is another person's in a later game", (game, uid * MULT, (v["Pfna"], v["Psna"], v.get("Pcna")), {v["dob"] or ""}, set())
+    return None
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -247,6 +259,10 @@ def main():
         if good:
             successor[old] = c
 
+    games = {}
+    for game in ("fm08", "fm13"):
+        with open(os.path.join(DB.BASE_DIR, "output", "extract", game, "persons.json"), encoding="utf-8") as f:
+            games[game] = json.load(f)
     stats, missing, doubtful = collections.Counter(), [], []
     for uid, v in sorted(players.items(), key=lambda x: -x[1]["ca"]):
         club = successor.get(chain[v["club"]], chain[v["club"]])
@@ -256,7 +272,8 @@ def main():
         if v["ca"] < MIN_CA or int(v["birth"][:4]) > LAST_BIRTH_YEAR:
             stats["under CA 60 or under 17"] += 1
             continue
-        same, full = finder.same(uid, v, club), " ".join(n for n in v["names"][:2] if n)
+        same = finder.same(uid, v, club) or [x for x in (later_owner(uid, v, games),) if x]
+        full = " ".join(n for n in v["names"][:2] if n)
         full += f" ({v['names'][2]})" if v["names"][2] else ""
         row = [uid, full, v["birth"], club, rosters["names"].get(str(club), "")]
         if any(x[0] and x[2][0] == country for x in same):

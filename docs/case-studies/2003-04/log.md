@@ -2134,3 +2134,8 @@ FM 2008 row of the open items, as it was:
   - Five players the first check does not find (Frigard, Ståle Andersen, Bruer Hanssen, Christian Østli, Staurvik): their id is in the save with an empty record of 17 bytes. Russia's save has 37 of them, Sonin, Ryabykh and Mandreko too, whose rows "were not read".
     All are created persons, nearly all without a club, at a club outside the divisions or alone at their club: probably the game throws them away when it starts. Nothing in their records sets them apart. Alenichev is another case: he is not among them.
   - `baseline check` of the fifteen countries: one record less in Norway (Semb) and in Argentina (117722), the others identical. References saved. Corrected file: `norway_fm24_next_import_2026-12-31.xml`.
+- Norway, players and criterion of trust (user, 2026-12-31: 'aplique as duas mas nao gere agora'): in the code and the data, no XML built.
+  - CM 03/04: 53 of the 55 missing players with 20 attributes or more. None is in the retro under another name or birth date. Left out: Pål-Erik Ytreeide (13781) and Ole Sandven (759603), whose ids are Mats Solheim's and Didrik Thorbjørnsen's from FM 2008 on: FM24's data are joined by the id.
+    New rule of `cm0304_find`, `later_owner`: such a player is doubtful (440 proposed → 421). The same case in Sweden and Brazil: status.
+  - Trust, tried in memory on the last file (built with the steps, without the 53): 51 persons with a change, 31 seasons added, 82 numbers corrected, 3 seasons one year off.
+  - `same_clubs.json`: Skjetten 754972 / 1390. The other successors (Borg, Oslo Øst, Fyllingen, FK Tønsberg, Larvik, Vesterålen) have no player with one year at both ids: left out, by the rule of the file.

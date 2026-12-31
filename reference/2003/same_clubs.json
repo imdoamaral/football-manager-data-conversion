@@ -14,6 +14,7 @@
   {"ids": [1200, 1198], "name": "Yokohama Marinos / F Marinos", "evidence": "6 seasons of one player"},
   {"ids": [1301104, 8076843], "name": "FC Rostov / Rostselmash", "evidence": "27 seasons of 14 players with 10 games or more, CM 03/04 and FM13 (Russia, 2026-12-31)"},
   {"ids": [1532, 8058078], "name": "FC Moscow (Torpedo-Metallurg) / Torpedo-ZiL", "evidence": "21 seasons of 13 players with 10 games or more, CM 03/04 and FM13"},
-  {"ids": [130518, 477554], "name": "FC Pskov / Mashinostroitel", "evidence": "3 seasons of 2 players with 10 games or more, CM 03/04 and FM13"}
+  {"ids": [130518, 477554], "name": "FC Pskov / Mashinostroitel", "evidence": "3 seasons of 2 players with 10 games or more, CM 03/04 and FM13"},
+  {"ids": [754972, 1390], "name": "Skjetten Fotball / Skjetten SK", "evidence": "3 seasons of 2 players with 10 games or more, FM 2008 and FM13; FM24 lacks 1390 (Norway, 2026-12-31)"}
  ]
 }
