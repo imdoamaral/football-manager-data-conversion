@@ -2092,3 +2092,23 @@ FM 2008 row of the open items, as it was:
   - The seasons of a club cannot be read from the save: the search does not find even the played ones, so it says nothing about Yozgatspor.
   - `baseline check` of the other twelve countries: only title deletes less (Denmark 152, England 29, Germany 25, Italy 24, France 16, Sweden 12, Brazil 5, Scotland 2, Spain 1; Argentina, Portugal, Greece identical); in England two list clears of
     James Milner also change places, without effect. References saved, Turkey's too.
+- Russia built (2026-12-31; user: 'gere o xml do próximo país'): `russia_fm24_delivered_2026-12-31.xml`, 130,808 records, `--balance-players`. Not imported yet.
+  - Ids: 24 competitions read in FM24's own database (`check_ids`: 25 of 25 with the nation). Divisions 16 / 18 / 10 + 10 / 14 + 18 + 18 + 9 (`_rule` in the json): the season's clubs by CM 03/04 and rsssf; more clubs than places, so the lowest go one division down and 16 stay out.
+  - Pairs with FM 2008 1,156 persons of 1,188, with FM13 978. 44 rows for `fm13_matches/russia.csv` and 30 for `CONFIRMED`, read one by one in the table of pairs: one name in two transliterations, or a day / month apart.
+    Lobanov and Fernando Martinez had the pair of another player of the same name, born in the same year: his birth date, positions and personality went into the file. FM 2008's pair is by hand now and FM13's refused
+    (new: a row without `fm13_id` in `fm13_matches`). New check: "FM13 pair of another person"; seven more in England, Spain and Sweden (status).
+  - Three players the port has twice, Stepanov and Volkov (Amkar) and Majidov / Medjidov (Kristall Smolensk): `SAME_PERSON`.
+  - Six players without a contract in the port, whom CM 03/04 has at a club without an end of contract (Kalashnik, Pilipko, Leonenkov, Shpilev, Markov, Demchenko): left free.
+  - Captains of 4 clubs, retired numbers of 3 cleared (sources in the json files).
+  - `baseline check` of the thirteen other countries: the code changes nothing; England alone differs by the data (the scales of the attributes read every country, and Russia is new). References saved; `COUNTRIES` has Russia.
+- Russia, players added and criterion of trust (user, 2026-12-31: 'Aplique as três'): `russia_fm24_delivered_2026-12-31_v2.xml`, 138,356 records; the first file is kept.
+  - CM 03/04: the 14 missing players with 20 attributes or more (`cm0304_players/russia.csv`); none is in the file under another name or birth date.
+  - Young: Parshivlyuk (Spartak's youth from 1996 to 2006, academic.ru) and Bezotosnyi (Saturn from 2002 to 2004, Wikipedia). Not added, club of 2003/04 without a source: Makeev, Dyadyun, Pomazan, Pesjakov, Yusupov.
+  - Trust: 960 persons with a change, 7,077 seasons added.
+  - `same_clubs.json`: FC Rostov / Rostselmash, FC Moscow / Torpedo-ZiL, FC Pskov / Mashinostroitel. The first file had 43 seasons twice, once at each id; none now. Seasons under the old name keep its id, which FM24 has.
+    So the check "favourite person the rule leaves out" names Osinov (Rostov): he played there as Rostselmash, right as it is.
+  - `baseline check` of the thirteen other countries: identical. References saved, Russia's too.
+- Russia imported (user's prints and day-one save, 2026-12-31; `russia_fm24_delivered_2026-12-31_v2.xml`, 138,445 changes in the editor). Failed changes: clubs 11 in 3; no print of the persons.
+  - Sibir Novosibirsk (58001661) 1, the balance: cause not found. Extinct in FM24 and in no division of the file, so without effect; Reggina and Chievo, extinct too, passed in Italy.
+  - Day-one save against the file: positions of 994 players, 0 differences; 1,090 compared field by field, two with a lower world reputation (Kanchelskis 124 / 122, Kulik 90 / 69); second nations 7, lists 20 of 20; duplicates 0, deleted present 0. Missing 5: Cherchesov (no club), Yermakovich, Startsev and
+    Tkachov (clubs outside the country's divisions), Andrey Alenichev (Pskov). Alenichev: his records have the form of Nekrasov's, who is in the game; without a date of joining, as 496 others who are there. Open. Sonin, Ryabykh and Mandreko (CA 100+), not found by the first check: their ids are in the save, their rows were not read.

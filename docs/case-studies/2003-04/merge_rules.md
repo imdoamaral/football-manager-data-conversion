@@ -107,7 +107,7 @@ else CM 03/04, has with known games (not 0). Only when it is sure: at least two 
 a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
 club, games and goals (Seaman, Marchegiani: it would be there twice). Written last, like the careers that start late.
 
-**One criterion of trust (Denmark, Greece, Scotland and Turkey; user, 2026-12-29 and 2026-12-30; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
+**One criterion of trust (Denmark, Greece, Scotland, Turkey and Russia; user, 2026-12-29 to 2026-12-31; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
 The port, FM13, FM 2008 and CM 03/04 are set side by side, player by player:
 - a source is heard when the port has no career, or with a season with games in common and the same club in most of the years both have;
 - a year the port lacks: the club with most voices; equal voices: FM13, FM 2008, CM 03/04. A year it has: another club only with two voices, or from a source that has the port's club there too;

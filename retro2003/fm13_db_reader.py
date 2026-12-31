@@ -14,6 +14,7 @@ matches the user rejects: mark the row's Note "REJECTED (user)" in that list (re
 A pair needs both names to agree (same_person), the file's own id, or a club in common until 2004 (user 2026-12-23).
 Pairs confirmed one by one (name + career, the birth date differs or two persons fit) come first, from
 reference/2003/fm13_matches/<country>.csv (user 2026-12-23); the file's birth date stays for them.
+A row there without an fm13_id: no pair, whatever the rules find (the pair by the birth year was another player of the same name).
 """
 import csv
 import datetime
@@ -154,13 +155,23 @@ def file_clubs(country):
     return out
 
 
-def confirmed_matches(country):
-    """{file uid: FM13 id} of the pairs confirmed one by one (reference/2003/fm13_matches/<country>.csv)."""
+def rows_by_hand(country: str) -> list[dict[str, str]]:
     path = os.path.join(DB.REF_DIR, "fm13_matches", f"{country}.csv")
     if not os.path.exists(path):
-        return {}
+        return []
     with open(path, encoding="utf-8", newline="") as fh:
-        return {int(r["uid"]): int(r["fm13_id"]) for r in csv.DictReader(fh)}
+        return list(csv.DictReader(fh))
+
+
+def confirmed_matches(country: str) -> dict[int, int]:
+    """{file uid: FM13 id} of the pairs confirmed one by one (reference/2003/fm13_matches/<country>.csv)."""
+    return {int(r["uid"]): int(r["fm13_id"]) for r in rows_by_hand(country) if r["fm13_id"]}
+
+
+def refused_matches(country: str) -> set[int]:
+    """File uids without a person in FM13: Sergey Lobanov and Fernando Martinez had the birth date, the positions and the personality of
+    another one born in the same year (Russia, 2026-12-31)."""
+    return {int(r["uid"]) for r in rows_by_hand(country) if not r["fm13_id"]}
 
 
 def write_review(country, review, fps, p13):
@@ -230,7 +241,7 @@ def main():
                 ids = re.findall(r"\((\d+)\) \|", line)
                 if len(ids) >= 2:
                     rejected.add((int(ids[0]), int(ids[1])))
-    confirmed = confirmed_matches(country)
+    confirmed, refused = confirmed_matches(country), refused_matches(country)
     for u, pid in confirmed.items():
         if u not in fps or pid not in p13:
             stat["confirmed match not in the file / FM13"] += 1
@@ -243,6 +254,9 @@ def main():
         stat["matched: confirmed one by one"] += 1
     for u, (first, sur, common, dob) in fps.items():
         if u in confirmed:
+            continue
+        if u in refused:
+            stat["pair refused by hand"] += 1
             continue
         if not dob or not (sur or common):
             stat["no birth date / name in the file"] += 1

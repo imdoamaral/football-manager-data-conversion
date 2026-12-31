@@ -34,7 +34,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | Poland | – | – | 1 | 1 | 0 | 35 | FM21 |  |
 | Portugal | – | 1 | 2 | 2 | 3 | 57 | FM23 | built |
 | Republic of Ireland | – | – | 1 | 1 | 0 | 10 | FM21 |  |
-| Russia | – | 1 | 1 | 1 | 2 | 38 | FM22 |  |
+| Russia | – | 1 | 1 | 1 | 2 | 38 | FM22 | built |
 | Scotland | 1 | 2 | 3 | 3 | 12 | 42 | FM19 | built |
 | Serbia | – | 1 | 1 | 1 | 0 | 27 | FM23 |  |
 | Spain | 1 | 2 | 3 | 3 | 20 | 122 | FM21 | built |

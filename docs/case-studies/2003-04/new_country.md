@@ -85,7 +85,8 @@ dates, runs nothing and writes nothing. A date is a reason to look, not a proof:
    build: the layer reads its json and does not notice that it is old (Brazil, 2026-12-23).
 10. Persons the FM13 rules leave out although FM13 has them (birth date some days or years off, two candidates): confirm each
    by full name + career (same club in the same season) and add the pair to `reference/2003/fm13_matches/<country>.csv`; then
-   repeat `fm13_db_reader`, step 7 and step 8. The file's birth date stays for these persons.
+   repeat `fm13_db_reader`, step 7 and step 8. The file's birth date stays for these persons. A row without an `fm13_id` refuses the pair: FM13
+   has only another player of the same name (check "FM13 pair of another person").
 11. When step 8 merges or drops persons, the FM13 data is stale and the PERSON CHECK is not 0: repeat
    `fm13_db_reader`, step 7 and step 8.
 
@@ -104,7 +105,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey (Turkey 4 clubs, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia (Russia 4 clubs, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -121,7 +122,7 @@ first build (step 5), before the final one:
    `cm0304_players` too, nor in another country's.
 4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
 
-Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1. The older lists also have players chosen by FM17's PA, whom the command does not propose.
+Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1, Russia 2. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 

@@ -195,7 +195,7 @@ def confirmed(country: str) -> dict[int, int]:
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8", newline="") as f:
-        return {int(r["uid"]): int(r["fm13_id"]) for r in csv.DictReader(f)}
+        return {int(r["uid"]): int(r["fm13_id"]) for r in csv.DictReader(f) if r["fm13_id"]}
 
 
 def table(country: str) -> tuple[dict[int, dict], dict[int, tuple[str, list[Pair]]], dict[int, tuple]]:

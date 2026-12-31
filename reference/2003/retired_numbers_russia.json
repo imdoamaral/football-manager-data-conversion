@@ -1,0 +1,42 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers russia), those not valid in 2003/04 (user 2026-12-25 rule); honorees by en.wikipedia, list of retired numbers, read 2026-12-31. Rubin 17: Lenar Gilmullin, player from 2003 to 2007. Rubin 61: Gökdeniz Karadeniz, from 2008 to 2018. Ural 23: Pyotr Khrustovsky, player until 2003. Zenit 12, kept for the supporters: Lukas Hartig wears it in the file. Left: CSKA 16 (Serhiy Perkhun, died in 2001), Anzhi 11 (no honoree in FM24, not looked at further), the 12 of the other clubs and Spartak's 72 (kept for the supporters, no source for the year), and the 0 the reader gives to Sokol and Okean, a misreading.",
+ "_whole_lists": [
+  "1533",
+  "130509",
+  "1301108"
+ ],
+ "1533": [
+  {
+   "rsnp": null,
+   "rsnn": 23,
+   "rsnr": 1,
+   "honoree": null,
+   "why": "honoree active in 2003"
+  }
+ ],
+ "130509": [
+  {
+   "rsnp": null,
+   "rsnn": 17,
+   "rsnr": 1,
+   "honoree": null,
+   "why": "honoree a player from 2003 to 2007"
+  },
+  {
+   "rsnp": 457037,
+   "rsnn": 61,
+   "rsnr": 2,
+   "honoree": "Gökdeniz Karadeniz",
+   "why": "at Rubin since 2008"
+  }
+ ],
+ "1301108": [
+  {
+   "rsnp": null,
+   "rsnn": 12,
+   "rsnr": 3,
+   "honoree": null,
+   "why": "worn in 2003 (Lukas Hartig, in the file)"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Competition ids to confirm in the editor
 
-The 28 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
+The 27 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
 <country>` lists every division): the id and name are FM24's own; "Clubs 2003/04" = clubs the source moves to this division, "Clubs FM24" = clubs in it in FM24's
 installed database. **Not confirmed**: mark a row "yes" when the editor shows the same id. The confirmed ones go to `COMP_NATION` in `fmretro/nations.py` and to
 [ids_confirmed.md](ids_confirmed.md); from then on the country has a file of its own.
@@ -70,12 +70,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 |  | 96116934 | Polish Third Division Group 2 | 10 | 18 |  |
 |  | 96116936 | Polish Third Division Group 4 | 9 | 18 |  |
 |  | 96116933 | Polish Third Division Group 1 | 5 | 18 |  |
-| russia | 130487 | Russian First Division | 17 | 18 |  |
-|  | 130486 | Russian Premier League | 10 | 16 |  |
-|  | 2000023603 | Russian Second Division - Group 3 | 7 | 0 |  |
-|  | 2000023601 | Russian Second Division - Group 1 | 6 | 0 |  |
-|  | 2000023604 | Russian Second Division - Group 4 | 4 | 0 |  |
-|  | 2000023602 | Russian Second Division - Group 2 | 4 | 0 |  |
 | serbia | 132321 | Serbian SuperLeague | 13 | 16 |  |
 |  | 5776050 | Serbian First League | 13 | 16 |  |
 |  | 5754884 | Serbian Second League Vojvodina | 8 | 16 |  |

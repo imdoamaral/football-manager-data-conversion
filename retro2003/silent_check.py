@@ -90,6 +90,7 @@ import datetime
 import glob
 import json
 import os
+import pathlib
 import re
 import struct
 import sys
@@ -715,6 +716,14 @@ def full_name_of_another(persons: dict[int, dict[str, str]]) -> list[tuple[int, 
     return res
 
 
+def fm13_namesakes(fm13: dict[str, dict], fm08: dict[str, dict]) -> list[str]:
+    """Persons paired in FM13 by the birth year alone, whom FM 2008 has under another id with the file's exact birth date: the FM13 one is
+    probably another player of the same name (Lobanov, Fernando Martinez: Russia, 2026-12-31). Wrong: a row without fm13_id in fm13_matches."""
+    return [f"{v.get('Pfna') or ''} {v.get('Psna') or ''} ({u}), born {v['file_dob']}: FM13 {v['fm13_id']}, {v['dob']}; FM 2008 {fm08[u]['fm08_id']}"
+            for u, v in fm13.items() if v.get("file_dob") and u in fm08 and fm08[u].get("fm08_id") not in (None, v["fm13_id"])
+            and fm08[u].get("dob") == v["file_dob"]]
+
+
 def names_misread(saved: dict[str, list], known: dict[str, dict]) -> list[str]:
     """Persons whose name in the FM23 save is not FM24's: seven Danes were read as "Oldřich Kugen", two of them reached the file (2026-12-29).
     The numbers every game gives again belong to two persons (Arif Erdem 2000067150, Francesco La Corte in FM24)."""
@@ -985,6 +994,9 @@ def main():
     if all(map(os.path.exists, (DB.src(f"{country}_fm23_names.json"), DB.src(f"{country}_fm24_identity.json")))):
         saved, known = (json.load(open(DB.src(f"{country}_{n}.json"), encoding="utf-8")) for n in ("fm23_names", "fm24_identity"))
         found["name of the FM23 save is not FM24's: read wrong?"] += names_misread(saved, known)
+    if all(map(os.path.exists, (DB.src(f"{country}_fm13.json"), DB.src(f"{country}_fm08.json")))):
+        found["FM13 pair of another person, to look at"] += fm13_namesakes(
+            *(json.loads(pathlib.Path(DB.src(f"{country}_{g}.json")).read_text(encoding="utf-8")) for g in ("fm13", "fm08")))
     found["full name of another person"] += [f"{name} ({u // MULT}): {full}" for u, name, full in full_name_of_another(persons)]
     found["base player created again without a nationality"] += [f"{who(u)} ({u // MULT})" for u in without_nationality(records, persons)]
     with open(DB.src("save_nationality.json"), encoding="utf-8") as f:

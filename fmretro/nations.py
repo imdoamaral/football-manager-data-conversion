@@ -159,6 +159,32 @@ COMP_NATION = {
     70043163: "turkey",   # TFF 3. League Group 2           (level 4)
     70043164: "turkey",   # TFF 3. League Group 3           (level 4)
     70043165: "turkey",   # TFF 3. League Group 4           (level 4)
+    # Russia: name, nation and clubs checked in FM24's installed database (retro2003.check_ids), 2026-12-31
+    130486: "russia",       # Russian Premier League          (level 1)
+    130487: "russia",       # Russian First Division          (level 2)
+    2000272297: "russia",   # Second Division A (generic)     (level 3)
+    2000272298: "russia",   # Second Division A Gold          (level 3)
+    2000272300: "russia",   # Second Division A Silver        (level 3)
+    2000272301: "russia",   # Second Division B (generic)     (level 4)
+    2000272302: "russia",   # Second Division B - Group 1     (level 4)
+    2000272303: "russia",   # Second Division B - Group 2     (level 4)
+    2000272305: "russia",   # Second Division B - Group 3     (level 4)
+    2000272306: "russia",   # Second Division B - Group 4     (level 4)
+    # the third level before FM24's: no club there now, but the port and the histories use them
+    8051008: "russia",      # Second Division (generic)
+    130488: "russia",       # Second Division - West
+    130489: "russia",       # Second Division - Central
+    130490: "russia",       # Second Division - South
+    130491: "russia",       # Second Division - East
+    130492: "russia",       # Second Division - Volga
+    130493: "russia",       # Second Division - Ural
+    2000023601: "russia",   # Second Division - Group 1
+    2000023602: "russia",   # Second Division - Group 2
+    2000023603: "russia",   # Second Division - Group 3
+    2000023604: "russia",   # Second Division - Group 4
+    130694: "russia",       # Russian Cup
+    8053978: "russia",      # Russian Super Cup
+    8053977: "russia",      # Russian Premier League Cup (played in 2003)
     # Denmark (IDs confirmed in the editor)
     6: "denmark",           # SAS Ligaen                      (level 1)
     7: "denmark",           # 1. Division                     (level 2)

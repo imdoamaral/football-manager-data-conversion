@@ -270,6 +270,10 @@ SAME_PERSON = {
     453987: 2819776040486092271,                  # Candan Genç, Kayserispor
     2000067151: 2017723410860523499,              # Alpay Özalan, Incheon United: born 1974 / 1973, his year in CM 03/04 and FM 2008
     2000066536: 1769720394187849642,              # Riadh Bouazizi, Gaziantepspor: the same
+    # Russia, before its first import (2026-12-31): one club and one id in the other games for the two copies. Kept: the one with more records
+    3867159091758136809: 21836676591828388,       # Alexei Stepanov, Amkar
+    1599992331764399595: 3620332423764819367,     # Sergei Volkov, Amkar
+    1421080555606932991: 2958182972212428351,     # Ruslan Majidov = Medjidov, Kristall Smolensk: his club in CM 03/04
 }
 
 

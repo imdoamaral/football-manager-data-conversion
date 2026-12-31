@@ -295,6 +295,21 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *The four of level 4: names, nation and clubs in FM24's own database (`check_ids`, 2026-12-30), not seen in the editor yet.*
 
+## Competitions — Russia
+| Competition | ID | Level |
+|---|---|---|
+| Russian Premier League | 130486 | 1 |
+| Russian First Division | 130487 | 2 |
+| Second Division A (generic) / Gold / Silver | 2000272297 / 2000272298 / 2000272300 | 3 |
+| Second Division B (generic) / Group 1 / 2 / 3 / 4 | 2000272301 / 2000272302 / 2000272303 / 2000272305 / 2000272306 | 4 |
+| Second Division (generic) / West / Central / South / East / Volga / Ural | 8051008 / 130488 / 130489 / 130490 / 130491 / 130492 / 130493 | 3, empty in FM24 |
+| Second Division Group 1 / 2 / 3 / 4 | 2000023601 / 2000023602 / 2000023603 / 2000023604 | 3, empty in FM24 |
+| Russian Cup | 130694 | cup |
+| Russian Super Cup | 8053978 | cup |
+| Russian Premier League Cup | 8053977 | cup, played in 2003 |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2026-12-31), not seen in the editor yet.*
+
 ## Competitions — Netherlands
 | Competition | ID | Level |
 |---|---|---|

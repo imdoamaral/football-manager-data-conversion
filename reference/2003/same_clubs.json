@@ -11,6 +11,9 @@
   {"ids": [27017889, 522], "name": "Holbæk", "evidence": "squad in CM 03/04; 45780056418723: 1998 and 1999 at either"},
   {"ids": [943835, 548], "name": "Roskilde B 1906 / FC Roskilde", "evidence": "squad in CM 03/04; 124554051613: 1992 at either"},
   {"ids": [15035971, 123009], "name": "Wollongong / South Coast Wolves", "evidence": "3551670645532820638: 3 seasons of 10 games or more"},
-  {"ids": [1200, 1198], "name": "Yokohama Marinos / F Marinos", "evidence": "6 seasons of one player"}
+  {"ids": [1200, 1198], "name": "Yokohama Marinos / F Marinos", "evidence": "6 seasons of one player"},
+  {"ids": [1301104, 8076843], "name": "FC Rostov / Rostselmash", "evidence": "27 seasons of 14 players with 10 games or more, CM 03/04 and FM13 (Russia, 2026-12-31)"},
+  {"ids": [1532, 8058078], "name": "FC Moscow (Torpedo-Metallurg) / Torpedo-ZiL", "evidence": "21 seasons of 13 players with 10 games or more, CM 03/04 and FM13"},
+  {"ids": [130518, 477554], "name": "FC Pskov / Mashinostroitel", "evidence": "3 seasons of 2 players with 10 games or more, CM 03/04 and FM13"}
  ]
 }

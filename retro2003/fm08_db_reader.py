@@ -83,7 +83,39 @@ CONFIRMED = {3810701665134493203: 308379,
              3562442337696521285: 454849,     # Habip Anapal
              3864518021878548464: 453881,     # Fazlı Ulosoy
              4004049943063338061: 458906,     # Bülent Özgür Çelik
-             4064003675018018412: 450781}     # Emre Eren
+             4064003675018018412: 450781,     # Emre Eren
+             # Russia, read in the table of pairs (2026-12-31): the port's spelling and the game's of one name, or a day / month apart. Lobanov and
+             # Martinez: another player of the same name had the match, these ids have the file's birth date and CM 03/04's club
+             175971082684759168: 2014756,     # Artur Pagayev
+             268441702797835490: 3300989,     # José Ivanildo de Souza
+             596434654247681297: 307458,      # Vanderlei Silva de Oliveira
+             653094180644093095: 885322,      # Alexei Uvarov
+             694334052893359564: 5300478,     # Fernando Martinez
+             961877989731507283: 477725,      # Valery Gazzaev
+             1005575463744355950: 7480460,    # Sergey Lobanov
+             1187134528807402873: 478741,     # Alexander Belozorov
+             1264103521114177057: 476944,     # Zakhar Dubenskiy
+             1614679114253647763: 477319,     # Alexandr Garin
+             1614735696066149730: 482173,     # Rahmatullo Fuzailov
+             1920680643355376780: 144276,     # Alexander Geynrikh
+             2207746099822362132: 6000602,    # Olexandr Grebenozhko
+             2472361233952177523: 478718,     # Dmitri Vasilyev
+             2615042847843974259: 476559,     # Georgi Bazayev
+             2685364660913995229: 478792,     # Alexei Katulsky
+             2695895353788103967: 477987,     # Sergei Rashevsky
+             2736809869466451585: 5314186,    # Sergei Vasilyev
+             2958182972212428351: 8051183,    # Ruslan Medjidov
+             3336144324716559890: 8072897,    # Viktor Fayzulin
+             3421949761176632644: 477761,     # Dzhambulad Bazayev
+             3538508975952270716: 478014,     # Jerry-Christian Tchuissé
+             3669807728213785742: 8055601,    # Andrei Kiereyev
+             3720971959919082949: 5310298,    # Volodymr Hapon
+             3777927624310553906: 142806,     # Abdelkarim Kaissi
+             3899920084471431021: 486326,     # Hazratali Berdov
+             4066998598576536808: 8055578,    # Vitalie Bordian
+             4122072002227125996: 8059205,    # Sergiy Ilchenko
+             4174360076463275124: 476566,     # Valerian Bestayev
+             4246123044334632341: 475093}     # Alexander Lukvich
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 
