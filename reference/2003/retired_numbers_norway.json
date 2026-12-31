@@ -1,0 +1,15 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers norway), those not valid in 2003/04 (user 2026-12-25 rule), read 2026-12-31. Start 7: Erik Mykland, who wore it again at Start in 2008 and 2009 (ikstart.no). Left: Vålerenga 12 (kept for the supporters), Mandalskameratene 4 and Eidsvold Turn 25, no source for the year.",
+ "_whole_lists": [
+  "1397"
+ ],
+ "1397": [
+  {
+   "rsnp": 2012763,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Erik Mykland",
+   "why": "played at Start until 2009"
+  }
+ ]
+}

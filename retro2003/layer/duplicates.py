@@ -274,6 +274,23 @@ SAME_PERSON = {
     3867159091758136809: 21836676591828388,       # Alexei Stepanov, Amkar
     1599992331764399595: 3620332423764819367,     # Sergei Volkov, Amkar
     1421080555606932991: 2958182972212428351,     # Ruslan Majidov = Medjidov, Kristall Smolensk: his club in CM 03/04
+    # Norway, before its first import (2026-12-31): a base id without a name and the port's re-creation, one id each in the other games, as Sweden's
+    9809: 680284398909037661,                   # Anders Rotevatn
+    14342: 814555448928017514,                  # Arne Vidar Moen
+    15322: 573183092963196367,                  # Ivar Rønningen
+    117173: 3252663921642216586,                # Jørgen Tengesdal
+    117251: 458801117368991459,                 # Harald Aabrekk
+    751822: 943244896890043941,                 # Daniel Braaten
+    754098: 488150230923386109,                 # Lars Martin Engedal
+    756528: 2395544816236936743,                # Lars Ivar Moldskred
+    800439: 2699297702412598824,                # Christian Berg
+    1200922: 1454348586389389004,               # Paulo Dos Santos
+    3401089: 3396666774850420407,               # Jukka Hakala
+    4300466: 377317002124246829,                # Jakob Augustsson
+    7350000: 3556773646587707322,               # Miika Koppinen
+    1100225: 1336572276666318928,               # Reine Almqvist, coach of Bryne: born on 12 April 1948 / 14 December 1949
+    556889155186621694: 213662569004843109,     # Jo Nymo Maitland = Matland, Tromsø: one id in the other games; kept = the right spelling
+    939300089601096966: 2773454302802657383,    # Hans Norbye = Nordbye, Tromsø: the same; kept = the one with the attributes
 }
 
 

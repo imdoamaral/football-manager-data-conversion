@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -90,7 +90,13 @@ repairs Ankaraspor's kits and leaves out title deletes the merge makes needless;
 Open: Andrey Alenichev (2014648, Pskov, CA 70), added from CM 03/04, is not in the game, cause not found; the balance of Sibir (58001661), refused, a defunct club of no division. Provisional until the user's review: the divisions (`rosters/russia.json`, 16 / 18 / 10 + 10 / 14 + 18 + 18 + 9; the
 season had 16 / 22 / 91). Five young players left out, their club of 2003/04 not confirmed (Makeev, Dyadyun, Pomazan, Pesjakov, Yusupov). Leftovers: 75 clubs with fewer than 18 players, all of the third and fourth levels (the port has squads for 38 only), 13 with some players and no
 goalkeeper; 6 players with a high PA and few attributes (Terekhin 140 / 0, Sonin 140 / 6, Smetanin 140 / 8, Carlos Castro 144 / 16, Levytskyi 140 / 16, Maxymov 160 / 19); 6 without a contract, whom CM 03/04 has at a club (no end of contract in any source: left free); captains of 4 clubs.
-36 persons at Russian clubs are still in files split before (Brazil 23, Argentina 5, Spain 4, Italy 2, Turkey 1): split those countries again before their next import, or they are in two files. Next country: Norway, by the order above.
+36 persons at Russian clubs are still in files split before (Brazil 23, Argentina 5, Spain 4, Italy 2, Turkey 1): split those countries again before their next import, or they are in two files.
+
+**Norway: imported, day-one save compared (user, 2026-12-31; log, end).** Imported: `norway_fm24_delivered_2026-12-31.xml` (127,362 records, `--balance-players`), person and club checks 0. One failed change, Semb's (national coach), corrected in `norway_fm24_next_import_2026-12-31.xml`; no need to import again for it.
+Built with the old career steps and without the 55 missing players of CM 03/04 with 20 attributes or more (`norway_cm0304_missing.csv`, 440 in all): both offered, not decided. Provisional until the user's review: the divisions (`rosters/norway.json`, 16 / 16 / 14 + 14 / 14 x 6; the season had 14 / 16 / 14 x 4 and 24 groups). Leftovers: 112 clubs with fewer than 18 players, most of the third and
+fourth levels, 32 with some players and no goalkeeper; Peter Sørensen (PA 140, 16 attributes), Ørjan Berg (155 / 5), Øyvind Bolthof (145 / 17); Kai Birger Myrvold without a contract; captains of 3 clubs.
+45 persons at Norwegian clubs are still in files split before (Sweden 30, Denmark 5, Scotland 3, Spain 3, Brazil, England, France and Germany 1 each): split those countries again before their next import, or they are in two files.
+Next country: the Netherlands, by the order above (1,154 persons).
 
 **Club colours with red and blue exchanged, corrected in the code (2026-12-31; log, end), in each country's next build:** Brazil (62 records, Flamengo among them), Scotland, Sweden, Turkey, Denmark, France; the seats of two or three stadiums and a cup's colour in England, Italy and Spain.
 

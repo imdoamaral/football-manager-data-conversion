@@ -115,7 +115,40 @@ CONFIRMED = {3810701665134493203: 308379,
              4066998598576536808: 8055578,    # Vitalie Bordian
              4122072002227125996: 8059205,    # Sergiy Ilchenko
              4174360076463275124: 476566,     # Valerian Bestayev
-             4246123044334632341: 475093}     # Alexander Lukvich
+             4246123044334632341: 475093,     # Alexander Lukvich
+             # Norway, read in the table of pairs (2026-12-31): one id in CM 03/04 and FM 2008, which has another day of birth or another spelling. Johannessen,
+             # Norebø and Meyer: FM 2008 has them under two ids, this one has the career
+             65887544720129582: 117269,       # Marius Johannessen
+             150717280661323626: 800170,      # Stein Petter Eidal
+             272121952899595662: 760921,      # Ragnar Vasshaug
+             399451927833001906: 758804,      # Cato Flatner
+             472265341625745397: 1886,        # Gunnar Norebø
+             605123867095383955: 5000117,     # Ola Lyngvær
+             618528734817451218: 762104,      # Alexander Breidvik
+             704900454125567529: 760801,      # Sturla Mentzoni
+             805628814671789998: 15311,       # Kenneth Nysæther
+             927941576227078141: 762490,      # Tor Kristian Nilsen
+             1017624135499825001: 117340,     # Ørjan Christensen
+             1024203359677366144: 802086,     # Thomas Meyer Hansson
+             1113144564558495279: 115718,     # Stig Kallestad
+             1161765303746199133: 758463,     # Christoffer Eliassen
+             1310407554942418753: 760125,     # Henrik Bjøberg
+             1427245083598831633: 8310,       # Morten Hagh
+             1639501950755323903: 510615,     # Juho Vahla
+             1893986090257530731: 9818,       # Bjørn Tore Hansen
+             1964028378179337867: 13115,      # Andre Bjerke
+             2972767165026189183: 761461,     # Thierry Dje Dje Danon
+             2987124265652485530: 751921,     # Espen Seheim
+             3083544426108469056: 6500038,    # Magnus Amundsen
+             3199302775512285187: 758919,     # Selvedin Botic
+             3276457138520899646: 761301,     # Lars Erik Breidvold
+             3379385621660990587: 801955,     # Christian Steen
+             3563899796195688364: 117441,     # Ove Bjorøy
+             3778089609002122396: 2070,       # Einar Braut
+             3824773339500822395: 759396,     # Eivind Ree Hanson
+             3842881080534548435: 759295,     # Bjørn Tore Søyland
+             4207067858740084099: 496,        # Cato Nilsen
+             4215892775287815532: 753977}     # Birger Madsen
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 

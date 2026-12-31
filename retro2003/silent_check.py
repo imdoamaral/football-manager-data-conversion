@@ -26,6 +26,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - trained at a club FM24 lacks: the same (Filip Apelstav, Sweden, 2026-12-29)
     - a contract or a rival at a club FM24 lacks: a stand-in of the port (Alexandropoulos and Panathinaikos' rivals, Greece, 2026-12-30)
     - an edition deleted with a shared title or "not played" in the number of the title flags (Challenge Cup 2020 and 2021, Scotland, 2026-12-30)
+    - a player at a club with a birth year no player has (Christian Steen, Aalesund: 1880; Norway, 2026-12-31)
     - a date that does not exist (René Schnitzler, day 177 of month 12 of 1900)
     - a person without a copy whom only FM 2008 names (retro2003.fm08_names) and who is not in the file (Emerson Pereira, CA 133)
     - a height or weight no player has (Kanu 120 kg, Jimmy Davis 73 cm)
@@ -141,6 +142,7 @@ FILE_YEARS = 20                   # from a real date to the file's
 MIN_SQUAD = 18
 FOREIGN_SQUAD = 11       # the country's own players abroad are fewer at one club: 4 at most in the four files
 GAME_START = (2023, 7, 1)
+BIRTH_YEARS = (1960, 2012)       # of a player at a club, in the file's years (real + 20): 63 to 11 years old
 LAST_SEASON = 2003
 MAX_DROP = 0.5
 CM_PERSONS = "output/extract/cm0304/persons.json"          # fmretro/readers/cm0304.py
@@ -665,6 +667,12 @@ def other_nationality(persons: dict[int, dict[str, str]], known: dict[str, int])
     return found
 
 
+def impossible_birth(person: dict[str, str]) -> int | None:
+    """The birth year (in the file) of a player when it is outside BIRTH_YEARS: a typing error of the port the game keeps as his age."""
+    year = value(person.get("Pdob"), r'id="new_value" day="\d+" month="\d+" year="(\d+)"')
+    return int(year) if year and not BIRTH_YEARS[0] <= int(year) <= BIRTH_YEARS[1] else None
+
+
 def without_contract(records: typing.Iterable[str], persons: dict[int, dict[str, str]]) -> list[int]:
     """Created players without any contract record: at no club in the game (Sotiris Kyrgiakos and Pantelis Konstantinidis, Panathinaikos, 2026-12-30)."""
     created = {int(re.findall(r'id="db_unique_id" value="(\d+)"', r)[-1]) for r in records if f'"property" value="{ADDR}"' in r[:400]}
@@ -852,7 +860,8 @@ def second_nation_set_twice(records: typing.Iterable[str]) -> list[int]:
 
 def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[int]) -> list[tuple[int, str]]:
     """Changes of base persons the Empty Database deletes whose value the merge has emptied already (France, 2026-12-29): a contract
-    expiry emptied without a club (Stassin), a second nation deleted (Courtois). A provisional contract unticked is refused at the import
+    expiry emptied without a club (Stassin), a second nation deleted (Courtois), the signing date of a national-team
+    contract emptied (Semb, Norway, 2026-12-31). A provisional contract unticked is refused at the import
     already (McPake and Campbell, Scotland, 2026-12-30), and so are deletes of
     titles (Paul Lambert, five of five; Keçeli and Taşdemir, Turkey, 2026-12-30): the merge empties the list, none is written. gone: uids."""
     club: dict[int, bool] = {}
@@ -868,6 +877,8 @@ def refused_after_merge(records: typing.Iterable[str], gone: typing.Container[in
             emptied.append(u)
         elif prop == str(prop_id("P2ni")) and 'id="lsop" value="2"' in r:
             res.append((u, "second nation"))
+        elif prop == str(prop_id("Pnjd")) and '<null id="new_value"' in r:
+            res.append((u, "national-team signing date"))
         elif prop == str(prop_id("Pirc")) and '<boolean id="new_value" value="false"/>' in r:
             res.append((u, "provisional contract"))
         elif prop == PACL_ID and 'id="lsop" value="2"' in r:
@@ -979,6 +990,8 @@ def main():
                 found["player at an extinct club"].append(f"{who(u)}: {int(club) & NONE32}, the season is played by {extinct[int(club) & NONE32]}")
             if u not in names and not any(value(p.get(k)) for k in ("Pfna", "Psna", "Pcna")):
                 found["player at a club without a name"].append(str(u))
+            if year := impossible_birth(p):
+                found["player with an impossible birth year"].append(f"{who(u)}: {year}")
             end = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pcex") or "")
             if end and (int(end[3]), int(end[2]), int(end[1])) < GAME_START:
                 found["contract ends before the game starts"].append(f"{who(u)}: {end[1]}/{end[2]}/{end[3]}")

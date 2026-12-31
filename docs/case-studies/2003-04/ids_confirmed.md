@@ -295,6 +295,20 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *The four of level 4: names, nation and clubs in FM24's own database (`check_ids`, 2026-12-30), not seen in the editor yet.*
 
+## Competitions — Norway
+| Competition | ID | Level |
+|---|---|---|
+| Norwegian Premier Division | 1300397 | 1 |
+| Norwegian First Division | 1300398 | 2 |
+| Norwegian Second Division (generic) / Group 1 / 2 | 145428 / 1300603 / 1300604 | 3 |
+| Second Division Group 3 to 8 | 1300605 to 1300610 | 3, empty in FM24 |
+| Norwegian Third Division (generic) / Group 1 to 6 | 1301420 / 53057341 to 53057346 | 4 |
+| Third Division Group 7 to 12 / 13 to 24 | 53057347 to 53057352 / 53083513 to 53083524 | 4, empty in FM24 |
+| Norwegian Cup | 1301419 | cup |
+| Norwegian Super Cup | 53051837 | cup |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2026-12-31), not seen in the editor yet.*
+
 ## Competitions — Russia
 | Competition | ID | Level |
 |---|---|---|

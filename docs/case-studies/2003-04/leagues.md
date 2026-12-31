@@ -30,7 +30,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | Hungary | – | – | 1 | 1 | 0 | 12 | FM21 |  |
 | Israel | – | – | 1 | 1 | 0 | 30 | FM23 |  |
 | Italy | 2 | 2 | 3 | 3 | 40 | 100 | FM19 | built |
-| Norway | – | 1 | 2 | 2 | 0 | 33 | FM20 |  |
+| Norway | – | 1 | 2 | 2 | 0 | 33 | FM20 | built |
 | Poland | – | – | 1 | 1 | 0 | 35 | FM21 |  |
 | Portugal | – | 1 | 2 | 2 | 3 | 57 | FM23 | built |
 | Republic of Ireland | – | – | 1 | 1 | 0 | 10 | FM21 |  |

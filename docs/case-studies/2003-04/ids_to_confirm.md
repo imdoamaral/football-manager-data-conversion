@@ -58,12 +58,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 | northern_ireland | 130023 | Sports Direct Premiership | 12 | 12 |  |
 |  | 130024 | Playr-Fit Championship | 3 | 12 |  |
 |  | 147023 | Playr-Fit Premier Intermediate League | 1 | 14 |  |
-| norway | 1300398 | Norwegian First Division | 16 | 16 |  |
-|  | 1300397 | Norwegian Premier Division | 13 | 16 |  |
-|  | 1300603 | Norwegian Second Division Group 1 | 10 | 14 |  |
-|  | 1300604 | Norwegian Second Division Group 2 | 9 | 14 |  |
-|  | 53057344 | Norwegian Third Division Group 4 | 7 | 14 |  |
-|  | 53162014 | Norwegian Fourth Division Hordaland 1 | 4 | 12 |  |
 | poland | 129559 | Polish First Division | 18 | 18 |  |
 |  | 129558 | PKO Bank Polski Ekstraklasa | 16 | 18 |  |
 |  | 162504 | Polish Second Division | 11 | 18 |  |

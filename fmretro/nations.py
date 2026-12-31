@@ -185,6 +185,46 @@ COMP_NATION = {
     130694: "russia",       # Russian Cup
     8053978: "russia",      # Russian Super Cup
     8053977: "russia",      # Russian Premier League Cup (played in 2003)
+    # Norway: name, nation and clubs checked in FM24's installed database (retro2003.check_ids), 2026-12-31
+    1300397: "norway",      # Norwegian Premier Division  (level 1)
+    1300398: "norway",      # Norwegian First Division  (level 2)
+    145428: "norway",       # Norwegian Second Division (generic)  (level 3)
+    1300603: "norway",      # Second Division Group 1  (level 3)
+    1300604: "norway",      # Second Division Group 2  (level 3)
+    1301420: "norway",      # Norwegian Third Division (generic)  (level 4)
+    53057341: "norway",     # Third Division Group 1  (level 4)
+    53057342: "norway",     # Third Division Group 2  (level 4)
+    53057343: "norway",     # Third Division Group 3  (level 4)
+    53057344: "norway",     # Third Division Group 4  (level 4)
+    53057345: "norway",     # Third Division Group 5  (level 4)
+    53057346: "norway",     # Third Division Group 6  (level 4)
+    # groups FM24 has no club in now: the season of 2003 and the histories use them
+    1300605: "norway",      # Second Division Group 3
+    1300606: "norway",      # Second Division Group 4
+    1300607: "norway",      # Second Division Group 5
+    1300608: "norway",      # Second Division Group 6
+    1300609: "norway",      # Second Division Group 7
+    1300610: "norway",      # Second Division Group 8
+    53057347: "norway",     # Third Division Group 7
+    53057348: "norway",     # Third Division Group 8
+    53057349: "norway",     # Third Division Group 9
+    53057350: "norway",     # Third Division Group 10
+    53057351: "norway",     # Third Division Group 11
+    53057352: "norway",     # Third Division Group 12
+    53083513: "norway",     # Third Division Group 13
+    53083514: "norway",     # Third Division Group 14
+    53083515: "norway",     # Third Division Group 15
+    53083516: "norway",     # Third Division Group 16
+    53083517: "norway",     # Third Division Group 17
+    53083518: "norway",     # Third Division Group 18
+    53083519: "norway",     # Third Division Group 19
+    53083520: "norway",     # Third Division Group 20
+    53083521: "norway",     # Third Division Group 21
+    53083522: "norway",     # Third Division Group 22
+    53083523: "norway",     # Third Division Group 23
+    53083524: "norway",     # Third Division Group 24
+    1301419: "norway",      # Norwegian Cup
+    53051837: "norway",     # Norwegian Super Cup
     # Denmark (IDs confirmed in the editor)
     6: "denmark",           # SAS Ligaen                      (level 1)
     7: "denmark",           # 1. Division                     (level 2)

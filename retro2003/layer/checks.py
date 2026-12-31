@@ -55,7 +55,8 @@ def empty_db_deleted() -> set[int]:
 def refused_records(out, stats):
     """Changes the editor refuses, seen in the user's imports (prints of 2026-12-24 for Spain), last:
       - contract expiry of a person without a club (Ivan de la Pena, Sabatini);
-      - emptied signing date of a national-team contract, on a person the file creates (Inaki Saez: the date stays);
+      - emptied signing date of a national-team contract, on a person the file creates (Inaki Saez: the date stays) or, with FM24's
+        own id, creates again because the Empty Database deletes him (Nils Johan Semb, Norway, 2026-12-31);
       - squad number of a non-player (Queiroz);
       - language changes the list's own clear undoes further down (Rustu, Thuram);
       - title deletes of ACHIEVEMENTS_CLEARED: one clear of the list instead;
@@ -101,7 +102,7 @@ def refused_records(out, stats):
             why = "contract date / clause of a board member"
         elif k == "Pcex" and u % MULT and kind.get(u) not in ("2", "3") and job.get(u) in BOARD_JOBS:
             why = "contract date / clause of a board member"       # created persons: Kenyon, Mandaric
-        elif k == "Pnjd" and u % MULT and '<null id="new_value"' in r:
+        elif k == "Pnjd" and (u % MULT or u in gone) and '<null id="new_value"' in r:
             why = "national-team signing date emptied"
         elif k == "Psnu" and kind.get(u) == "1":
             why = "squad number of a non-player"

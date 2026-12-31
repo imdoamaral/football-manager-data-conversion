@@ -17,6 +17,7 @@ BIRTH_DATES = {21874309008622156: (1984, 12, 17),       # Andrew Davies, Middles
                2988890416334142779: (1976, 8, 18),      # Paraskevas Antzas, Olympiakos: the port has 1975 (CM 03/04, FM 2008)
                2753661804925844969: (1940, 1, 4),        # Aldo Spinelli: the file has 1936 and 1937 (FM13)
                2781125389269245334: (1977, 4, 2),        # Hamilton Júnior, Marítimo: the file has 4 February (FM13, FM 2008, CM 03/04; 2026-12-29)
+               3379385621660990587: (1977, 7, 2),        # Christian Steen, Aalesund: the file has 2 January 1880 (FM13, FM 2008, CM 03/04; 2026-12-31)
                1497174697348594882: (1962, 3, 27)}      # Ricardo Annes Guimarães, president of Atlético Mineiro: the port has 1991; date of
                                                         # Banco BMG's public reference form of 2019 (user 2026-12-25)
 

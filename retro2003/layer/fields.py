@@ -145,7 +145,7 @@ def contract_ends(out, stats):
             out[i] = r.replace(m[0], m[0].replace(f'year="{m[3]}"', f'year="{int(m[3]) + 1}"'))
             stats["contracts that ended before the game starts: a year later"] += 1
         old = m and m[3] == "1900" and re.search(r'<date id="odvl" day="(\d+)" month="(\d+)" year="(\d+)"', r)
-        if old and int(old[3]) >= 2023:
+        if old and (int(old[3]), int(old[2]), int(old[1])) >= (2022, 7, 1):     # still valid at the start (Marius Røvde: 31 December 2022)
             out[i] = r.replace(m[0], f'<date id="new_value" day="{old[1]}" month="{old[2]}" year="{int(old[3]) + 1}"')
             stats["contracts whose end the port empties: its old value"] += 1
     return out
