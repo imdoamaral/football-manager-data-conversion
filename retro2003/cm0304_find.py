@@ -251,7 +251,7 @@ def main():
                 ours[u] = chain[v["club"]]
     for u, c in ours.items():
         votes[our_club[u]][c] += 1
-    successor = P.fm24_club_ids(country)
+    successor = P.fm24_club_ids(country) | {int(a): int(b) for a, b in (rosters.get("contract_successor") or {}).items()}   # KooTeePee, whose season KTP plays (Finland, 2027-01-01)
     for c, n in votes.items():
         old, best = n.most_common(1)[0]
         if old in successor:

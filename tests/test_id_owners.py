@@ -20,7 +20,8 @@ class Owner(unittest.TestCase):
         for person, birth, names, born in (("André Oliveira Lima (André)", "1981-06-01", ("André", "Oliveira de Lima", None, None), "1985-04-20"),
                                            ("Michael Williamson", "1983-11-14", ("Mike", "Williamson", None, None), "1983-11-08"),
                                            ("Andrew Hall", "1986-10-28", (None, None, None, None), "1986-01-25"),
-                                           ("Giorgos Podaras", "1972-10-03", (None, None, None, None), "1972-10-03")):
+                                           ("Giorgos Podaras", "1972-10-03", (None, None, None, None), "1972-10-03"),
+                                           ("Juuso Ollikainen", "1981-12-25", (None, None, None, None), "1991-12-25")):
             self.assertFalse(id_owners.is_another(person, birth, names, born), person)
 
 

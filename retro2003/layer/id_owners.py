@@ -21,12 +21,13 @@ def _words(*names: str | None) -> set[str]:
 
 
 def is_another(person: str, birth: str, names: tuple[str | None, ...], born: str | None) -> bool:
-    """The owner (names, born: FM24's) is not the player of the list (person, birth). Without a name in FM24 the birth year decides."""
+    """The owner (names, born: FM24's) is not the player of the list (person, birth). Without a name in FM24 the birth date decides: the same
+    day and month is one person with a wrong year (Juuso Ollikainen 511845, 1981 and 1991, same height, weight and club; Finland, 2027-01-01)."""
     if not born or born == birth:
         return False
     if any(names):
         return not _words(person) & _words(*names)
-    return abs(int(born[:4]) - int(birth[:4])) > YEARS_APART
+    return born[5:] != birth[5:] and abs(int(born[:4]) - int(birth[:4])) > YEARS_APART
 
 
 @functools.cache

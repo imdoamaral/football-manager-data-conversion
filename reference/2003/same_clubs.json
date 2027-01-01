@@ -1,5 +1,5 @@
 {
- "_rule": "Ids of one club in the careers: an old id or the club that carried it on. Used ONLY to compare the seasons of the file with those of FM13, FM 2008 and CM 03/04 (retro2003/layer/same_clubs.py); the ids of the file are not changed. A pair comes in only with evidence: the same player with the same year, games and goals at both, or the squads in CM 03/04 (rosters/denmark.json, _successors). First id = one FM24 has.",
+ "_rule": "Ids of one club in the careers: an old id or the club that carried it on. Used ONLY to compare the seasons of the file with those of FM13, FM 2008 and CM 03/04 (retro2003/layer/same_clubs.py), and to find who played for a club that has him as a favourite (club_lists.py); the ids of the file are not changed. A pair comes in only with evidence: the same player with the same year, games and goals at both, or the squads in CM 03/04 (rosters/denmark.json, _successors). First id = one FM24 has.",
  "_not_here": "Skjold 3400016 / 925010: may be two clubs. Kolding IF 2121 / Kolding FC 928820: no source has one where another has the other. Jeju 106817 / Bucheon 66010556: one season of one player.",
  "clubs": [
   {"ids": [27035536, 517], "name": "Herfølge (HB Køge)", "evidence": "21 seasons of 9 players"},
@@ -25,6 +25,7 @@
   {"ids": [129584, 96056361], "name": "Górnik Polkowice / KS Polkowice", "evidence": "3 seasons of 3 players with 10 games or more, CM 03/04 against FM 2008 and FM13"},
   {"ids": [710021, 54003066], "name": "Piotrcovia, under the id of Concordia Piotrków in CM 03/04 and FM 2008", "evidence": "5 seasons of 5 players: FM 2008 has at the old id what the port has at the new one; 18 more of the port are CM 03/04's of the old id"},
   {"ids": [129564, 54003065], "name": "Stasiak Opoczno, under the id of KSZO in CM 03/04 and FM 2008", "evidence": "two clubs (KSZO is 1467 in CM 03/04), but FM 2008 gives Stasiak's seasons to the id that is KSZO's from then on: 4 seasons of 4 players beside the port's, 36 of the port right at 54003065"},
-  {"ids": [158, 16023768], "name": "Salzburg (Red Bull Salzburg / SV Austria Salzburg)", "evidence": "97 seasons with 10 games or more, CM 03/04 against FM13, 151 of 52 players in all; 124 in FM 2008 (found in Zbigniew Szewczyk, Górnik Polkowice: Poland, 2026-12-31)"}
+  {"ids": [158, 16023768], "name": "Salzburg (Red Bull Salzburg / SV Austria Salzburg)", "evidence": "97 seasons with 10 games or more, CM 03/04 against FM13, 151 of 52 players in all; 124 in FM 2008 (found in Zbigniew Szewczyk, Górnik Polkowice: Poland, 2026-12-31)"},
+  {"ids": [810, 33004788], "name": "FC Jazz (Porin Jazz / FC Jazz)", "evidence": "20 of the 25 persons the file has at 33004788 are at 810 in CM 03/04 (the port moves the squad); FM 2008 and FM13 have their seasons at 810 (Finland, 2027-01-01)"}
  ]
 }

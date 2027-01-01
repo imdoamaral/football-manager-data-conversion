@@ -1,7 +1,7 @@
 """
 same_clubs.py
 The ids of one club (reference/2003/same_clubs.json): the port plays with the club FM24 has today, FM13 / FM 2008 / CM 03/04 name the old one. Only
-to compare seasons (user, 2026-12-29: Farum and FC Nordsjælland had the same three seasons, 2585205240573755); the ids of the file stay.
+to compare seasons and to know who played for a club (user, 2026-12-29: Farum and FC Nordsjælland had the same three seasons, 2585205240573755); the ids of the file stay.
 """
 import functools
 import json
@@ -22,9 +22,28 @@ def _first_ids() -> dict[int, int]:
     return {i: g[0] for g in groups for i in g}
 
 
+@functools.cache
+def _all_ids() -> dict[int, list[int]]:
+    res: dict[int, list[int]] = {}
+    for i, first in _first_ids().items():
+        res.setdefault(first, []).append(i)
+    return res
+
+
 def one_id(club: int) -> int:
     """The id a club is compared by."""
     return _first_ids().get(club, club)
+
+
+def first_years(first: dict[tuple[int, int], int]) -> dict[int, dict[int, int]]:
+    """{person: {club: first year there}} of {(person, club): first year}, under every id of the club: Rami Nieminen, at Jazz from 1992 on under
+    810, is a favourite of 33004788 (Finland, 2027-01-01)."""
+    res: dict[int, dict[int, int]] = {}
+    for (u, club), year in first.items():
+        for c in _all_ids().get(one_id(club), (club,)):
+            own = res.setdefault(u, {})
+            own[c] = min(year, own.get(c, year))
+    return res
 
 
 def compared(rows: typing.Iterable[Row]) -> list[Row]:

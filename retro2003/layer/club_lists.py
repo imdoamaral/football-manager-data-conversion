@@ -11,6 +11,7 @@ import sys
 
 from fmretro import db_profile as DB
 from fmretro.record_ids import new_record_id
+from retro2003.layer import same_clubs
 from retro2003.layer.persons import added_players, file_persons, fm_ids, norm, person_by_name, person_facts
 from retro2003.layer.records import MULT, deleted_persons, prop_id
 
@@ -262,11 +263,9 @@ def club_relation_records(country, out, stats):
     names, first = file_persons(out)
     by_name = {norm(n) for ns in names.values() for n in ns}
     paired, by_fm13 = fm_ids(country), fm13_later(country)
-    facts, spells = person_facts(country, out), collections.defaultdict(dict)
+    facts, spells = person_facts(country, out), collections.defaultdict(dict, same_clubs.first_years(first))
     young = {i * MULT for i in added_players(country, ("young_players",))}
     dele = deleted_persons(out)
-    for (u, club), year in first.items():
-        spells[u][club] = year
 
     def target(row):
         own = row["person"] * MULT

@@ -8,6 +8,8 @@ Persons are matched by NAME + BIRTH DATE, never by uid: the merge gives the pers
 (Nedved 8440 → 2002042462). Checks:
   - missing: changed by the file, not deleted, no person in the game with that name (and birth date, when the
     file gives one);
+  - empty record: the id is in the save, without a name or birth date: the game trimmed him (Finland, 2027-01-01: 78 players of the third
+    level, not loaded, counted as present);
   - duplicates: a file person found twice in the game with the same name and birth date;
   - deleted but present: deleted by the file (DELE) and still in the game with that name and birth date.
 Names / birth dates of a file person: the file's own records, else the FM24 identity json (base persons the
@@ -135,6 +137,11 @@ def trailer_present(b, recs, u):
     return False
 
 
+def empty_records(persons: dict[int, dict], ids: set[int], read: set[int]) -> list[int]:
+    """Persons not deleted whose id the save has (ids: high halves of its uids) and whose identity it has not (read)."""
+    return [u for u, d in persons.items() if not d.get("deleted") and u >> 32 in ids and u >> 32 not in read]
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
@@ -168,6 +175,7 @@ def main():
         return found
 
     missing, dups, present, noname = [], [], [], 0
+    empty = [u for u in empty_records(fp, his, set(by_hi)) if not matches(fp[u])]
     for u, d in fp.items():
         walk = u in recs or (u >> 32) in his
         m = matches(d) if keys(d.get("Pfna"), d.get("Psna"), d.get("Pcna")) else []
@@ -198,6 +206,9 @@ def main():
              "| file id | name | birth date | club |", "|---|---|---|---|"]
     lines += [f"| {fid(u)} | {name(d) or '?'} | {d.get('dob') or '?'} | {clubs.get(d.get('club'), d.get('club') or '-')} |"
               for u, d in sorted(missing, key=lambda x: (str(clubs.get(x[1].get('club'), x[1].get('club') or '')), name(x[1])))]
+    lines += ["", f"## Empty record in the game ({len(empty)})", "", "Trimmed by the game: clubs of divisions it did not load, as a rule.", "",
+              "| file id | name | club |", "|---|---|---|"]
+    lines += [f"| {fid(u)} | {name(fp[u]) or '?'} | {clubs.get(fp[u].get('club'), fp[u].get('club') or '-')} |" for u in empty]
     lines += ["", f"## Duplicates ({len(dups)})", "", "| file id | name | birth date | game ids |", "|---|---|---|---|"]
     lines += [f"| {fid(u)} | {name(d)} | {d['dob']} | {', '.join(str(g['id']) for g in m)} |" for u, d, m in dups]
     lines += ["", f"## Deleted by the file but present ({len(present)})", "",
@@ -205,7 +216,7 @@ def main():
     lines += [f"| {fid(u)} | {name(d)} | {d.get('dob') or '?'} | {', '.join(str(g['id']) for g in m)} |" for u, d, m in present]
     path = DB.out(f"{country}_merged_check.md")
     open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
-    print(f"records {n_recs:,}, identity {len(gp):,}; missing {len(missing)}, duplicates {len(dups)}, "
+    print(f"records {n_recs:,}, identity {len(gp):,}; missing {len(missing)}, empty records {len(empty)}, duplicates {len(dups)}, "
           f"deleted but present {len(present)} → {path}")
 
 
