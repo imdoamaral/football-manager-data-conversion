@@ -225,10 +225,20 @@ def rivals_unchanged(out: list[str], stats: collections.Counter) -> list[str]:
     return res
 
 
+def _bands(v) -> bool:
+    """20 amounts by reputation band: rising, but for the highest bands a nation leaves empty (0: Belgium and Scotland, from
+    161 and 151) and one lower amount between two (Mexico: 22,853 then 9,141; both 2027-01-01)."""
+    used = list(v)
+    while used and used[-1] == 0:
+        used.pop()
+    return sum(x > y for x, y in zip(used, used[1:])) <= 1
+
+
 def fm24_nation_values(nation):
     """FM24's stored transfer values / weekly wages of a nation by reputation band, from the installed database (table_9.dat):
     [u8 20][20 x u32 NTRv][u8 20][20 x u32 NWGv] before the nation's closing [u32 position][u32 id][u32 id]
-    (docs/formats/fm24_save.md; equal to the editor's screens of Italy and Spain)."""
+    (docs/formats/fm24_save.md; equal to the editor's screens of Italy and Spain). They stand 233 to 600 bytes before it;
+    a record's start is not always found, and further back stand the values of another nation (160, 2027-01-01)."""
     from retro2003 import fm24_club_history as F24
     x = next(iter(F24.server_tables(F24.FM24_DB, ["table_9.dat"]).values()))
     end = [m.start() for m in re.finditer(re.escape(struct.pack("<II", nation, nation)), x)]
@@ -236,9 +246,9 @@ def fm24_nation_values(nation):
         raise SystemExit(f"nation {nation}: {len(end)} records in FM24's nation table, 1 expected")
     previous = struct.pack("<I", struct.unpack_from("<I", x, end[0] - 4)[0] - 1)          # closes the previous nation
     start = max(m.start() for m in re.finditer(b"(?s)" + re.escape(previous) + rb"(.{4})\1", x[:end[0]]) if any(m.group(1)))
-    for m in re.finditer(rb"(?s)(?=\x14(.{80})\x14(.{80}))", x[start:end[0]]):
+    for m in re.finditer(rb"(?s)(?=\x14(.{80})\x14(.{80}))", x[max(start, end[0] - 600):end[0]]):
         v = struct.unpack("<40I", m.group(1) + m.group(2))
-        if list(v[:20]) == sorted(v[:20]) and list(v[20:]) == sorted(v[20:]) and v[39] < v[19] > 10_000:
+        if _bands(v[:20]) and _bands(v[20:]) and max(v[20:]) < max(v[:20]) > 10_000:
             return {"NTRv": v[:20], "NWGv": v[20:]}
     return None
 

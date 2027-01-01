@@ -24,7 +24,7 @@ Container as [FM21](fm21_save.md).
 | `club_links.dat` | affiliations: 8 bytes, `[u32 rows]`, then 47 bytes a row: `[u32 main club position][u8 type: 4 B team, 5 another reserve team][u32 options, one bit each][u32 affiliate position][2 x (u16 day, u16 year)]` (`retro2003/fm24_club_links.py`) |
 | `table_22.dat` | stadium moves and temporary grounds: 79 bytes each from byte 13, `[00][u32 team position][u32 stadium][u32 new stadium][2 x (u16 day, u16 year)]`, +25 type, +26 u32 temporary ground |
 | `table_24.dat` | teams: `[u32 position][u32 id][u32 id]` |
-| `table_9.dat` | nations (u32 count at byte 8; the first look-alike of a trailer can be false: read from the last one back, `retro2003/fm24_nations.py`); before the nation's trailer: `[u8 20][20 x u32 transfer values][u8 20][20 x u32 weekly wages]` by reputation band (NTRv / NWGv, the values an `olvl` must name) |
+| `table_9.dat` | nations (u32 count at byte 8; the first look-alike of a trailer can be false: read from the last one back, `retro2003/fm24_nations.py`); before the nation's trailer: `[u8 20][20 x u32 transfer values][u8 20][20 x u32 weekly wages]` by reputation band (NTRv / NWGv, the values an `olvl` must name), 233 to 600 bytes before it; not always rising: the highest bands can be empty (0) |
 | `table_21.dat` | stadiums: same form; then `[00][u32 capacity][u32 seats][u32 expanded capacity]` of the next one |
 | `table_25.dat` | competitions: same form |
 | `table_12.dat` | award history, rows of variable length from byte 13, their number at 8: three winners with name, club, nation, points, age (`retro2003/fm24_awards.py`); awards: `table_0.dat`, `[u32 position][u32 id][u32 id]` |

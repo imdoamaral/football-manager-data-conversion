@@ -127,6 +127,8 @@ Left out: 390 missing players of CM 03/04 without attributes in any source.
 
 **Żewłakow (3202046, Belgium), pair with FM13 lost:** his row of `fm13_matches/belgium.csv` has the plain id, which the reader left out without a word until 2026-12-31. Corrected in the code; his FM13 data enter when Belgium's readers run again.
 
+**Transfer values and weekly wages of Belgium (12), Scotland (3) and Mexico (17), corrected in the code (2027-01-01; log, end), in each country's next build:** Mexico's file waiting for the import does not have them.
+
 **Club colours with red and blue exchanged, corrected in the code (2026-12-31; log, end), in each country's next build:** Brazil (62 records, Flamengo among them), Scotland, Sweden, Turkey, Denmark, France; the seats of two or three stadiums and a cup's colour in England, Italy and Spain.
 
 **Ids of CM 03/04 that are somebody else's in FM24, corrected in the code (2026-12-31; log, end), in Sweden's next build:** Daniel Edfalk (6411027) loses the favourite club, the birth city and the personality of Oscar Wretling. The only case of the fifteen countries with FM24 data.
