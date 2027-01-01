@@ -1,0 +1,25 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers finland), those not valid in 2003/04 (user 2026-12-25 rule), read 2027-01-01. Left: a 0 and a 1 without an honoree, of Hyvinkään Palloseura or Gnistan and of Futura or Atlantis. FM24 names Jaro's row only as 'Jazz, Lahti or Jaro': Jaro is the only one of them in Eremenko's career.",
+ "_whole_lists": [
+  "817",
+  "813"
+ ],
+ "817": [
+  {
+   "rsnp": 498366530307395,
+   "rsnn": 14,
+   "rsnr": 2,
+   "honoree": "Valeri Popovitch",
+   "why": "played at Haka in 2003 (Wikipedia (en): Haka retired his number, 14)"
+  }
+ ],
+ "813": [
+  {
+   "rsnp": 21475583809309678,
+   "rsnn": 14,
+   "rsnr": 2,
+   "honoree": "Alexei Eremenko (born 1964)",
+   "why": "played at Jaro until 2005 (FM13)"
+  }
+ ]
+}

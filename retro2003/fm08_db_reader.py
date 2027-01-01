@@ -37,6 +37,14 @@ from fmretro.readers.fm08 import DEFAULT_DB, OUTFIELD, both, careers
 MULT = 2 ** 32 + 1
 # pairs the rules miss (2026-12-24): Ricardo Oliveira's day / month differ
 CONFIRMED = {3810701665134493203: 308379,
+             # Finland (2027-01-01): the table of pairs read by hand
+             3168344131551674043: 516374,          # Markus Berg, Korsholm: 516375 is Magnus Berg, born the same day, at the same club
+             2489024027815100369: 511476,          # Pasi Heinänen: his twin Petri is 511466
+             4246961619603987802: 511466,          # Petri Heinänen
+             451917757967286197: 513931,           # Peter Lundberg, Mariehamn
+             2283372824654823350: 8504273,         # Tommy Lundberg, Mariehamn, born the same day as Peter
+             2085376533114297659: 512649,          # Jarno Auremaa, TPS: 1978-05-22 here, 1978-09-22 there
+             4050367385779477878: 519743,          # Jeferson Pires, AC Oulu: Jeferson Pires da Silva there, same birth date
              # Serbia (2027-01-01): the table of pairs read by hand; the same clubs in both, a date or a spelling differs
              1195588192763690741: 5774029,         # Dragan Krstic, Radnički: 1975-08-24 here, 1975-09-24 there
              3754607369319137201: 5758609,         # Zoran Skara, Srem (SM)

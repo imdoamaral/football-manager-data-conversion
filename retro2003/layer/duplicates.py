@@ -325,6 +325,8 @@ SAME_PERSON = {
     5311103: 1608747631273885386,               # Gennadiy Kozar, Nyva Vinnytsia: the base id has no name or creation left
     # Serbia, before its first import (2027-01-01): the base person FM24 no longer has and the port's re-creation, both at Crvena zvezda
     5750160: 1915386443,                        # Nikola Žigić: kept = the one with the creation, the career and the real dates
+    # Finland, before its first import (2027-01-01): base person FM24 lacks (Inter, his club of 2006) and the port's re-creation
+    519867: 1200282132456718191,                # Jermu Gustafsson: kept = the one at VG-62, his club of 2003 (CM 03/04, FM 2008)
 }
 
 

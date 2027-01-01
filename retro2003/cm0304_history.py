@@ -28,6 +28,15 @@ from retro2003.layer.identity import fm08_names
 MULT = 2 ** 32 + 1
 # pairs read by hand, the full name written in another way than in CM 03/04 (Portugal, 2026-12-29): birth date, common name and club agree
 CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Santos = Hugo Santos, Olivais e Moscavide
+             # Finland (2027-01-01): the table of pairs read by hand
+             3168344131551674043: 516374,          # Markus Berg, Korsholm: 516375 is Magnus Berg, born the same day, at the same club
+             2489024027815100369: 511476,          # Pasi Heinänen: his twin Petri is 511466
+             4246961619603987802: 511466,          # Petri Heinänen
+             451917757967286197: 513931,           # Peter Lundberg, Mariehamn: Tommy Lundberg (8504273) was born the same day
+             4050367385779477878: 519743,          # Jeferson Pires, AC Oulu: Jefferson da Silva there, same birth date
+             3327794822480445156: 512471,          # Jukka-Pekka Kivimäki, GBK: Kivimäki-Wikman there, 1981-06-24
+             234307519019007922: 107471,           # Tomi Leivo-Jokimäki, Musan Salama: 1973-08-23 there
+             2423259213700841209: 611006,          # Tero Pilvi, Honka: 1976-02-21 there
              # Serbia (2027-01-01): the table of pairs read by hand; the same clubs in both, a date or a spelling differs
              1195588192763690741: 5774029,         # Dragan Krstic, Radnički: 1975-08-24 here, 1975-06-14 there
              3754607369319137201: 5758609,         # Zoran Skara, Srem (SM): 1984-01-16 here, 1981-03-12 there

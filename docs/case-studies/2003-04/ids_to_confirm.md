@@ -26,10 +26,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 | czech_republic | 131287 | Czech First Division | 13 | 16 |  |
 |  | 131288 | Czech Second Division | 12 | 16 |  |
 |  | 136042 | Czech Third Division MSFL | 6 | 18 |  |
-| finland | 33021831 | Finnish Third Division | 13 | 107 |  |
-|  | 129120 | Finnish Premier League | 12 | 12 |  |
-|  | 129131 | Finnish First Division | 12 | 12 |  |
-|  | 33000117 | Finnish Second Division Group B | 4 | 12 |  |
 | hong_kong | 5624449 | Hong Kong Premier League | 0 | 11 |  |
 |  | 5624450 | Hong Kong First Division | 0 | 12 |  |
 |  | 7400579 | Hong Kong Second Division | 0 | 16 |  |

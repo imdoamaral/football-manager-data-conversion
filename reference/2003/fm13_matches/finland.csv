@@ -1,0 +1,13 @@
+uid,fm13_id,person,file_birth,fm13_birth,evidence
+1618422251264580765,519809,Jukka Santala,1985-09-10,1985-10-04,the same clubs in CM 03/04 (Jokerit) and FM13 (table of pairs read 2027-01-01)
+1824545840697875601,519535,Mika Johansson,1983-03-13,1984-04-13,FM13 has Mika Johansson; Jokerit 2003 in FM 2008 under the same id (table of pairs read 2027-01-01)
+2812247104548150396,8507426,Markus Joenmäki,1988-09-01,1988-02-11,FM 2008 has the file's birth date under the same id; club in common FC Hämeenlinna (table of pairs read 2027-01-01)
+4050367385779477878,519743,Jeferson Luiz da Silva Pires,1978-05-14,1978-05-14,"FM13 has Jeferson Pires da Silva; the same id in fm08, cm0304 (AC Oulu) (table of pairs read 2027-01-01)"
+4135421301746998696,515427,Jaakko Isteri,1983-11-06,1983-11-06,"the same id in fm08, cm0304; club in common Tornion Pallo-47 (table of pairs read 2027-01-01)"
+3168344131551674043,,Markus Berg,1979-08-14,,"refused: 516375 is Magnus Berg, born the same day, at the same club; FM13 lacks Markus (516374) (table of pairs read 2027-01-01)"
+2283372824654823350,,Tommy Lundberg,1981-04-15,,"refused: 513931 is Peter Lundberg, born the same day, at the same club; FM13 lacks Tommy (8504273) (table of pairs read 2027-01-01)"
+2886458976872340611,519693,Kimmo Peuhkuri,1984-12-11,1984-04-23,"another day of birth in each game; club in common FC Jazz (read 2027-01-01)"
+2430411605557026062,510063,Gábor Szilágyi,1981-09-04,1981-04-28,"day and month differ; the same id in cm0304, fm08; club in common FC KooTeePee (read 2027-01-01)"
+2489024027815100369,,Pasi Heinänen,1976-05-18,,"refused: 511466 is his twin Petri (read 2027-01-01)"
+4246961619603987802,511466,Petri Heinänen,1976-05-18,1976-05-18,"the same id in cm0304, fm08; his twin Pasi is 511476 (read 2027-01-01)"
+2232579835555461,519813,Sampsa Isoaho,1981-10-12,1981-11-12,"player added from CM 03/04: his own id, TPV in every game (read 2027-01-01)"

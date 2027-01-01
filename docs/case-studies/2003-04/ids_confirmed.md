@@ -379,6 +379,21 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01: 18 of 18), not seen in the editor yet. The ids of Yugoslavia and Montenegro (5745020, 5754888, 147028) are not Serbia's.*
 
+## Competitions — Finland
+| Competition | ID | Level |
+|---|---|---|
+| Finnish Premier League | 129120 | 1 |
+| Finnish First Division | 129131 | 2 |
+| Finnish Second Division (generic) | 145450 | 3 |
+| Finnish Second Division Group A / B / C | 33000118 / 33000117 / 33000120 | 3 |
+| Finnish Third Division | 33021831 | 4 |
+| Finnish 2nd Division South / East / West / North | 33044341 / 33044342 / 33044343 / 33044344 | 3 in 2003 (empty in FM24) |
+| Finnish Cup, its two qualifying rounds | 129119, 223598, 223599 | cup |
+| Finnish League Cup, First Division Cup, Second Division Cup, Regions' Cup | 33000001, 2000227159, 223597, 33052612 | cup |
+| Finnish First Division Championship | 2000228209 | play-off |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01: 20 of 20), not seen in the editor yet.*
+
 ## Competitions — Ukraine
 | Competition | ID | Level |
 |---|---|---|
