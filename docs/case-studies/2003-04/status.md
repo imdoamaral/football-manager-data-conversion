@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -37,7 +37,7 @@ Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot
 **Corrected in the code (2026-12-30), in each country's next build: nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
-**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway, the Netherlands, Belgium and Poland (user, 2026-12-31); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway, the Netherlands, Belgium and Poland (user, 2026-12-31), Mexico (user, 2027-01-01); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
 the log. The version with the years corrected is right in Greece's day-one save (1,017 careers of 1,017); Denmark's import is pending.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
@@ -117,6 +117,13 @@ Leftovers: 91 clubs with fewer than 18 players, three of them in the second leve
 Three failed changes, the expected ones (retired numbers of Pogoń and Piast). Not in the game: Maciej Nalepa (Karpaty Lviv, league not loaded) and Rafał Skórski (Hutnik Kraków, fourth level). No correction waits for a next import.
 Left out: 16 more missing players of CM 03/04 with 20 attributes only in FM 2008 or FM13.
 17 persons at Polish clubs are still in files split before (Brazil 13, Argentina 2, Germany and Russia 1 each): split those countries again before their next import, or they are in two files.
+
+**Mexico: built, waiting for the first import (user, 2027-01-01; log, end).** `mexico_fm24_delivered_2027-01-01_v2.xml` (97,342 records, `--balance-players`; 13 players of CM 03/04, 26 young ones and the criterion of trust; the first file, 93,007, is kept), person and club checks 0.
+Divisions approved by the user (2027-01-01; `rosters/mexico.json`, 18 / 15 / 18 + 18; the season had 20 / 20 and zones). Leftovers: 33 clubs with fewer than 18 players, 31 of them in the third level; in the second Tigrillos Coapa 0 and Cruz Azul Oaxaca 13, no goalkeeper; 22 players with a high PA and few attributes; careers that sources contradict (`silent_check`); captain of Pumas only; the club of 2003/04 of 22 young players without a source for the year.
+Left out: 390 missing players of CM 03/04 without attributes in any source.
+116 persons at Mexican clubs are still in files split before (Argentina 68, Brazil 37, Spain 9, the Netherlands 2): split those countries again before their next import, or they are in two files.
+
+**OPEN, pairs with FM19 lost:** `fm19_match` was not run again after the split of Belgium, the Netherlands and Poland: 106 pairs (66 / 37 / 3) are not in `fm19_fm23_match.json`. Running it changes these countries' builds: with their next import.
 
 **Żewłakow (3202046, Belgium), pair with FM13 lost:** his row of `fm13_matches/belgium.csv` has the plain id, which the reader left out without a word until 2026-12-31. Corrected in the code; his FM13 data enter when Belgium's readers run again.
 

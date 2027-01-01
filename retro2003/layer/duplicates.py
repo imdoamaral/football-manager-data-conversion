@@ -315,6 +315,11 @@ SAME_PERSON = {
     713855: 3384056952732827168,                # Wojciech Szala, Legia
     710501: 2363126626425028673,                # Dariusz Kubicki, coach of Legia
     710962: 1127773897565191708,                # Edward Cecot, Ruch
+    # Mexico, before its first import (2027-01-01): two base ids without a surname or nation and the port's re-creation, as Norway's; then one
+    # birth date, birth city and id in the other games for the two copies
+    5660838: 4009185486914092624,               # Johnny García, Guadalajara
+    5660497: 2229061498611080752,               # Mariñho Ledesma, Pachuca
+    3653280814404517601: 721869779717753024,    # Jesús Medina: Celaya → Querétaro, his club in CM 03/04
 }
 
 

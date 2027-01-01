@@ -39,7 +39,13 @@ CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Sa
              1906558851100351696: 711327,          # Waldemar Grzanska = Grzanka, Pogoń
              2722225461902351726: 711463,          # Sebastian Gorzad, Górnik Polkowice
              2858037967095906224: 714177,          # Miroslaw Stasiak, Stasiak Opoczno
-             3857705465097395504: 710402}          # Piotr Soczewka, Górnik Łęczna
+             3857705465097395504: 710402,          # Piotr Soczewka, Górnik Łęczna
+             # Mexico (2027-01-01): the id he has in FM 2008 and FM13 too; the birth date or a second given name differs here
+             781840206208335580: 3300852,          # Váldson, Querétaro
+             956443292735946384: 5664781,          # Jorge (Luis) Pérez, Coatzacoalcos
+             2051222497825293983: 116927,          # Manuel Sol, Guadalajara: five seasons in common
+             2672477263736651215: 116914,          # Omar Gómez, Dorados: five seasons at Monterrey
+             4133627959629364739: 5666477}         # Roberto Nurse, Zacatepec
 
 
 def pairs(persons, cm, known, base=frozenset()):

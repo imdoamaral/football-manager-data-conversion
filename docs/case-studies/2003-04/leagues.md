@@ -48,7 +48,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | China PR | – | 1 | 1 | 1 | 0 | 18 | FM20 |  |
 | Colombia | – | – | 1 | 1 | 0 | 20 | FM21 |  |
 | Japan | – | 2 | 2 | 2 | 0 | 28 | FM20 |  |
-| Mexico | – | 1 | 1 | 2 | 0 | 36 | FM22 |  |
+| Mexico | – | 1 | 1 | 2 | 0 | 36 | FM22 | built |
 | South Africa | – | – | 1 | 1 | 0 | 16 | FM21 |  |
 | South Korea | – | 1 | 1 | 1 | 0 | 11 | FM20 |  |
 

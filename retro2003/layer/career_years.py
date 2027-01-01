@@ -70,6 +70,13 @@ def _beside(own: list[Season], by: int, moved: dict[int, int], sources: list[set
     return {n: by for n in res}
 
 
+def _stands_right(season: Season, row: Season, sources: list[set[Season]]) -> bool:
+    """A source has the row that stays as the file has it, and none has the season beside it: the season would stand there as a second row of one club
+    (Cuauhtémoc Blanco 1622065912455265439: FM13 has the file's years from 1992 on, FM 2008 and CM 03/04 two of the seasons a year later)."""
+    beside = (row[0], *season[1:])
+    return row[1] == season[1] and any(row in s for s in sources) and not any(row in s and beside in s for s in sources)
+
+
 def right_years(own: list[Season], sources: list[set[Season]], sure: bool = False) -> dict[int, int]:
     """{index in own: the right year}. sure: an outside page confirms the years of the one source."""
     needed, least = (1, 1) if sure else (2, MOVED)
@@ -86,7 +93,7 @@ def right_years(own: list[Season], sources: list[set[Season]], sure: bool = Fals
         for n, by in moved.items():
             year, club, *numbers = own[n]
             there = [x for x in stay if x[0] == year + by]
-            if any(x[1:] == own[n][1:] for x in there) or not run and any(x[1] == club or x[:2] not in places for x in there):
+            if any(x[1:] == own[n][1:] or _stands_right(own[n], x, sources) for x in there) or not run and any(x[1] == club or x[:2] not in places for x in there):
                 refused.add(n)
         if not refused:
             return {n: own[n][0] + by for n, by in moved.items()}

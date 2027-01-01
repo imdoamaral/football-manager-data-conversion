@@ -37,6 +37,13 @@ from fmretro.readers.fm08 import DEFAULT_DB, OUTFIELD, both, careers
 MULT = 2 ** 32 + 1
 # pairs the rules miss (2026-12-24): Ricardo Oliveira's day / month differ
 CONFIRMED = {3810701665134493203: 308379,
+             # Mexico (2027-01-01): the table of pairs read by hand; one id in CM 03/04 and FM 2008
+             968354461113433654: 6800487,         # Ricardo Munguía: his FM13 id, 51001687, is Luis Rodríguez in FM 2008
+             503854950555224114: 5230011,         # Alexsandro Fernandes, Monterrey: three days apart
+             3630524690309220585: 4202445,        # Marcelo Tejera, Tecos: two days apart, seven seasons in common
+             1038982728689958594: 5663062,        # Miguel Ángel Manzi, Mexiquense: October / December
+             1849004493952944290: 5666217,        # Emmanuel Juárez, Pachuca: another day of 1981
+             4161679825558617635: 5626751,        # Leonardo Jara: June / July
              # Greece (2026-12-30): the id CM 03/04 has at the same club with the file's birth date; FM 2008 has another day or month
              2338586742368812690: 687090,         # Panagiotis Papadopoulos, Akratitos
              343436113955044678: 689474,          # Antonis Konstantoulakis, Ergotelis

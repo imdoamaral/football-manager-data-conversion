@@ -1,0 +1,28 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers mexico), those not valid in 2003/04 (user 2026-12-25 rule), read 2027-01-01. Pachuca's 1 has no honoree there: it is Miguel Calero's, retired after his death in December 2012 (criteriohidalgo.com, EFE), and he played in 2003/04. Left: every number 12 (the supporters), Medford's 17 at Pachuca, and the rows without an honoree or source for the year (Guadalajara 8 and 22, Tigres 7, Pachuca 20, Chihuahua 0).",
+ "116204": [
+  {
+   "rsnp": null,
+   "rsnn": 1,
+   "rsnr": 2,
+   "honoree": "Miguel Calero",
+   "why": "played at Pachuca until 2011"
+  }
+ ],
+ "1257": [
+  {
+   "rsnp": 37947397573628149,
+   "rsnn": 26,
+   "rsnr": 2,
+   "honoree": "Humberto Suazo",
+   "why": "at Monterrey from 2007 on"
+  },
+  {
+   "rsnp": 501089539573693,
+   "rsnn": 28,
+   "rsnr": 2,
+   "honoree": "Jesús Arellano",
+   "why": "played until 2011"
+  }
+ ]
+}

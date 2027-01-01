@@ -342,6 +342,29 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *Name, nation and clubs in FM24's own database (`check_ids`, 2026-12-31), not seen in the editor yet.*
 
+## Competitions — Mexico
+| Competition | ID | Level |
+|---|---|---|
+| Mexican First Division | 135973 | 1 |
+| Mexican First Division Opening / Closing Stage | 84 / 85 | 1 |
+| Mexican Expansion League | 2000017067 | 2 |
+| Mexican Expansion League Opening / Closing Stage | 2000017075 / 2000017076 | 2 |
+| Mexican Promotion League | 135974 | 2 until 2020 |
+| Mexican Promotion League Opening / Closing Stage | 88 / 89 | histories |
+| Mexican Premier Division Serie A (generic) | 51066837 | 3 |
+| Mexican Premier Division Serie A Group I / II / III | 51066838 / 51066839 / 2000193550 | 3 (III empty in FM24) |
+| Mexican Second Division | 135975 | 3 in 2003/04 |
+| Mexican Second Division Premier League Group I / II / III | 51013963 / 51013964 / 51051467 | histories |
+| Mexican Second Division New Talents League; Group I / II / III | 51013960; 51013965 / 51013966 / 51060286 | histories |
+| Mexican Premier Division Serie B; Group I / II | 51066840; 51066841 / 51066842 | 4 |
+| Mexican Cup; Opening / Closing Stage | 51013962; 86 / 87 | cup |
+| Mexican Champions Trophy | 5666911 | cup |
+| Mexican Super Cup / League Super Cup | 51045232 / 2000200067 | cup |
+| Mexican Expansion League Champions Trophy | 2000026060 | cup |
+| Interliga | 135977 | qualifier of the Libertadores |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01), not seen in the editor yet.*
+
 ## Competitions — Belgium
 | Competition | ID | Level |
 |---|---|---|

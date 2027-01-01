@@ -10,6 +10,8 @@ SEASON = 2003
 CAFL = prop_id("Cafl")
 RECORD = re.compile(r'database_table_type" value="3"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="' + CAFL + '"')
 OPERATION = re.compile(r'<integer id="lsop" value="(\d)"')
+WHOLE_LIST = '<list id="new_value">'
+START_YEAR = re.compile(r'<date id="start_date"[^>]*? year="(\d+)"')
 OUR_CLEAR = f'<integer id="version" value="{FM24_VERSION}"/>'
 # the row the editor adds, in its order (the port's own adds: Chelsea 630, 2961)
 OPTIONS_1 = ("frly", "golo", "UsSK", "fotb", "plfr", "smbo", "fnhl")
@@ -63,6 +65,34 @@ def link_records(link: dict) -> list[str]:
     return out
 
 
+def _operation(record: str) -> str | None:
+    """The operation of a record of the list, None for one that writes the whole list (Tapatío, Mexico, 2027-01-01)."""
+    m = OPERATION.search(record)
+    return m[1] if m else None
+
+
+def drop_later_lists(out: list[str], stats: dict[str, int]) -> list[str]:
+    """Without the affiliations written as a whole list whose rows all start after the season: the port has Tapatío (5661013, Guadalajara's) and
+    América Coapa (5666508, América's) as reserve teams of Monterrey from 2021 on, Raya2's own row (Mexico, 2027-01-01). FM24's links stay.
+    The sets on a later row of such a club go too: its row is the dropped list's (Monterrey → Guadalajara, which FM24 already has)."""
+    res, dropped = [], set()
+    for r in out:
+        m = RECORD.search(r[:400])
+        if m and WHOLE_LIST in r and _operation(r) is None:
+            years = [int(y) for y in START_YEAR.findall(r)]
+            if years and min(years) > SEASON:
+                stats["affiliations written whole, all later than the season: dropped"] += 1
+                dropped.add(m[1])
+                continue
+        elif m and m[1] in dropped and _operation(r) == "1":
+            before = START_YEAR.search(r.split('<record id="olvl">')[-1])
+            if before and int(before[1]) > SEASON:
+                stats["affiliations: sets on a row of a dropped list"] += 1
+                continue
+        res.append(r)
+    return res
+
+
 def reserve_team_links(country: str, out: list[str], stats: dict[str, int]) -> list[str]:
     """After a clear of ours of a club's affiliations (base_lists.deletes_only_lists_to_clear), FM24's links to its reserve teams again:
     the source deletes old partners, not the B team (Barcelona B without Barcelona in the user's game, 2026-12-27). A list the source
@@ -72,7 +102,7 @@ def reserve_team_links(country: str, out: list[str], stats: dict[str, int]) -> l
     for r in out:
         res.append(r)
         m = RECORD.search(r[:400])
-        if m and OPERATION.search(r)[1] == "3" and OUR_CLEAR in r:
+        if m and _operation(r) == "3" and OUR_CLEAR in r:
             for link in links:
                 if link["club"] * MULT == int(m[1]):
                     res += link_records(link)
@@ -88,7 +118,7 @@ def lost_links(country: str, records: list[str]) -> list[dict]:
         if not m:
             continue
         club = int(m[1]) // MULT
-        if OPERATION.search(r)[1] == "3":
+        if _operation(r) == "3":
             cleared.add(club)
             named = {k for k in named if k[0] != club}
         else:
