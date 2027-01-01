@@ -27,6 +27,7 @@ work the same mechanics apply to every source, the ORDER of sources per field is
 | Career plans | Pcpl | added; only the "wants to be / player / club" layout decoded; low priority (rarely filled) |
 | Second nationality | PNRs | only pertinent cases (naturalised and capped: Camoranesi). FM24's own, which the merge loses, are written as `P2ni`, less those the port deletes (`layer/second_nations.py`, user 2026-12-29) |
 | Job and club of staff | PCJO, Pcti | the port's; a manager FM23 already had as one gets PCJO 5 from the port's game, a job without a club gets CM 03/04's club, without one neither is written (`layer/staff_jobs.py`, 2027-01-01) |
+| Club of a base player the port writes no contract for | Pcti | the port's game, else CM 03/04's (same id and surname, a club of the divisions); a contract the port empties stays empty (`layer/lost_clubs.py`, 2027-01-01) |
 | Job preference | PP* | value 20 for the source's job (future coaches, groups A/B/C/S); other preferences left as FM24 has them ; 2003/04: FM13 job (2012) first, else FM24 job (2023); group A cut born <= 1973 with FM13 staff attributes + CA/PA (user 2026-12-15) |
 
 **NOT taken from an overlay**: career history (stays as the retro data; user 2026-12-05), hair length (Phln, dropped
@@ -108,7 +109,7 @@ else CM 03/04, has with known games (not 0). Only when it is sure: at least two 
 a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
 club, games and goals (Seaman, Marchegiani: it would be there twice). Written last, like the careers that start late.
 
-**One criterion of trust (Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico and Ukraine; user, 2026-12-29 to 2027-01-01; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
+**One criterion of trust (Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine and Serbia; user, 2026-12-29 to 2027-01-01; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
 The port, FM13, FM 2008 and CM 03/04 are set side by side, player by player:
 - a source is heard when the port has no career, or with a season with games in common and the same club in most of the years both have;
 - a year the port lacks: the club with most voices; equal voices: FM13, FM 2008, CM 03/04. A year it has: another club only with two voices, or from a source that has the port's club there too;

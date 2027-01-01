@@ -4,7 +4,7 @@
 
 ## Method
 
-1. **Filter by failures** in the target editor: persons first, then clubs. Take the entity and the exact lines.
+1. **Filter by failures** in the target editor: persons first, then clubs, competitions and nations. Take the entity and the exact lines.
 2. **Find the records** of that entity in the file. Which one does not fit?
 3. **Look for the cause, not the case.** Ask how many other entities have the same pattern. One known failure can stand for hundreds.
 4. **Fix it in the generator**, build again, and compare with the previous build.

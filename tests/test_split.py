@@ -22,6 +22,7 @@ CREATED = 808494433944894468
 ABROAD, NO_NATION, DATE_ONLY, REMOVED, FOREIGNER, WITNESS = (n * S.MULT for n in (1120, 106, 107, 108, 109, 110))
 QATAR, RUSSIA = 9_000_001, 9_000_002         # stand-ins: no nation has these ids, so none has a file
 AL_AHLI, SPARTAK, SERIE_A = 135410, 1529, 32
+SUTJESKA, MONTENEGRO, SERBIAN_LEAGUE, MONTENEGRIN_LEAGUE = 401748, 62002127, 132321, 5745020
 VERZA, CANELLA = 3558242564055669964, 3558242564057666261      # one high half: the merge keeps one of them
 
 
@@ -58,6 +59,12 @@ def season(uid, club, competition):
                           f'<integer id="Ttea" value="{club}"/>\n\t\t\t\t<integer id="competition" value="{competition}"/>', 1)
 
 
+def division(club, competition, old):
+    """A club's division record, in the form of Sutjeska's in the port."""
+    record = S.changed(contract(club * S.MULT, competition, old), prop="Cdvi", old='table_type" value="1"', new='table_type" value="3"')
+    return record.replace('id="Ttea"', 'id="competition"')
+
+
 SOURCE = [
     contract(STAYS, ROMA, BARCELONA), nationality(STAYS, SPAIN),                       # a Spaniard at Roma
     contract(LEAVES, BARCELONA, ROMA), nationality(LEAVES, ITALY),                     # an Italian gone from Roma to Barcelona
@@ -74,10 +81,11 @@ SOURCE = [
     S.CREATION.replace(str(CREATED), str(VERZA)),
     contract(VERZA, BARCELONA, ROMA), contract(CANELLA, BARCELONA, ROMA),
     favourite_person(LEAVES, STAYS),                                                   # Clarence Seedorf (Italy), whose brother is in the Dutch file
+    division(SUTJESKA, SERBIAN_LEAGUE, MONTENEGRIN_LEAGUE),                            # one league in 2003/04, two nations in FM24
 ]
-CLUB_NATIONS = {AL_AHLI: QATAR, SPARTAK: RUSSIA}
+CLUB_NATIONS = {AL_AHLI: QATAR, SPARTAK: RUSSIA, SUTJESKA: MONTENEGRO}
 NATIONALITIES = {u: SPAIN for u in (ABROAD, DATE_ONLY, REMOVED)}
-IN_NO_FILE = {DATE_ONLY: 1, REMOVED: 3, FOREIGNER: 2}
+IN_NO_FILE = {DATE_ONLY: 1, REMOVED: 3, FOREIGNER: 2, SUTJESKA * S.MULT: 1}
 # deleted by the source at his old club in Italy, and in the list of players added to Spain (Joãozinho: Spain's file and Brazil's list)
 ADDED_TO_SPAIN = contract(ADDED, BARCELONA, ROMA)
 
@@ -142,6 +150,10 @@ class Ownership(unittest.TestCase):
     def test_one_wrong_career_row_does_not_move_a_club(self):
         """Spartak Moscow was in Spain's file by one 1988 season in the Spanish first division."""
         self.assertNotIn(FOREIGNER, self.italy + self.spain)
+
+    def test_club_in_the_division_of_another_country_stays_with_its_own(self):
+        """The port has Sutjeska and six more clubs of Montenegro in Serbia's divisions (2027-01-01)."""
+        self.assertNotIn(SUTJESKA * S.MULT, split("serbia"))
 
     def test_created_person_with_the_high_half_of_another(self):
         own = OWN_HIGH_HALF[VERZA]

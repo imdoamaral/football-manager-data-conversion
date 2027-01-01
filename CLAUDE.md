@@ -6,7 +6,7 @@ The approach comes first; the converted databases are its examples. Write public
 `docs/formats/`) so that they hold for other versions, databases and tasks; details of one database go to its case study.
 
 - **2003/04 (current work):** FM23 port + FM19 original + FM13 / FM 2008 overlays → FM24, one XML per country (`retro2003/`; Italy,
-  Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine built). Profile `FM_DB=2003` (default).
+  Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine, Serbia built). Profile `FM_DB=2003` (default).
 - **2001/02 (finished / paused):** lessons in `docs/approach/6-learning-from-failures.md`. Its code, reference data, rules (old
   CLAUDE.md) and logs are in the Git tag `retro2001-final`; its local outputs stay in `output/2001/`.
 
@@ -18,7 +18,7 @@ The approach comes first; the converted databases are its examples. Write public
   docstring. Outputs in `output/2003/{src,fm24}`, code paths only through `db_profile`.
 - `retro2003/fm24_layer.py` — the build: its steps and the order of the rules (`rules`). The rules themselves are in `retro2003/layer/`, by subject:
   - the form: `records` (a record), `lists` (list operations and their replay), `port` (the port's records), `references` (and nations)
-  - the persons: `persons` (who one is), `identity` (names, creation), `id_owners` (ids of CM 03/04 that are somebody else's in FM24), `duplicates`, `fields`, `personality` (whole from one game), `moves` (of FM19, lost in the port), `favourite_clubs` (FM24's, for whom the port created again), `declared` (declared for his country), `staff_jobs` (manager without a job, job without a club), `second_nations` (FM24's, lost in the merge), `positions`, `careers`, `career_gaps`, `installed_careers` (FM 2008's seasons; FM24's own career kept out), `shifted_years` (seasons one year off), `career_doubts` (what looks wrong, only shown), `one_career` (all of these in one decision per player) with `career_trust` (its criterion), `career_years` (seasons in a wrong year) and `same_clubs` (ids of one club, to compare only): Denmark only, `port_history`, `person_lists`
+  - the persons: `persons` (who one is), `identity` (names, creation), `id_owners` (ids of CM 03/04 that are somebody else's in FM24), `duplicates`, `fields`, `personality` (whole from one game), `moves` (of FM19, lost in the port), `favourite_clubs` (FM24's, for whom the port created again), `declared` (declared for his country), `staff_jobs` (manager without a job, job without a club), `lost_clubs` (base player without a contract in the port), `second_nations` (FM24's, lost in the merge), `positions`, `careers`, `career_gaps`, `installed_careers` (FM 2008's seasons; FM24's own career kept out), `shifted_years` (seasons one year off), `career_doubts` (what looks wrong, only shown), `one_career` (all of these in one decision per player) with `career_trust` (its criterion), `career_years` (seasons in a wrong year) and `same_clubs` (ids of one club, to compare only): Denmark only, `port_history`, `person_lists`
   - the sources: `port_base` (the port and FM19: first half of the build), `overlay` (FM13 / FM 2008)
   - the clubs: `clubs`, `colours` (numbers of the old editors: red and blue in FM24's order), `refused_edits` (edits FM24 refuses that ask for nothing), `affiliations` (reserve teams), `club_lists` (legends, favourites), `created_legends` (a created legend as a favourite); `base_lists` (lists FM24 already fills); `checks` (edits by hand, end of the build)
 
@@ -91,7 +91,7 @@ Players added by a country's list (`cm0304_players`, `young_players`) belong to 
 
 ## Workflow of a country
 `docs/case-studies/2003-04/new_country.md`. The user imports the XML over the default FM24 database, checks the failed changes in the
-Persons / Clubs tabs (standard step, user 2026-12-12), merges and starts a game. A full import / merge / game cycle is
+Persons / Clubs / Competitions / Nations tabs (standard step, user 2026-12-12 and 2027-01-01), merges and starts a game. A full import / merge / game cycle is
 expensive for the user: run every check that does not need the game before it.
 **Permanent rule (user, 2026-12-26):** every error found becomes a check (`retro2003/silent_check.py`) run on every country, and no country is
 done before a day-one save has been compared with its file (`silent_check --save`, `merged_check`).

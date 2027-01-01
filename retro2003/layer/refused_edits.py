@@ -6,8 +6,9 @@ Edits of the port that the FM24 editor refuses and that ask for nothing FM24 lac
   - the delete of a supporters' objective (CAmb): the row is FM23's. Sint-Truidense (278) had two of them, each deleted twice (objectives that
     name Japan); FM24 has three others in their place, so the delete finds nothing and they are gone already. Adding and editing rows works
     (Beveren 539089, Sutton 630: no failed change).
-  - a row delete of "days in club / nation" before the list's own clear (Peeters, England; Denys Boiko, Ukraine, 2027-01-01): the only two of
-    the twenty countries, both refused. The clear does it all.
+  - an edit or delete of an old row before the list's own clear: the row is FM23's and FM24's can be another. "Days in club / nation" (Peeters,
+    England; Denys Boiko, Ukraine, 2027-01-01), the career as a non-player (Saša Kocić, 132795) and the debts (OFK Beograd, 1951; Serbia's first
+    import, 2027-01-01), all refused. The clear does it all.
   - the two changes of the balance of Metalurh Donetsk (130869, Ukraine's first import, 2027-01-01). Cause not found: two balances while the club is
     still extinct passed in Russia (130495, 130514) and Mexico (5666371). Tried for this club alone: one change, with the last value, at the end.
 """
@@ -19,8 +20,9 @@ from retro2003.layer.clubs import kit_row, kit_value
 from retro2003.layer.colours import KITS
 from retro2003.layer.records import PROP_RE, UID_RE, fourcc, prop_id
 
-OBJECTIVES, DAYS, BALANCE = (prop_id(k) for k in ("CAmb", "Pdcn", "Ccba"))
+OBJECTIVES, BALANCE = (prop_id(k) for k in ("CAmb", "Ccba"))
 ONE_BALANCE = {130869}          # Metalurh Donetsk
+LIST = re.compile(r'"database_table_type" value="(\d+)"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
 ODVL = re.compile(r'<integer id="odvl" value="-?\d+"/>')
 LSOP = re.compile(r'id="lsop" value="(\d)"')
 
@@ -42,17 +44,27 @@ def refused_edit(record: str) -> str | None:
     return "kit edit that changes nothing" if name in row and kit_value(name, head) == row[name] else None
 
 
-def day_deletes_before_clear(records: typing.Sequence[str]) -> set[int]:
-    """The positions of the row deletes of "days in club / nation" that a later clear of the person's list makes useless."""
-    rows = [(n, int(UID_RE.search(r)[1]), LSOP.search(r)[1]) for n, r in enumerate(records) if f'property" value="{DAYS}"' in r[:400]]
-    clear = {u: n for n, u, op in rows if op == "3"}
-    return {n for n, u, op in rows if op == "2" and n < clear.get(u, -1)}
+def edits_before_clear(records: typing.Sequence[str]) -> set[int]:
+    """The positions of the edits and deletes of a list's old rows that the list's own clear, later in the file, makes useless."""
+    old, closed, res = collections.defaultdict(list), set(), set()
+    for n, r in enumerate(records):
+        m = LIST.search(r[:400])
+        op = m and LSOP.search(r)
+        if not op or m.groups() in closed:
+            continue
+        if op[1] in "12":
+            old[m.groups()].append(n)
+            continue
+        if op[1] == "3":
+            res |= set(old.pop(m.groups(), ()))
+        closed.add(m.groups())                      # from the first add or clear on, the rows are the file's own
+    return res
 
 
 def in_an_order_the_editor_takes(out: list[str], stats: collections.Counter) -> list[str]:
-    """Without the day deletes, and with the balances of ONE_BALANCE as one, behind the marks of extinct and the reputations."""
-    drop, late = day_deletes_before_clear(out), []
-    stats["dropped: day in club / nation deleted before the list's clear"] += len(drop)
+    """Without the edits of a list that is cleared afterwards, and with the balances of ONE_BALANCE as one, behind the marks of extinct and the reputations."""
+    drop, late = edits_before_clear(out), []
+    stats["dropped: edit of an old row before the list's clear"] += len(drop)
     balances = collections.defaultdict(list)
     for n, r in enumerate(out):
         if f'property" value="{BALANCE}"' in r[:400] and int(UID_RE.search(r)[1]) & 0xFFFFFFFF in ONE_BALANCE:

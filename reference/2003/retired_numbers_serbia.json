@@ -1,0 +1,12 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers serbia), those not valid in 2003/04 (user 2026-12-25 rule), read 2027-01-01. Radnički Niš's 10 (Ivan Krstić, 2000) stays. The 11, 12 and 26 of one club have no honoree and no source: not touched.",
+ "1952": [
+  {
+   "rsnp": 518630186014641,
+   "rsnn": 22,
+   "rsnr": 2,
+   "honoree": "Saša Ilić",
+   "why": "played at Partizan in 2003/04 (and until 2019)"
+  }
+ ]
+}

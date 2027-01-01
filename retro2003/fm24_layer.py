@@ -83,6 +83,7 @@ from retro2003.layer.clubs import (clear_finance_lists, club_history_records, cl
 from retro2003.layer.colours import colours_in_fm24_order
 from retro2003.layer.refused_edits import in_an_order_the_editor_takes, without_refused
 from retro2003.layer.staff_jobs import complete_jobs
+from retro2003.layer.lost_clubs import players_at_their_club
 from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
                                           ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets, trained_at_known_clubs)
 from retro2003.layer.affiliations import drop_later_lists, reserve_team_links
@@ -242,7 +243,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
         from extras.player_balancing.balance import balance
         out = balance(country, out, stats, prop_id, from_template, ADDR_ID)
     out = drop_low_reputations(country, out, stats)
-    out = complete_jobs(country, out, stats)
+    out = players_at_their_club(country, complete_jobs(country, out, stats), stats)
     out = contract_leftovers(out, wage19, stats)
     out = without_repeated_blank_sets(second_nations(country, out, stats), stats)
     out = refused_records(out, stats)

@@ -365,6 +365,20 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01), not seen in the editor yet.*
 
+## Competitions — Serbia
+| Competition | ID | Level |
+|---|---|---|
+| Serbian SuperLeague | 132321 | 1 |
+| Serbian First League | 5776050 | 2 |
+| Serbian Second League (generic) | 147006 | 3 |
+| Serbian Second League Vojvodina / Belgrade / West / East | 5754884 / 5754885 / 5770142 / 5770143 | 3 |
+| Serbian First League North / East / West | 5745011 / 5745014 / 5745017 | 2 in 2003/04 (empty in FM24) |
+| Serbian Second League Danube / Morava / Timok / Niš | 5756173 / 5756176 / 5756178 / 5756180 | histories |
+| Serbian Cup, qualifying group | 136499, 147027 | cup |
+| Serbian Super Cup | 62015650 | cup |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01: 18 of 18), not seen in the editor yet. The ids of Yugoslavia and Montenegro (5745020, 5754888, 147028) are not Serbia's.*
+
 ## Competitions — Ukraine
 | Competition | ID | Level |
 |---|---|---|

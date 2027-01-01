@@ -108,7 +108,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine (Ukraine none and Poland none: no source found; Mexico 1, Pumas; Belgium 18 clubs, the whole first division; the Netherlands 5, Norway 3, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine, Serbia (Ukraine none and Poland none: no source found; Serbia 2, Partizan and Red Star; Mexico 1, Pumas; Belgium 18 clubs, the whole first division; the Netherlands 5, Norway 3, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -125,7 +125,7 @@ first build (step 5), before the final one:
    `cm0304_players` too, nor in another country's.
 4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
 
-Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1, Russia 2, Norway none, Belgium 4, Poland 1, Mexico 26, Ukraine 9. The older lists also have players chosen by FM17's PA, whom the command does not propose.
+Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1, Russia 2, Norway none, Belgium 4, Poland 1, Mexico 26, Ukraine 9, Serbia 2. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 
@@ -141,7 +141,7 @@ Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal
 ## Testing with the user
 
 An import takes minutes and a merge many more: finish every check that needs no game first and collect the country's work.
-Ask for all failed changes at once (Persons / Clubs list filtered by number of changes ≥ 1, then each one's Changes tab).
+Ask for all failed changes at once: Persons, Clubs, Competitions and Nations (user, 2027-01-01), each list filtered by number of failed changes ≥ 1, then each one's Changes tab.
 
 ## Check before the import
 
@@ -159,7 +159,7 @@ Ask for all failed changes at once (Persons / Clubs list filtered by number of c
 ## Import
 
 1. In the FM24 editor, import `output/2003/fm24/<country>_fm24_final.xml` over the **default** database.
-2. Filter Persons and Clubs by failed changes; causes seen so far are in [log.md](log.md).
+2. Filter Persons, Clubs, Competitions and Nations by number of failed changes ≥ 1 (the last two too: user, 2027-01-01); causes seen so far are in [log.md](log.md).
 3. Merge with the Empty Database, start a game with ONLY this country's merged database ticked (each has the Empty Database's deletes in it: a second one
    empties the base persons of the first; Denmark with Sweden's, 2026-12-29), save it on day one as `input/day_one/<country>.fm` and run
    `python -m retro2003.merged_check "<save>" <country>`.

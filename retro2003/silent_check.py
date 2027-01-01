@@ -54,8 +54,11 @@ a case found in the game or in the editor in an earlier import; a new case of th
       Italy's day-one save, 2026-12-30)
     - a delete of a club's season the editor refuses: another orde than FM24's row, or a position over 127 (Atlético de Rafaela 2013)
     - a created player without any contract record whom CM 03/04 has at a club: at no club in the game (Sotiris Kyrgiakos, 2026-12-30)
+    - a base player without any contract record whom CM 03/04 has at a club (Ivica Iliev, Partizan; Serbia's day-one save, 2027-01-01)
     - a manager of the port whose job the file does not write, a job without a club (Kvartsyanyi, Mykhaylychenko; Ukraine's first import,
       2027-01-01)
+    - an edit of an old row before the list's own clear (Boiko, Ukraine; Kocić and OFK Beograd, Serbia), an edit of an affiliation FM24 has as
+      another type (Red Star and Grafičar; Serbia's first import, 2027-01-01)
     - a club of the divisions marked extinct after the record of its division (Metalurh Zaporizhzhia, Ukraine's day-one save, 2027-01-01)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
     - career rows at a club FM24 lacks whose name is that of a club of the rosters json: a row without a club in the game (Fermana)
@@ -63,6 +66,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
       others (Andrew Davies: the rule had used the wrong birth date, corrected later in the build)
     - the port's "duplicate person" operation, which the editor runs (the second Luis Enrique)
     - a person whom the list of a country adds under another id: two in the game (Emmanuel Olisadebe, Poland and Greece, 2026-12-31)
+    - a player added by the country's list whose id is another person's pair in a game: two in the game (Marko Boskovic, Serbia, 2027-01-01)
     - a person with records in the built file of another country too: the last import wins (Joãozinho, whom Spain's file deleted and
       Brazil's completes)
     - two created persons with one high half of the id, in this file (Verza) or in the files of two countries (Paul Scally)
@@ -121,7 +125,7 @@ from retro2003.layer.personality import games, not_from_one_game
 from retro2003.layer.checks import empty_db_deleted
 from retro2003.layer.second_nations import NATION, P2NI, lost_second_nations, nation_of
 from retro2003.layer.club_lists import LEGEND_SINCE, club_relation_records, legend_records
-from retro2003.layer.persons import FM13_SHIFT, file_persons, norm
+from retro2003.layer.persons import FM13_SHIFT, added_players, file_persons, norm
 from retro2003.layer import one_career
 from retro2003.layer.career_gaps import career_gaps
 from retro2003.layer.careers import _cell_number, empty_careers, fm24_club_ids, installed_clubs, late_careers
@@ -135,14 +139,15 @@ from retro2003.layer.positions import POSITIONS, editor_positions, positions_of_
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
 from retro2003.layer.clubs import kit_row, kit_value
-from retro2003.layer.refused_edits import day_deletes_before_clear, refused_edit
-from retro2003.layer.staff_jobs import JOBS, half_jobs, port_managers
+from retro2003.layer.refused_edits import edits_before_clear, refused_edit
+from retro2003.layer.staff_jobs import JOBS, club_in_cm, half_jobs, port_managers
+from retro2003.layer import lost_clubs
 from retro2003.layer.colours import KIT_COLOURS, KITS
 from retro2003.layer.records import PACL_ID, PROP_RE, UID_RE, deleted_persons, fourcc, prop_id
 from retro2003 import fm24_club_history as C24
 from retro2003 import fm24_club_relations as FR
 from retro2003 import fm24_comp_history as CH
-from retro2003.fm24_club_links import linked_clubs
+from retro2003.fm24_club_links import link_types, linked_clubs
 from retro2003.fm24_club_relations import ROW
 from retro2003.fm24_db_reader import NUMBERED_AGAIN
 
@@ -619,6 +624,31 @@ def extinct_without_links() -> set[int]:
     return fm24_extinct_clubs() - linked_clubs(t["club_links.dat"], C24.index_table(t["table_3.dat"]))
 
 
+def installed_links() -> dict[tuple[int, int], set[int]]:
+    t = C24.server_tables(C24.FM24_DB, ["table_3.dat", "club_links.dat"])
+    return link_types(t["club_links.dat"], C24.index_table(t["table_3.dat"]))
+
+
+def other_affiliations(records: typing.Iterable[str], links: dict[tuple[int, int], set[int]]) -> list[tuple[int, int, int]]:
+    """(club, affiliate, type) of the edits and deletes of FM24's own affiliations (before the list's first add or clear) that name a type
+    FM24 does not have them by: refused, the link stays (Red Star and Grafičar, Serbia's first import, 2027-01-01). links: link_types."""
+    cafl, own, res = f'"property" value="{prop_id("Cafl")}"', set(), []
+    for r in records:
+        op = re.search(r'id="lsop" value="(\d)"', r) if cafl in r[:400] else None
+        if not op:
+            continue
+        club = int(UID_RE.search(r)[1]) & NONE32
+        if op[1] not in "12":
+            own.add(club)
+        elif club not in own:
+            old = r.split('<record id="olvl">')[-1]
+            team, kind = re.search(r'id="Cclu" value="(\d+)"', old), re.search(r'id="type" value="(\d+)"', old)
+            kinds = links.get((club, int(team[1]) & NONE32)) if team and kind else None
+            if kinds and int(kind[1]) not in kinds:
+                res.append((club, int(team[1]) & NONE32, int(kind[1])))
+    return res
+
+
 def achievements_of_absent_clubs(records: typing.Iterable[str], clubs: typing.Container[int]) -> dict[int, set[int]]:
     """{person: the clubs FM24 lacks} of the achievement changes (Pacl) that set one, as the team or as the opponent."""
     res = collections.defaultdict(set)
@@ -813,6 +843,23 @@ def added_by_lists() -> dict[tuple[str, str], list[tuple[str, int]]]:
                 for row in csv.DictReader(f):
                     out[norm(row["person"]), row["birth"]].append((os.path.basename(path)[:-4], int(next(iter(row.values())))))
     return out
+
+
+def pairs_of(country: str) -> dict[str, dict[int, int]]:
+    """{source: {uid of the file: id of the game}} of the FM13, FM 2008 and CM 03/04 readers, those that have run."""
+    res = {}
+    for source, field in (("fm13", "fm13_id"), ("fm08", "fm08_id"), ("cm0304_history", "cm_id")):
+        path = DB.src(f"{country}_{source}.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                res[source] = {int(k) * MULT if int(k) < 2 ** 32 else int(k): v[field] for k, v in json.load(f).items() if v.get(field)}
+    return res
+
+
+def added_twice(added: typing.Collection[int], pairs: dict[str, dict[int, int]]) -> list[tuple[int, int, str]]:
+    """(id, uid of the other person, source) of a player added by the country's lists whose id is the pair of another person of the file: he would
+    be in the game twice. Marko Boskovic (5743151, Serbia, 2027-01-01): born in 1985 in CM 03/04 and in 1982 in the file."""
+    return sorted({(i, u, source) for source, of in pairs.items() for u, i in of.items() if i in added and u != i * MULT})
 
 
 def added_under_another_id(persons: dict[int, dict[str, str]], lists: dict[tuple[str, str], list[tuple[str, int]]]) -> list[tuple[int, str, int]]:
@@ -1146,6 +1193,8 @@ def main():
     with open(DB.src("save_nationality.json"), encoding="utf-8") as f:
         found["nationality is not FM24's, to look at"] += [f"{who(u)} ({u}): {n}, FM24 {own}" for u, n, own in other_nationality(persons, json.load(f))]
     found["added by a country's list under another id"] += [f"{who(u)} ({u}): {c} {i}" for u, c, i in added_under_another_id(persons, added_by_lists())]
+    found["added by the country's list, and another person of the file has his id"] += [
+        f"{who(u)} ({u}): {i} in {source}" for i, u, source in added_twice(added_players(country), pairs_of(country))]
     for name, day, uids in same_common_name(persons):
         found["same common name and birth date"].append(f"{name}, {day}: {', '.join(map(str, uids))}")
     for (full, _), uids in born.items():
@@ -1247,7 +1296,13 @@ def main():
     found["manager or president without a job: an assistant in the game"] += [f"{who(u)}: club {c}" for u, c in no_job.items()
                                                                               if u in managers or u // MULT in JOBS]
     found["job without a club: the editor refuses it"] += [who(u) for u in no_club]
-    found["day in club / nation deleted before the list's clear"] += [who(int(UID_RE.search(records[n])[1])) for n in day_deletes_before_clear(records)]
+    for n in sorted(edits_before_clear(records)):
+        u, table = int(UID_RE.search(records[n])[1]), re.search(r'table_type" value="(\d+)"', records[n])[1]
+        found["edit of an old row before the list's clear"].append(f"{who(u) if table == '1' else f'table {table}, {u & NONE32}'}: {fourcc(PROP_RE.search(records[n])[1])}")
+    found["edit of an affiliation FM24 has as another type"] += [f"club {c}: {team}, type {kind}" for c, team, kind in other_affiliations(records, installed_links())]
+    for u, name in lost_clubs.without_contract(records).items():
+        if club := club_in_cm(u, name, lost_clubs.cm_players(), installed_clubs()):
+            found["player without a contract, at a club in CM 03/04"].append(f"{who(u)} ({u // MULT}): club {club}")
     for u in players_as_staff(records):
         found["player written as staff"].append(who(u))
     for c, years in CH.left(country, records, CH.installed_rows()).items():

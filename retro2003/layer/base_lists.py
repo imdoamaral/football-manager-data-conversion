@@ -29,10 +29,12 @@ def deletes_only_lists_to_clear(out, stats):
     (Sassuolo reserve teams: deletes + 2003 adds) are left as they are."""
     key = re.compile(r'"database_table_type" value="3"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
                      r'<unsigned id="property" value="(\d+)"')
-    ops = collections.defaultdict(list)
+    ops, rows = collections.defaultdict(list), collections.defaultdict(list)
     for n, r in enumerate(out):
         m = key.search(r[:400])
         if m and m.group(2) in CLEAR_WHEN_EMPTIED:
+            affiliate = re.search(r'id="Cclu" value="(\d+)"', r.split('<record id="olvl">')[-1]) if CLEAR_WHEN_EMPTIED[m.group(2)] == "Cafl" else None
+            rows[m.groups()].append(int(affiliate[1]) & 0xFFFFFFFF if affiliate else None)
             op = re.search(r'<integer id="lsop" value="(\d)"', r)
             ops[m.groups()].append(op.group(1) if op else "?")
     only = {k for k, v in ops.items() if v and all(x == "2" for x in v)}
@@ -40,16 +42,20 @@ def deletes_only_lists_to_clear(out, stats):
     # reserve teams: FM19 adds + deletes of base rows - user's import 2026-12-12): one clear first, deletes
     # dropped, edits of base rows (before any add) → an add of the edited row (FM19-world dates +5 years),
     # the mod's adds and their edits kept
-    def base_edit(v):           # an edit before the list's first add = an edit of a row the mod keeps
+    def base_edit(k):           # an edit before the list's first add = an edit of a row the mod keeps
+        v = ops[k]
         first = next((i for i, x in enumerate(v) if x in ("0", "3")), len(v))
-        return "1" in v[:first]
+        # unless the mod deletes that row afterwards: Red Star's link with Grafičar (1955, 5743879), B team in FM23 and another kind in FM24,
+        # where the edit and the delete were refused and the link of 2016 stayed (Serbia's first import, 2027-01-01)
+        gone = {row for x, row in zip(v[:first], rows[k]) if x == "2" and row}
+        return any(x == "1" and row not in gone for x, row in zip(v[:first], rows[k]))
     # reserve teams with a kept, edited base row (1124, 43058693...: a clear would remove the club's youth
     # team) are left as they are; income edits become adds
     # income lists with an edit of a base row and no deletes too (Treviso 1176: the FM19 edit failed - user's
     # import 2026-12-12 #4)
     mixed = {k for k, v in ops.items() if k not in only and
-             (("2" in v and (CLEAR_WHEN_EMPTIED[k[1]] == "Coin" or not base_edit(v)))
-              or (CLEAR_WHEN_EMPTIED[k[1]] == "Coin" and base_edit(v)))}
+             (("2" in v and (CLEAR_WHEN_EMPTIED[k[1]] == "Coin" or not base_edit(k)))
+              or (CLEAR_WHEN_EMPTIED[k[1]] == "Coin" and base_edit(k)))}
     out = mixed_lists(out, mixed, key, stats)
     res, done = [], set()
     for r in out:
@@ -161,10 +167,12 @@ def clear_emptied_lists(out, stats):
     adds and what follows them are kept. A list with deletes after an add is left as it is."""
     key = re.compile(r'"database_table_type" value="3"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*'
                      r'<unsigned id="property" value="(\d+)"')
-    ops = collections.defaultdict(list)
+    ops, rows = collections.defaultdict(list), collections.defaultdict(list)
     for n, r in enumerate(out):
         m = key.search(r[:400])
         if m and m.group(2) in CLEAR_WHEN_EMPTIED:
+            affiliate = re.search(r'id="Cclu" value="(\d+)"', r.split('<record id="olvl">')[-1]) if CLEAR_WHEN_EMPTIED[m.group(2)] == "Cafl" else None
+            rows[m.groups()].append(int(affiliate[1]) & 0xFFFFFFFF if affiliate else None)
             op = re.search(r'<integer id="lsop" value="(\d)"', r)
             ops[m.groups()].append((n, op.group(1) if op else "?"))
     replace = {}

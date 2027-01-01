@@ -59,9 +59,11 @@ def build(save_path):
 
 def load():
     """{club id (int): nation id} from the cache, {} when it was not built."""
-    if not os.path.exists(OUT_PATH):
+    path = DB.src("save_club_nations.json")       # asked now, not at import: the tests read folders of their own, one after the other
+    if not os.path.exists(path):
         return {}
-    return {int(k): v for k, v in json.load(open(OUT_PATH, encoding="utf-8")).items()}
+    with open(path, encoding="utf-8") as f:
+        return {int(k): v for k, v in json.load(f).items()}
 
 
 if __name__ == "__main__":

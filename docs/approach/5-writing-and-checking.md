@@ -31,7 +31,7 @@ ids from a seeded generator (`fmretro/record_ids.py`), so that the same code and
 
 ## Checking in the game
 
-1. Import over the default database; read the failed changes, persons and clubs.
+1. Import over the default database; read the failed changes: persons, clubs, competitions and nations.
 2. Merge, start a game, save it on day one.
 3. Read that save with the same readers and compare it with the file.
 4. Finish with a short [in-game checklist](../case-studies/2003-04/ingame_checklist.md).

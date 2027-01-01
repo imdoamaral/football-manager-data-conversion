@@ -323,6 +323,8 @@ SAME_PERSON = {
     # Ukraine, before its first import (2027-01-01): one id in the other games for the two copies
     1574582347550211868: 5311166,               # Kostyantyn = Kostiantyn Sakharov, Illichivets: kept = the one with the contract
     5311103: 1608747631273885386,               # Gennadiy Kozar, Nyva Vinnytsia: the base id has no name or creation left
+    # Serbia, before its first import (2027-01-01): the base person FM24 no longer has and the port's re-creation, both at Crvena zvezda
+    5750160: 1915386443,                        # Nikola Žigić: kept = the one with the creation, the career and the real dates
 }
 
 

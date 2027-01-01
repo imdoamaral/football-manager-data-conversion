@@ -28,6 +28,48 @@ from retro2003.layer.identity import fm08_names
 MULT = 2 ** 32 + 1
 # pairs read by hand, the full name written in another way than in CM 03/04 (Portugal, 2026-12-29): birth date, common name and club agree
 CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Santos = Hugo Santos, Olivais e Moscavide
+             # Serbia (2027-01-01): the table of pairs read by hand; the same clubs in both, a date or a spelling differs
+             1195588192763690741: 5774029,         # Dragan Krstic, Radnički: 1975-08-24 here, 1975-06-14 there
+             3754607369319137201: 5758609,         # Zoran Skara, Srem (SM): 1984-01-16 here, 1981-03-12 there
+             1033962431611977411: 5762410,         # Aleksandar Jovanovic, OFK Niš: 1985-12-17 here, 1984-07-12 there
+             726488823857725573: 5773884,          # Perica Marjanovic, Jedinstvo Ub: 1984-06-08 here, 1980-06-10 there
+             1586132231868694507: 5751931,         # Gojko Vukoje, Novi Sad: 1984-12-17 here, 1984-05-05 there
+             3179285749716795312: 5769779,         # Miroslav Resanovic, Srem (SM): 1986-11-15 here, 1986-09-22 there
+             1192444869408505836: 5746060,         # Goran Zivadinovic, Novi Sad: 1977-01-20 here, 1977-03-16 there
+             2675344141521829516: 5746617,         # Obele Okeke, Javor: Oneubuchi Okeke Obelle there
+             4231425060743987328: 5774045,         # Nebojsa Ivanovic, Jedinstvo Ub: 1983-08-09 here, 1983-07-17 there
+             1282358890888506: 5773991,            # Jadranko Bogicevic, Crvena zvezda
+             18877018923122648: 5746040,           # Zoran Galic, Novi Sad: 1977-10-24 here, 1975-04-13 there
+             227493222604766544: 5740329,          # Marko Popovic, Leotar: 1982-08-25 here, 1984-07-24 there
+             289190483733037107: 5759423,          # Ahmet Mujdragic, Novi Pazar: Almes Mojdragic there; 1986-05-13 here, 1986-09-13 there
+             318432175862365867: 5746149,          # Adnan Nuradinovic, Novi Pazar: 1985-07-13 here, 1983-02-21 there
+             346432880054533514: 5753154,          # Dejan Vukadinovic, Vojvodina: 1980-09-03 here, 1982-09-03 there
+             468634281697770811: 132801,           # Radosav Bulic, Crvena zvezda: 1977-01-02 here, 1972-01-02 there
+             746467336681472018: 5760072,          # Dusan Bogdanovic, Bačinci: 1979-07-15 here, 1982-07-15 there
+             845288899165339560: 5759493,          # Milan Maslic, Srem (SM): 1983-10-26 here, 1980-12-14 there
+             847573774522171532: 5764891,          # Srdjan Ristic, Jedinstvo Ub: 1979-06-25 here, 1981-07-25 there
+             1042795534367375011: 5751784,         # Sead Kolasinac, Novi Pazar: 1970-10-18 here, 1967-07-20 there
+             1091089662767054849: 5761799,         # Darko Tosic, Proleter (Z): 1973-06-10 here, 1983-06-10 there
+             1190876824093376526: 5743151,         # Marko Boskovic, BSK Borča: 1982-04-15 here, 1985-03-11 there
+             1341922272613809886: 5744323,         # Nemanja Ilic, Bežanija: 1988-02-15 here, 1984-03-18 there
+             1495630682462142497: 5749664,         # Edin Ferizovic, Novi Pazar: 1977-10-12 here, 1979-11-13 there
+             1503995612307439369: 132758,          # Martin Trajkovic, Radnički: 1978-08-14 here, 1976-08-14 there
+             1689218817136574544: 5764481,         # Sasa Stamenkovic, Dubočica: 1985-01-05 here, 1983-01-01 there
+             1787408319348260918: 5747231,         # Bojan Misic, Mladi radnik: 1978-09-29 here, 1980-02-22 there
+             1884699537739923539: 5768078,         # Aleksandar Simcevic, OFK Beograd: 1987-02-15 here, 1982-07-20 there
+             2313654019128868919: 5767687,         # Milan Milutinovic, Mačva: 1983-04-20 here, 1979-12-13 there
+             2629541502175723590: 5749220,         # Miroslav Pavlovic, BSK Borča: 1976-08-27 here, 1974-01-27 there
+             2692338515363282574: 5744463,         # Aleksandar Petakovic, Javor: 1975-04-29 here, 1977-04-21 there
+             3020363936765886419: 5749181,         # Sasa Bogunovic, Novi Sad: 1982-12-16 here, 1979-03-09 there
+             3185733363211485263: 5756314,         # Lazar Stanisic, Mačva: 1984-07-05 here, 1980-12-15 there
+             3191029135196864428: 5759516,         # Aleksandar Naglic, Srem (SM): 1984-01-14 here, 1982-12-10 there
+             3647571449953435319: 5759310,         # Edzevit Todic, Novi Pazar: 1976-01-01 here, 1979-09-12 there
+             3737918895933406868: 5765493,         # Mike Temwanjera, Javor: Michael Temwanjera there; 1982-05-21 here, 1980-02-19 there
+             3752778958791556986: 5746027,         # Milutin Trnavac, Mladost APA: 1979-05-13 here, 1974-01-12 there
+             3852228870695862369: 5749792,         # Miroslav Zdrnja, Mladost (L): 1975-09-16 here, 1977-09-17 there
+             3888222479047769917: 5753770,         # Ivan Todorovic, Hajduk Lion: 1983-07-29 here, 1976-06-20 there
+             4018050037506687139: 5747235,         # Milos Stjepovic, Mladi radnik: 1979-04-12 here, 1983-06-15 there
+             4105585843275873931: 5747686,         # Nikola Novitovic, Javor: 1977-03-25 here, 1982-05-14 there
              # Ukraine (2027-01-01): the table of pairs read by hand; the same club in both, a date or a spelling differs
              160036333196459355: 7480445,          # Oleksandr Pyschchur, Dnepr-Transmash: three days apart
              426801819925773633: 127722,           # Ilham Yadullayev, Tavriya: another birth date, same club and Abadan before

@@ -261,6 +261,16 @@ moved = {t: nat for t, nat in ttea_nation.items() if club_country(t, ROSTER_NATI
 if moved:
     print(f"  {len(moved):,} clubs with a career row of another country's competition: the club's own nation kept")
 ttea_nation = {t: club_country(t, ROSTER_NATION, CLUB_NATION, ttea_nation) for t in known_clubs | set(uid_ttea.values())}
+# The same for a club's division: the port has seven clubs of Montenegro in Serbia's divisions (Sutjeska 401748, Zeta, Kom; one league in 2003/04, two
+# nations in FM24), and their records would put them there (2027-01-01)
+abroad = {}
+for uid, nat in club_uid_nation.items():
+    own = club_country(str(int(uid) // MULT), ROSTER_NATION, CLUB_NATION, {}) if int(uid) % MULT == 0 else None
+    if own and own != nat:
+        abroad[uid] = own
+club_uid_nation.update(abroad)
+if abroad:
+    print(f"  {len(abroad):,} clubs in a division of another country: the club's own nation kept")
 by_club = by_rest_club = 0
 rest_club_persons = set()
 for uid, ttea in uid_ttea.items():

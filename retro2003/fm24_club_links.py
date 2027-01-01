@@ -46,6 +46,16 @@ def linked_clubs(table: bytes, clubs: dict[int, int]) -> set[int]:
     return {clubs[c] for main_club, _, _, other in rows for c in (main_club, other) if c in clubs}
 
 
+def link_types(table: bytes, clubs: dict[int, int]) -> dict[tuple[int, int], set[int]]:
+    """{(main club, affiliate): types} of every link. clubs: {position: club id}."""
+    res: dict[tuple[int, int], set[int]] = {}
+    for o in range(HEAD, len(table), ROW):
+        club, kind, _, team = struct.unpack_from("<IBII", table, o)
+        if club in clubs and team in clubs:
+            res.setdefault((clubs[club], clubs[team]), set()).add(kind)
+    return res
+
+
 def main() -> None:
     if len(sys.argv) < 2:
         sys.exit(__doc__)

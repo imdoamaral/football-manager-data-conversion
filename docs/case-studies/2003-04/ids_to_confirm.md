@@ -57,12 +57,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 |  | 96116934 | Polish Third Division Group 2 | 10 | 18 |  |
 |  | 96116936 | Polish Third Division Group 4 | 9 | 18 |  |
 |  | 96116933 | Polish Third Division Group 1 | 5 | 18 |  |
-| serbia | 132321 | Serbian SuperLeague | 13 | 16 |  |
-|  | 5776050 | Serbian First League | 13 | 16 |  |
-|  | 5754884 | Serbian Second League Vojvodina | 8 | 16 |  |
-|  | 5754885 | Serbian Second League Belgrade | 7 | 16 |  |
-|  | 5770142 | Serbian Second League West | 7 | 16 |  |
-|  | 5770143 | Serbian Second League East | 4 | 16 |  |
 | singapore | 5395850 | Singaporean Premier League | 0 | 8 |  |
 |  | 7801114 | Singaporean Football League Division One | 0 | 8 |  |
 | slovakia | 7560276 | Slovak First Division | 12 | 12 |  |

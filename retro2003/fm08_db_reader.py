@@ -37,6 +37,25 @@ from fmretro.readers.fm08 import DEFAULT_DB, OUTFIELD, both, careers
 MULT = 2 ** 32 + 1
 # pairs the rules miss (2026-12-24): Ricardo Oliveira's day / month differ
 CONFIRMED = {3810701665134493203: 308379,
+             # Serbia (2027-01-01): the table of pairs read by hand; the same clubs in both, a date or a spelling differs
+             1195588192763690741: 5774029,         # Dragan Krstic, Radnički: 1975-08-24 here, 1975-09-24 there
+             3754607369319137201: 5758609,         # Zoran Skara, Srem (SM)
+             1033962431611977411: 5762410,         # Aleksandar Jovanovic, OFK Niš
+             1899423389918592261: 838292,          # Marko Zivkovic, Obilić
+             726488823857725573: 5773884,          # Perica Marjanovic, Jedinstvo Ub: 1984-06-08 here, 1984-04-16 there
+             1586132231868694507: 5751931,         # Gojko Vukoje, Novi Sad: 1984-12-17 here, 1984-12-18 there
+             3179285749716795312: 5769779,         # Miroslav Resanovic, Srem (SM): 1986-11-15 here, 1986-06-15 there
+             3033833542530006436: 5749018,         # Milan Vasiljevic, Hajduk Kula: 1958-07-01 here, 1958-07-03 there
+             3494658055731461768: 5774577,         # Zivko Lukic, Javor: 1981-10-04 here, 1984-04-25 there
+             3829889667752575115: 5744206,         # Dejan Rakic, Jedinstvo Ub: Nenad Rakic there; 1977-10-01 here, 1977-10-28 there
+             1192444869408505836: 5746060,         # Goran Zivadinovic, Novi Sad: 1977-01-20 here, 1977-01-06 there
+             1608813936892345515: 5754903,         # Ilija Mandic, Hajduk Kula: 1985-12-24 here, 1985-11-24 there
+             1744341625709313779: 5767916,         # Jovan Grujic, Radnički: 1984-02-20 here, 1984-12-21 there
+             1947382343450139988: 5742297,         # Budimir Djukic, Slavia Sofia: 1977-03-19 here, 1977-07-26 there
+             2303920536609406903: 5744759,         # Dusan Vukojicic, Srem (SM): 1977-07-20 here, 1977-06-10 there
+             2675344141521829516: 5746617,         # Obele Okeke, Javor: Obele Okeke Oneubuchi there
+             3506449510485508231: 5773831,         # Branislav Mekic, Jedinstvo Ub: 1982-02-26 here, 1982-05-15 there
+             4231425060743987328: 5774045,         # Nebojsa Ivanovic, Jedinstvo Ub: 1983-08-09 here, 1983-11-09 there
              # Ukraine (2027-01-01): the table of pairs read by hand
              70884408543198955: 5316026,          # Moses Andoh: his CM 03/04 id, same birth date
              3824634388718861896: 5316144,        # Kuprienko
