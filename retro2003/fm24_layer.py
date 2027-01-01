@@ -11,7 +11,7 @@ Usage: python -m retro2003.fm24_layer <country> [--club <team id> | --uids <id o
     --balance-players: with the OPTIONAL balancing of extras/player_balancing (rule of thirds, CA / PA of young
     players); without it the players keep the retro database's values
     --career-trust / --one-career / --career-steps: the careers decided once per player by one criterion of trust (layer/career_trust.py; default of
-    one_career.PILOT, adopted for Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium and Poland by the user, 2026-12-29 to 31), once per player by the steps' rules, or by the steps (every other country)
+    one_career.PILOT, adopted for Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico and Ukraine by the user, 2026-12-29 to 2027-01-01), once per player by the steps' rules, or by the steps (every other country)
     --club: a small TEST file instead (e.g. 1100 Roma): the country file's records of the persons whose
     current club (last Pcti) is that team, their creation (ADDR) records, then their layer records - one XML
     to open over the default FM24 database (the layer alone fails there: the port's created persons do not
@@ -81,7 +81,8 @@ from retro2003.layer.club_lists import club_relation_records, drop_rewritten, le
 from retro2003.layer.clubs import (clear_finance_lists, club_history_records, club_nulls, club_record_nulls, comp_history_records,
                                    division_records, drop_extinct_roster_clubs, extinct_records, rebuild_kits)
 from retro2003.layer.colours import colours_in_fm24_order
-from retro2003.layer.refused_edits import without_refused
+from retro2003.layer.refused_edits import in_an_order_the_editor_takes, without_refused
+from retro2003.layer.staff_jobs import complete_jobs
 from retro2003.layer.person_lists import (career_plan_deletes, existing_created_clears, fix_person_lists, fixed_achievement_deletes,
                                           ops_that_cannot_apply, port_person_refs, ptyp_first, repeated_history_sets, trained_at_known_clubs)
 from retro2003.layer.affiliations import drop_later_lists, reserve_team_links
@@ -231,7 +232,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
     out = repeated_history_sets(out, stats)
     out = career_plan_deletes(out, stats)
     out = rebuild_kits(country, colours_in_fm24_order(out, stats), stats)
-    out = without_refused(out, stats)
+    out = in_an_order_the_editor_takes(without_refused(out, stats), stats)
     out = cm0304_clubs.complete(country, out, stats)
     out = fill_lost_fields(country, out, stats)
     out = fm24_clubs(out, stats, most_recent(country))
@@ -241,6 +242,7 @@ def rules(country: str, out: list, wage19: dict, stats: collections.Counter) -> 
         from extras.player_balancing.balance import balance
         out = balance(country, out, stats, prop_id, from_template, ADDR_ID)
     out = drop_low_reputations(country, out, stats)
+    out = complete_jobs(country, out, stats)
     out = contract_leftovers(out, wage19, stats)
     out = without_repeated_blank_sets(second_nations(country, out, stats), stats)
     out = refused_records(out, stats)

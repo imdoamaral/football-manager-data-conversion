@@ -365,6 +365,21 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01), not seen in the editor yet.*
 
+## Competitions — Ukraine
+| Competition | ID | Level |
+|---|---|---|
+| Ukrainian Premier League | 5314301 | 1 |
+| Ukrainian First League (generic) | 5314302 | 2 (empty in FM24) |
+| Ukrainian First League Group A / B | 5321662 / 5321663 | 2 |
+| Ukrainian Second League | 149216 | 3 |
+| Ukrainian Second League Group A / B / C | 5314303 / 5314304 / 5314305 | 3 in 2003/04 (empty in FM24) |
+| Ukrainian Second League Group 1 / 2 / 3 / 4 | 71076386 / 71076387 / 71076388 / 71076389 | histories |
+| Ukrainian High League Group A / B | 5321456 / 5321457 | histories |
+| Ukrainian Cup | 5314307 | cup |
+| Ukrainian Super Cup | 5320807 | cup |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01), not seen in the editor yet.*
+
 ## Competitions — Belgium
 | Competition | ID | Level |
 |---|---|---|

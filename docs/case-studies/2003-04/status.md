@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -37,7 +37,7 @@ Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot
 **Corrected in the code (2026-12-30), in each country's next build: nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
-**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway, the Netherlands, Belgium and Poland (user, 2026-12-31), Mexico (user, 2027-01-01); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway, the Netherlands, Belgium and Poland (user, 2026-12-31), Mexico and Ukraine (user, 2027-01-01); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
 the log. The version with the years corrected is right in Greece's day-one save (1,017 careers of 1,017); Denmark's import is pending.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
@@ -123,6 +123,19 @@ Two failed changes, the expected ones (retired numbers 26 and 28 of Monterrey). 
 Divisions approved by the user (2027-01-01; `rosters/mexico.json`, 18 / 15 / 18 + 18; the season had 20 / 20 and zones). Leftovers: 33 clubs with fewer than 18 players, 31 of them in the third level; in the second Tigrillos Coapa 0 and Cruz Azul Oaxaca 13, no goalkeeper; 22 players with a high PA and few attributes; careers that sources contradict (`silent_check`); captain of Pumas only; the club of 2003/04 of 22 young players without a source for the year.
 Left out: 390 missing players of CM 03/04 without attributes in any source.
 116 persons at Mexican clubs are still in files split before (Argentina 68, Brazil 37, Spain 9, the Netherlands 2): split those countries again before their next import, or they are in two files.
+
+**Ukraine: second file imported and its day-one save compared, eight failed changes; corrected file not tested in the game, by the user's choice (user, 2027-01-01; log, end).** `ukraine_fm24_delivered_2027-01-01_v4.xml` (`--balance-players`; 10 players of CM 03/04, 9 young ones and the criterion of trust; the files before are kept), person and club checks 0.
+Expected with it: one failed change, Shakhtar's retired number 33. To look at: the balance of Metalurh Donetsk (130869), whose cause is not proven; in the day-one save, the managers of Dynamo, Volyn and Borysfen, the president of Obolon, and the whole squad of Metalurh Zaporizhzhia (1890), which was probably in no division.
+Divisions approved by the user (2027-01-01; `rosters/ukraine.json`, 16 / 10 + 10 / 15; the season had 16 / 18 / 16 x 3).
+Leftovers: 21 clubs with one player or none (the whole third level; in the second Borex-Borysfen, Desna, Stal Dniprodzerzhynsk and the reserve teams of Dynamo, Shakhtar and Karpaty) and Zirka with 17; Alexandr Sonin, PA 140 with 6 attributes; careers that sources contradict (`silent_check`); Denys Khomutov and Volodymyr Anikeev without a club; no captain (no source found); three of the young players at their first club, in 2003/04 in youth teams.
+Left out: 124 missing players of CM 03/04 with fewer than 20 attributes in every source.
+39 persons are still in files split before (Russia 16, Brazil 13, Poland 5, Spain 2, Germany, Argentina and the Netherlands 1 each): split those countries again before their next import, or they are in two files. Spain's file deletes Volodymyr Chesnakov (71000260).
+
+**Jobs of staff, corrected in the code (`layer/staff_jobs.py`, 2027-01-01; log, end), in each country's next build:** managers the port leaves without a job are assistants in the game (Sandstø, Norway, seen in the day-one save; Campbell, Scotland, 104218), and a job without a club is refused (Klug and Edwards, England). OPEN: Trejo (5660022, Mexico) and Janssen (6600605, Belgium) are assistants too and stay so: the port's game has no job for them, and no source read says they were managers.
+
+**Readings of the port's game older than their sources:** `<country>_fm23_persons.json` / `_created_persons.json` of Argentina, France, Spain, Germany, Portugal and Denmark differ from what `fm23_save_reader` gives now (more created persons; 17 persons read from a false place, born "1864", whose values are in no build). Only the job was added to them on 2027-01-01: run the reader again with each country's next build.
+
+**OPEN, nationality of players added by the lists of young players:** `young_reader` wrote every one with the file's nation; 11 of France (7), Germany (3) and Russia (1, Dmytro Bezotosnyi, Ukrainian) have another in FM13. The list now has a column `nation`, and the reader names them; not corrected, the user's choice.
 
 **OPEN, pairs with FM19 lost:** `fm19_match` was not run again after the split of Belgium, the Netherlands and Poland: 106 pairs (66 / 37 / 3) are not in `fm19_fm23_match.json`. Running it changes these countries' builds: with their next import.
 

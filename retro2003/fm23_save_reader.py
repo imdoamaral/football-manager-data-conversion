@@ -57,7 +57,8 @@ def contract(r):
         if isdate(k) and isdate(k + 4) and (r[k + 38:k + 42] == b"\x01\x00\x6c\x07" or isdate(k + 38)):
             return {"Pcex": R.to_date(*struct.unpack_from("<HH", r, k)),
                     "Pcjd": R.to_date(*struct.unpack_from("<HH", r, k + 4)),
-                    "team_index": struct.unpack_from("<I", r, k + 47)[0]}
+                    "team_index": struct.unpack_from("<I", r, k + 47)[0],
+                    "job": r[k + 60] if len(r) > k + 60 else 0}        # PCJO's number: 5 = manager (Kvartsyanyi, Ukraine, 2027-01-01)
     return None
 
 

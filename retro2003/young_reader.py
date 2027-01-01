@@ -4,7 +4,8 @@ Young players of 2003 whom the retro databases do not have and later versions sh
 country's source file (user, 2026-12-24). Unlike the players of CM 03/04 they have no 2003/04 values at all:
 
   - who, club, CA and PA: reference/2003/young_players/<country>.csv (fm13_id, person, birth, club = FM24 club id, club_name, ca, pa,
-    basis). Club = the first one FM13's career names from 2003 on that FM24 has; empty = none. PA = FM13's, else FM17's;
+    basis, and where it is not the file's, nation = his own: Igor Armaș, Moldova). Club = the first one FM13's career names
+    from 2003 on that FM24 has; empty = none. PA = FM13's, else FM17's;
     CA = PA - the age's gap (extras/player_balancing, rule 2).
   - names, birth date, positions, seasons before 2003: FM13, by id. No reputation: the game works it out.
   - attributes, personality, feet, height...: not here. The next readers pair the player by his id, and the build fills what is
@@ -22,6 +23,7 @@ import sys
 
 from fmretro import db_profile as DB
 from fmretro.person_builder import Builder
+from fmretro.readers import fm13 as R
 from retro2003 import fm13_db_reader as X
 from retro2003.cm0304_reader import FILE_YEARS, MULT
 from retro2003.layer.careers import history_rows
@@ -50,6 +52,12 @@ def records(w, v, history, home):
     return b.out
 
 
+def nation_of(w: dict[str, str], v: dict, home: int) -> tuple[int, bool]:
+    """(his nation: the list's, else the file's; whether FM13 has another and the list does not decide). Igor Armaș, Moldovan, would have come
+    out as Ukrainian (2027-01-01)."""
+    return int(w.get("nation") or home), not w.get("nation") and v.get("nation") not in (None, home)
+
+
 def main():
     country = sys.argv[1].lower()
     with open(DB.ref("young_players", f"{country}.csv"), encoding="utf-8") as f:
@@ -59,6 +67,7 @@ def main():
     with open(DB.src("fm24_club_ids.json"), encoding="utf-8") as f:
         clubs = set(json.load(f))
     p13, careers = X.persons(X.DEFAULT_DB), X.player_history(X.DEFAULT_DB)
+    nation_at = R.nations(R.DEFAULT_DB)[1]           # X.persons gives the position in FM13's nation table
     out, stats = [], collections.Counter()
     for w in wanted:
         i = int(w["fm13_id"])
@@ -68,7 +77,10 @@ def main():
         history = [r for r in careers.get(i, []) if r["year"] < DB.SEASON_END_YEAR - 1 and r["Ttea"] in clubs]
         if any(ord(c) > 0x24F for c in v.get("Pfna") or ""):          # a first name read from the wrong place (Fabian Delph)
             v = dict(v, Pfna=w["person"].split()[0])
-        rec = records(w, v, history, home)
+        nation, unsure = nation_of(w, {"nation": nation_at.get(v["nation"])}, home)
+        if unsure:
+            print(f"  nation, to look at: {i} {w['person']} is written as {nation}, FM13 has {nation_at.get(v['nation'])} (column nation of the list)")
+        rec = records(w, v, history, nation)
         out += rec
         stats["players"] += 1
         stats["records"] += len(rec)

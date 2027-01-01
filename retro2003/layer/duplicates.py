@@ -320,6 +320,9 @@ SAME_PERSON = {
     5660838: 4009185486914092624,               # Johnny García, Guadalajara
     5660497: 2229061498611080752,               # Mariñho Ledesma, Pachuca
     3653280814404517601: 721869779717753024,    # Jesús Medina: Celaya → Querétaro, his club in CM 03/04
+    # Ukraine, before its first import (2027-01-01): one id in the other games for the two copies
+    1574582347550211868: 5311166,               # Kostyantyn = Kostiantyn Sakharov, Illichivets: kept = the one with the contract
+    5311103: 1608747631273885386,               # Gennadiy Kozar, Nyva Vinnytsia: the base id has no name or creation left
 }
 
 

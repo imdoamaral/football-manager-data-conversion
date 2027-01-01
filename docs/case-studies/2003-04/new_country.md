@@ -108,7 +108,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico (Mexico 1, Pumas; Poland none: no source found; Belgium 18 clubs, the whole first division; the Netherlands 5, Norway 3, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine (Ukraine none and Poland none: no source found; Mexico 1, Pumas; Belgium 18 clubs, the whole first division; the Netherlands 5, Norway 3, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -121,11 +121,11 @@ first build (step 5), before the final one:
    - `output/2003/fm24/<country>_young_missing.csv` = proposed; `listed` names the country whose list has him already;
    - `<country>_young_doubtful.csv` = left out, with the person who may be him, or without attributes in FM13. Read it too: some are missing.
 2. Check the club of 2003/04 in public sources, above all where `basis` gives a year after 2004; correct `club`, `club_name` and `basis`.
-3. The user chooses; the rows go to `reference/2003/young_players/<country>.csv` (the first eight columns). Nobody goes in two lists: not in
+3. The user chooses; the rows go to `reference/2003/young_players/<country>.csv` (the first eight columns, and `nation` = his own when it is not the country's: Igor Armaș, Moldova; `young_reader` names those FM13 has under another). Nobody goes in two lists: not in
    `cm0304_players` too, nor in another country's.
 4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
 
-Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1, Russia 2, Norway none, Belgium 4, Poland 1, Mexico 26. The older lists also have players chosen by FM17's PA, whom the command does not propose.
+Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1, Russia 2, Norway none, Belgium 4, Poland 1, Mexico 26, Ukraine 9. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 

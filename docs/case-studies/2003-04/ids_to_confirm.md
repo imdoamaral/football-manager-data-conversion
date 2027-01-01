@@ -1,6 +1,6 @@
 # Competition ids to confirm in the editor
 
-The 25 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
+The 24 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
 <country>` lists every division): the id and name are FM24's own; "Clubs 2003/04" = clubs the source moves to this division, "Clubs FM24" = clubs in it in FM24's
 installed database. **Not confirmed**: mark a row "yes" when the editor shows the same id. The confirmed ones go to `COMP_NATION` in `fmretro/nations.py` and to
 [ids_confirmed.md](ids_confirmed.md); from then on the country has a file of its own.
@@ -77,7 +77,3 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 |  | 98027828 | Swiss Promotion League | 2 | 18 |  |
 | thailand | 5624920 | Thai League | 0 | 16 |  |
 |  | 5637986 | Thai League Two | 0 | 18 |  |
-| ukraine | 149216 | Ukrainian Second League | 16 | 15 |  |
-|  | 5314301 | Ukrainian Premier League | 12 | 16 |  |
-|  | 5321663 | Ukrainian First League - Group B | 9 | 10 |  |
-|  | 5321662 | Ukrainian First League - Group A | 8 | 10 |  |

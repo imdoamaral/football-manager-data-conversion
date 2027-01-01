@@ -37,6 +37,14 @@ from fmretro.readers.fm08 import DEFAULT_DB, OUTFIELD, both, careers
 MULT = 2 ** 32 + 1
 # pairs the rules miss (2026-12-24): Ricardo Oliveira's day / month differ
 CONFIRMED = {3810701665134493203: 308379,
+             # Ukraine (2027-01-01): the table of pairs read by hand
+             70884408543198955: 5316026,          # Moses Andoh: his CM 03/04 id, same birth date
+             3824634388718861896: 5316144,        # Kuprienko
+             491314376195341469: 5311966,         # Vitaliy Kolesnichenko, Chornomorets: day and month swapped
+             1108013809511595161: 5311566,        # Victor Dotsenko, Chornomorets: day and month swapped
+             1400513228623363736: 485859,         # Mykola Zakotyuk, Mykolaiv: day and month swapped
+             3371932375933680927: 5311591,        # Volodymyr Musolitin: day and month swapped
+             3946305568059473653: 5318986,        # Luciano Xavier Cunha, Spartak Ivano-Frankivsk: a month apart
              # Mexico (2027-01-01): the table of pairs read by hand; one id in CM 03/04 and FM 2008
              968354461113433654: 6800487,         # Ricardo Munguía: his FM13 id, 51001687, is Luis Rodríguez in FM 2008
              503854950555224114: 5230011,         # Alexsandro Fernandes, Monterrey: three days apart

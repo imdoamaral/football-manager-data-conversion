@@ -1,0 +1,12 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers ukraine), those not valid in 2003/04 (user 2026-12-25 rule), read 2027-01-01.",
+ "1895": [
+  {
+   "rsnp": 2803350924555682,
+   "rsnn": 33,
+   "rsnr": 2,
+   "honoree": "Darijo Srna",
+   "why": "played at Shakhtar Donetsk from 2003 to 2018"
+  }
+ ]
+}

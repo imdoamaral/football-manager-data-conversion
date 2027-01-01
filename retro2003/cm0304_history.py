@@ -28,6 +28,29 @@ from retro2003.layer.identity import fm08_names
 MULT = 2 ** 32 + 1
 # pairs read by hand, the full name written in another way than in CM 03/04 (Portugal, 2026-12-29): birth date, common name and club agree
 CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Santos = Hugo Santos, Olivais e Moscavide
+             # Ukraine (2027-01-01): the table of pairs read by hand; the same club in both, a date or a spelling differs
+             160036333196459355: 7480445,          # Oleksandr Pyschchur, Dnepr-Transmash: three days apart
+             426801819925773633: 127722,           # Ilham Yadullayev, Tavriya: another birth date, same club and Abadan before
+             811923157963554720: 5312308,          # Igor Pavlyk, Zirka: born 1971 there, same day, month and club
+             1395518529463811205: 5315119,         # Andriy Derkach, Borysfen
+             1467981087464799616: 5314144,         # Ruslan Galiguzov, Dinamo Minsk: another birth date, Torpedo Zaporizhzhya before in both
+             1608747631273885386: 5311103,         # Gennadiy Kozar, Nyva Vinnytsya: two days apart
+             1684836477320871710: 5311576,         # Sergiy Onopko, Vorskla: 1973 there, same day, month and club
+             1726871223462576054: 478701,          # Marcel Resitca = Marchel Reshitka, Metalurh Zaporizhzhia
+             2212690908555148427: 5313280,         # Dmytro Pinchuk, Borysfen: no birth date there
+             2676865457592778626: 5316837,         # Oleksandr Zabara, Chornomorets: day and month swapped
+             2773382503747714203: 7900337,         # Alexandr Khvostunov, Chornomorets: 1979 there, same day, month and club
+             2779735567919005558: 5315110,         # Mykhaylo Bardachenko, Borysfen
+             2841243755910315795: 891686,          # Andriy Sapon = Andrej Sapon, Sumy
+             2881014289696193704: 5314914,         # Oleksandr Zgura, Chornomorets
+             2921072633708855169: 5316836,         # Dmytro Yevstafiev, Chornomorets
+             2964437999373565789: 5313351,         # Guwançmuhammet Öwekow = Guvanchmuhamed Ovekov, Arsenal Kyiv
+             3039502800663133990: 5314500,         # Andriy Komaritskiy, Stal Alchevsk: Anatoliy there, same birth date and club
+             3097600423844167465: 478106,          # Florinel Mirea = Florian Mirea, Stal Alchevsk
+             3240923061604892436: 5314849,         # Igor Shevchenko, Sumy: no birth date there
+             3378263449872416054: 5314149,         # Eugene Arbuzov, Dinamo Brest: no birth date there, Tytan Armyansk before in both
+             3783824399659597039: 5314917,         # Yuriy Pankiv, Karpaty
+             70884408543198955: 5316026,           # Moses Andoh, Spartak Ivano-Frankivsk
              1570236231488683360: 3503397,         # Carlos Paulo Cardoso Gomes = Carlos Paulo Gomes, Lousada
              # Poland (2026-12-31): name, day and month and club agree, the year or a letter does not
              192048184740453611: 711117,           # Grzegorz Mielcarski, Amica

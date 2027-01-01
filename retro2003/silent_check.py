@@ -54,6 +54,9 @@ a case found in the game or in the editor in an earlier import; a new case of th
       Italy's day-one save, 2026-12-30)
     - a delete of a club's season the editor refuses: another orde than FM24's row, or a position over 127 (Atlético de Rafaela 2013)
     - a created player without any contract record whom CM 03/04 has at a club: at no club in the game (Sotiris Kyrgiakos, 2026-12-30)
+    - a manager of the port whose job the file does not write, a job without a club (Kvartsyanyi, Mykhaylychenko; Ukraine's first import,
+      2027-01-01)
+    - a club of the divisions marked extinct after the record of its division (Metalurh Zaporizhzhia, Ukraine's day-one save, 2027-01-01)
     - a created player without a birth date: the game leaves him out (Morris Molinari and two others of Italy)
     - career rows at a club FM24 lacks whose name is that of a club of the rosters json: a row without a club in the game (Fermana)
     - an injury proneness other than the source of his birth date gives: FM13's for those born in 1984 or later, FM 2008's for the
@@ -132,7 +135,8 @@ from retro2003.layer.positions import POSITIONS, editor_positions, positions_of_
 from retro2003.layer.lists import merged_lists
 from retro2003.layer.created_legends import created_as_favourites, lost as lost_legends, twice
 from retro2003.layer.clubs import kit_row, kit_value
-from retro2003.layer.refused_edits import refused_edit
+from retro2003.layer.refused_edits import day_deletes_before_clear, refused_edit
+from retro2003.layer.staff_jobs import JOBS, half_jobs, port_managers
 from retro2003.layer.colours import KIT_COLOURS, KITS
 from retro2003.layer.records import PACL_ID, PROP_RE, UID_RE, deleted_persons, fourcc, prop_id
 from retro2003 import fm24_club_history as C24
@@ -547,7 +551,9 @@ def foreign_squads(country: str, squad: typing.Mapping[int, int]) -> dict[int, i
     except FileNotFoundError:
         print("  not checked, squads of another country: save_club_nations.json missing (python -m retro2003.fm24_nations)")
         return {}
-    return {club: n for club, n in squad.items() if n >= FOREIGN_SQUAD and nations.get(str(club), nation) != nation}
+    with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
+        own = {int(c) for clubs in json.load(f)["target"].values() for c in clubs}      # Tavriya (1896): Crimea is a nation of its own in FM24
+    return {club: n for club, n in squad.items() if n >= FOREIGN_SQUAD and club not in own and nations.get(str(club), nation) != nation}
 
 
 def built_elsewhere(country: str) -> dict[str, set[int]]:
@@ -1006,6 +1012,18 @@ def nameless_staff(persons: dict[int, dict[str, str]], names: typing.Container[i
             and u not in names and not any(value(p.get(k)) for k in ("Pfna", "Psna", "Pcna"))]
 
 
+def marked_after_division(records: typing.Iterable[str], clubs: typing.Container[int]) -> list[int]:
+    """The clubs of the divisions that a record marks extinct after the last one of their division: taken back later or not, the division is not
+    written again (Metalurh Zaporizhzhia 1890, whose weakest players were missing in the day-one save of Ukraine's second file, 2027-01-01)."""
+    division, mark = {}, {}
+    for n, r in enumerate(records):
+        head = r[:400]
+        for prop, last in (("Cdvi", division), ("Cext", mark)):
+            if f'property" value="{prop_id(prop)}"' in head and (prop == "Cdvi" or '<boolean id="new_value" value="true"/>' in r):
+                last[int(UID_RE.search(r)[1]) & NONE32] = n
+    return [c for c, n in mark.items() if c in clubs and division.get(c, n) < n]
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -1222,6 +1240,14 @@ def main():
             found["club of another person, today's owner of the id in FM24"].append(f"{who(u)}: {club}")
     for u, team in at_reserve_teams(records, roster).items():
         found["contract at a reserve team without a division"].append(f"{who(u)}: {team}")
+    found["club marked extinct after its division: out of the league"] += [
+        f"club {c}" for c in marked_after_division(records, {int(c) for clubs in roster["target"].values() for c in clubs})]
+    no_job, no_club = half_jobs(records)
+    managers = port_managers(country) if no_job else set()
+    found["manager or president without a job: an assistant in the game"] += [f"{who(u)}: club {c}" for u, c in no_job.items()
+                                                                              if u in managers or u // MULT in JOBS]
+    found["job without a club: the editor refuses it"] += [who(u) for u in no_club]
+    found["day in club / nation deleted before the list's clear"] += [who(int(UID_RE.search(records[n])[1])) for n in day_deletes_before_clear(records)]
     for u in players_as_staff(records):
         found["player written as staff"].append(who(u))
     for c, years in CH.left(country, records, CH.installed_rows()).items():
