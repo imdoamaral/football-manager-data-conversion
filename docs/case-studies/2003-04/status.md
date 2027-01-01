@@ -118,7 +118,8 @@ Three failed changes, the expected ones (retired numbers of Pogoń and Piast). N
 Left out: 16 more missing players of CM 03/04 with 20 attributes only in FM 2008 or FM13.
 17 persons at Polish clubs are still in files split before (Brazil 13, Argentina 2, Germany and Russia 1 each): split those countries again before their next import, or they are in two files.
 
-**Mexico: built, waiting for the first import (user, 2027-01-01; log, end).** `mexico_fm24_delivered_2027-01-01_v2.xml` (97,342 records, `--balance-players`; 13 players of CM 03/04, 26 young ones and the criterion of trust; the first file, 93,007, is kept), person and club checks 0.
+**Mexico: imported, day-one save compared (user, 2027-01-01; log, end).** Imported: `mexico_fm24_delivered_2027-01-01_v2.xml` (97,342 records, `--balance-players`; 13 players of CM 03/04, 26 young ones and the criterion of trust; the first file, 93,007, is kept), person and club checks 0.
+Two failed changes, the expected ones (retired numbers 26 and 28 of Monterrey). Nobody missing in the game. Waiting for the next import: the transfer values and weekly wages of the nation (`references._bands`; log, end).
 Divisions approved by the user (2027-01-01; `rosters/mexico.json`, 18 / 15 / 18 + 18; the season had 20 / 20 and zones). Leftovers: 33 clubs with fewer than 18 players, 31 of them in the third level; in the second Tigrillos Coapa 0 and Cruz Azul Oaxaca 13, no goalkeeper; 22 players with a high PA and few attributes; careers that sources contradict (`silent_check`); captain of Pumas only; the club of 2003/04 of 22 young players without a source for the year.
 Left out: 390 missing players of CM 03/04 without attributes in any source.
 116 persons at Mexican clubs are still in files split before (Argentina 68, Brazil 37, Spain 9, the Netherlands 2): split those countries again before their next import, or they are in two files.

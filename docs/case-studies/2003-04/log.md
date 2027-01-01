@@ -2220,3 +2220,7 @@ FM 2008 row of the open items, as it was:
   - Corrected (`references._bands`), and the search kept to the last 600 bytes of the record: nation 160 took another's values. The values read before for the built countries are the same; tests in `tests/test_nation_values.py`. All 32 changes name the stored value. In no XML yet.
   - Norway, Poland and Sweden: the FM19 original changes nothing there. Turkey's 0 in the three highest bands is the FM19 original's; FM24 writes empty bands so in other nations.
   - Seen, not touched: 5 wage changes of Russia and 2 of Turkey come from the port itself (version 2773, table type 9) and name values FM24 does not have (Russia, band 9: 3,654, stored 2,458).
+- Mexico imported, day-one save (user, 2027-01-01): `mexico_fm24_delivered_2027-01-01_v2.xml`, two failed changes in the Clubs tab, none told of in the Persons tab.
+  - Retired numbers of Monterrey: 26 (Suazo) and 28 (Arellano). Deletes without the honoree, as Pogoń's: they fail after the import, when FM24 still has him, and are written to pass after the merge (`retired_number_deletes`). Not seen in the merged database yet.
+  - Day-one save against the file: 1,074 persons, missing 0, duplicates 0, deleted present 0; positions of 894 players and the fields of 994, 0 differences; second nations 19, lists 21 of 21.
+    Six more players are in the save only as stubs (type 5), without positions to compare: three without a club, three at clubs outside the four divisions (51066844, 975911).
