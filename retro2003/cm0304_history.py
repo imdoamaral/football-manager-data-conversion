@@ -28,7 +28,18 @@ from retro2003.layer.identity import fm08_names
 MULT = 2 ** 32 + 1
 # pairs read by hand, the full name written in another way than in CM 03/04 (Portugal, 2026-12-29): birth date, common name and club agree
 CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Santos = Hugo Santos, Olivais e Moscavide
-             1570236231488683360: 3503397}         # Carlos Paulo Cardoso Gomes = Carlos Paulo Gomes, Lousada
+             1570236231488683360: 3503397,         # Carlos Paulo Cardoso Gomes = Carlos Paulo Gomes, Lousada
+             # Poland (2026-12-31): name, day and month and club agree, the year or a letter does not
+             192048184740453611: 711117,           # Grzegorz Mielcarski, Amica
+             356073071674039433: 712359,           # Dondu Avaa, Wisła Płock
+             527840715197431681: 710589,           # Andrzej Dziuba, Radomsko: born in 1984 there, with a career from 2000 on
+             1611293477433556864: 710587,          # Rafal Dopierala, Radomsko
+             1821957779306627066: 711145,          # Dawid Skrzypek, Zagłębie Sosnowiec
+             1885665600436870209: 3601550,         # Aaran Lines, Ruch
+             1906558851100351696: 711327,          # Waldemar Grzanska = Grzanka, Pogoń
+             2722225461902351726: 711463,          # Sebastian Gorzad, Górnik Polkowice
+             2858037967095906224: 714177,          # Miroslaw Stasiak, Stasiak Opoczno
+             3857705465097395504: 710402}          # Piotr Soczewka, Górnik Łęczna
 
 
 def pairs(persons, cm, known, base=frozenset()):
@@ -47,7 +58,7 @@ def pairs(persons, cm, known, base=frozenset()):
         day = dob.isoformat()
         for i in known.get(u, ()):
             v = cm.get(i)
-            if v and v["birth"] and (X.names_agree((f, s, c), v["names"]) and abs(int(v["birth"][:4]) - dob.year) <= 1
+            if v and v["birth"] and (CONFIRMED.get(u) == i or X.names_agree((f, s, c), v["names"]) and abs(int(v["birth"][:4]) - dob.year) <= 1
                                      or v["birth"] == day and X.words(f, s, c) & X.words(*v["names"])):
                 hit[u] = i, "id of the FM 2008 / FM13 pair"
                 break
@@ -82,10 +93,10 @@ def main():
     base = {int(k) * MULT for k in fm08_names(country)}
     hit, career = pairs(persons, F.cm_players(), known, base), P.careers()
     clubs = set(json.load(open(DB.src("fm24_club_ids.json"), encoding="utf-8")))
-    clubs = {int(c) for c in clubs}
+    clubs, ids = {int(c) for c in clubs}, P.fm24_club_ids(country)
     out, stats, absent = {}, collections.Counter(), collections.Counter()
     for u, (i, how) in hit.items():
-        rows = career(i)
+        rows = P.in_fm24_ids(career(i), ids)
         for r in rows:
             absent[r["Ttea"]] += r["Ttea"] not in clubs
         rows = [r for r in rows if r["Ttea"] in clubs]         # a club FM24 lacks: the editor refuses the row

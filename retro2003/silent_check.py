@@ -59,6 +59,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - an injury proneness other than the source of his birth date gives: FM13's for those born in 1984 or later, FM 2008's for the
       others (Andrew Davies: the rule had used the wrong birth date, corrected later in the build)
     - the port's "duplicate person" operation, which the editor runs (the second Luis Enrique)
+    - a person whom the list of a country adds under another id: two in the game (Emmanuel Olisadebe, Poland and Greece, 2026-12-31)
     - a person with records in the built file of another country too: the last import wins (Joãozinho, whom Spain's file deleted and
       Brazil's completes)
     - two created persons with one high half of the id, in this file (Verza) or in the files of two countries (Paul Scally)
@@ -90,6 +91,7 @@ Usage:
         writes output/2003/fm24/<country>_silent_check.md
 """
 import collections
+import csv
 import datetime
 import glob
 import json
@@ -796,6 +798,30 @@ def same_common_name(persons: dict[int, dict[str, str]]) -> list[tuple[str, str,
             if len({full for _, full in who}) > 1 and frozenset(u for u, _ in who) not in TWO_PERSONS]
 
 
+def added_by_lists() -> dict[tuple[str, str], list[tuple[str, int]]]:
+    """{(name, real birth date): [(country, id)]} of the players the countries' lists add (cm0304_players, young_players)."""
+    out = collections.defaultdict(list)
+    for folder in ("cm0304_players", "young_players"):
+        for path in sorted(glob.glob(DB.ref(folder, "*.csv"))):
+            with open(path, encoding="utf-8", newline="") as f:
+                for row in csv.DictReader(f):
+                    out[norm(row["person"]), row["birth"]].append((os.path.basename(path)[:-4], int(next(iter(row.values())))))
+    return out
+
+
+def added_under_another_id(persons: dict[int, dict[str, str]], lists: dict[tuple[str, str], list[tuple[str, int]]]) -> list[tuple[int, str, int]]:
+    """(person, country, id) of those a country's list adds under another id: Emmanuel Olisadebe was in Poland's file without a contract, by
+    his nationality, and in Greece's at Panathinaikos (710487; Poland, 2026-12-31). He goes to split_fm_xml.ADDED_UNDER_ANOTHER_ID."""
+    res = []
+    for u, p in persons.items():
+        day = re.findall(r"\d+", value(p.get("Pdob"), r'id="new_value" (day="\d+" month="\d+" year="\d+")') or "")
+        if day:
+            name = norm(" ".join(filter(None, (value(p.get("Pfna")), value(p.get("Psna"))))))
+            real = f"{int(day[2]) - FILE_YEARS}-{int(day[1]):02d}-{int(day[0]):02d}"
+            res += [(u, country, i) for country, i in lists.get((name, real), ()) if u != i * MULT]
+    return res
+
+
 def left_extinct(records: list[str], clubs: set[int], extinct: set[int]) -> set[int]:
     """The clubs of the divisions that FM24 has as extinct and whose last record does not say otherwise."""
     last = {}
@@ -1101,6 +1127,7 @@ def main():
     found["base player created again without a nationality"] += [f"{who(u)} ({u // MULT})" for u in without_nationality(records, persons)]
     with open(DB.src("save_nationality.json"), encoding="utf-8") as f:
         found["nationality is not FM24's, to look at"] += [f"{who(u)} ({u}): {n}, FM24 {own}" for u, n, own in other_nationality(persons, json.load(f))]
+    found["added by a country's list under another id"] += [f"{who(u)} ({u}): {c} {i}" for u, c, i in added_under_another_id(persons, added_by_lists())]
     for name, day, uids in same_common_name(persons):
         found["same common name and birth date"].append(f"{name}, {day}: {', '.join(map(str, uids))}")
     for (full, _), uids in born.items():

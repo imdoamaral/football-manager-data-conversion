@@ -81,6 +81,18 @@ def names_of(person: str, names: tuple[str | None, ...]) -> tuple[str | None, ..
     return (surname, first, common) if first and surname and person.startswith(f"{surname} {first}") else None
 
 
+def fm24_club_ids(country: str) -> dict[int, int]:
+    """{club id of CM 03/04: the id FM24 has the club by} (rosters json "cm_successor"), only for data read from CM 03/04: the id may be another
+    club's since then (129564: Stasiak Opoczno in CM 03/04, KSZO Ostrowiec in every later game; Poland, 2026-12-31)."""
+    with open(DB.ref("rosters", f"{country}.json"), encoding="utf-8") as f:
+        return {int(a): int(b) for a, b in (json.load(f).get("cm_successor") or {}).items()}
+
+
+def in_fm24_ids(rows: list[dict], ids: dict[int, int]) -> list[dict]:
+    """A career's rows under FM24's club ids."""
+    return [{**r, "Ttea": ids.get(r["Ttea"], r["Ttea"])} for r in rows]
+
+
 def main():
     country = sys.argv[1].lower()
     with open(DB.ref("cm0304_players", f"{country}.csv"), encoding="utf-8") as f:
@@ -90,7 +102,7 @@ def main():
         home = json.load(f)["nation"]
     p, names, career, nations = load("people_db.dat"), name_tables(server), careers(), nation_ids(server)
     at = persons_at(p, names)
-    out, stats = [], collections.Counter()
+    out, stats, ids = [], collections.Counter(), fm24_club_ids(country)
     for w in wanted:
         uid = int(w["cm_id"])
         v = decode(p, *at[uid], names, TABLES) if uid in at else None
@@ -99,7 +111,7 @@ def main():
         if not names_right or v["birth"].isoformat() != w["birth"]:
             raise SystemExit(f"{uid} {w['person']} {w['birth']}: the database has {full} {v and v['birth']}")
         v["names"] = names_right
-        rec = records(uid, int(w["club"]), v, career(uid), nations, home)
+        rec = records(uid, int(w["club"]), v, in_fm24_ids(career(uid), ids), nations, home)
         out += rec
         stats["players"] += 1
         stats["records"] += len(rec)

@@ -3,7 +3,7 @@
 Current state and open items of the 2003/04 work. Dated findings and decisions go to the end of [log.md](log.md).
 Keep this page short: update the state, move finished items to the log. Steps of a country: [new_country.md](new_country.md).
 
-**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium (below). `python -m retro2003.fm24_layer <country>` →
+**Countries built:** Italy (pilot), Spain, Brazil, England, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland (below). `python -m retro2003.fm24_layer <country>` →
 `output/2003/fm24/<country>_fm24_final.xml`.
 
 **Italy: imported, merged, day-one save compared with the file (user, 2026-12-26; only Serie A and B loaded).** Kept as
@@ -37,7 +37,7 @@ Known leftovers: Peter Sørensen (PA 140, 16 attributes), David Sall's left foot
 **Corrected in the code (2026-12-30), in each country's next build: nationality of players in the files of Portugal (20), Argentina (36), England (2) and France (1)**, all imported already: created again without their nation, and the merge gives another (Quesnel is Portuguese). Cause corrected in the readers
 (log, 2026-12-29); each country needs its readers and its build again, then a new import. Portugal and England wait for a new split anyway.
 
-**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway, the Netherlands and Belgium (user, 2026-12-31); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
+**Careers by one criterion of trust: adopted for Denmark (user, 2026-12-29) and Greece, Scotland and Turkey (user, 2026-12-30), Russia, Norway, the Netherlands, Belgium and Poland (user, 2026-12-31); the other countries stay as they are.** `layer/career_trust.py`, chosen by `one_career.PILOT`; the rule in [merge_rules.md](merge_rules.md), the numbers at the end of
 the log. The version with the years corrected is right in Greece's day-one save (1,017 careers of 1,017); Denmark's import is pending.
 **Table of pairs** (`retro2003/pairs.py`): built for Denmark and only compared; the build takes the readers' pairs, with the 15 of the table it lacked confirmed in `fm13_matches/denmark.csv`. OPEN: whether it takes their place.
 
@@ -110,6 +110,15 @@ Divisions approved by the user (2026-12-31; `rosters/belgium.json`, 16 / 16 / 18
 Leftovers: 70 clubs with fewer than 18 players, one of them in the second level (Heusden-Zolder 17), the others below (the port has squads for about 36 clubs); 42 with some players and no goalkeeper, all below the second level; Godwin Okpara (PA 145, 12 attributes); Kurt Van De Paar without a contract;
 four players of CM 03/04 whose nationality is another in FM24 (Mateso, Houzé, Öcak, Malki: CM 03/04's kept); careers that sources contradict (`silent_check`); Antwerp's U23 without its main club (the port's).
 82 persons at Belgian clubs are still in files split before (France 39, Brazil 10, Spain 7, Norway 6, the Netherlands 5, Denmark 3, Argentina, Germany, Italy, Sweden and Turkey 2 each, Greece and Russia 1): split those countries again before their next import, or they are in two files.
+
+**Poland: imported, day-one save compared (user, 2027-01-01; log, end).** Imported: `poland_fm24_delivered_2026-12-31_v2.xml` (138,681 records, `--balance-players`; 86 players of CM 03/04, Maciej Rybus and the criterion of trust, user, 2026-12-31; the first file, 128,870, is kept), person and club checks 0.
+Divisions approved by the user (2026-12-31; `rosters/poland.json`, 18 / 18 / 18 / 18 x 4; the season had 14 / 18 / four groups): KSZO, Szczakowianka, Ruch and Zagłębie Lubin fill the Ekstraklasa; Pogoń Szczecin, Korona and Zagłębie Sosnowiec, one level up in the port, go back to where they played.
+Leftovers: 91 clubs with fewer than 18 players, three of them in the second level (Stal Stalowa Wola 1, Hetman Zamość 4, Ruch Radzionków 13); 42 with some players and no goalkeeper; careers that sources contradict (`silent_check`); no captain (no source found); Rybus' club of 2003/04 without a source (Pelikan, his first, from 2004).
+Three failed changes, the expected ones (retired numbers of Pogoń and Piast). Not in the game: Maciej Nalepa (Karpaty Lviv, league not loaded) and Rafał Skórski (Hutnik Kraków, fourth level). No correction waits for a next import.
+Left out: 16 more missing players of CM 03/04 with 20 attributes only in FM 2008 or FM13.
+17 persons at Polish clubs are still in files split before (Brazil 13, Argentina 2, Germany and Russia 1 each): split those countries again before their next import, or they are in two files.
+
+**Żewłakow (3202046, Belgium), pair with FM13 lost:** his row of `fm13_matches/belgium.csv` has the plain id, which the reader left out without a word until 2026-12-31. Corrected in the code; his FM13 data enter when Belgium's readers run again.
 
 **Club colours with red and blue exchanged, corrected in the code (2026-12-31; log, end), in each country's next build:** Brazil (62 records, Flamengo among them), Scotland, Sweden, Turkey, Denmark, France; the seats of two or three stadiums and a cup's colour in England, Italy and Spain.
 

@@ -74,7 +74,7 @@ CLUB_NATIONS, NATIONALITIES = "src/save_club_nations.json", "src/save_nationalit
 DOB = "src/{c}_original_dob.json"         # written by the build for the readers of the built file
 
 STEPS = (
-    Step("retro2003.cm0304_reader", "{c}", (CM_PLAYERS, NATION), ("src/{c}_cm0304.xml",), only_with=CM_PLAYERS),
+    Step("retro2003.cm0304_reader", "{c}", (CM_PLAYERS, NATION, ROSTER), ("src/{c}_cm0304.xml",), only_with=CM_PLAYERS),
     Step("retro2003.young_reader", "{c}", (YOUNG, NATION), ("src/{c}_young.xml",), unjudged=(CLUB_IDS,), only_with=YOUNG),
     Step("retro2003.fm19_save_reader", "", ("VALIDATION_SAVE", "VALIDATION_XML"), (FM19, "src/fm19_history_blocks.json")),
     Step("retro2003.fm24_nations", "", (FM19,), (CLUB_NATIONS, NATIONALITIES)),
@@ -105,7 +105,7 @@ STEPS = (
     Step("retro2003.fm23_clubs", "", ("SAVE", "src/*_fm13.json", "src/*_fm08.json", "src/*_fm24_identity.json"), ("src/fm23_clubs.json",),
          optional=("ref/cm0304_players/*.csv", "ref/young_players/*.csv")),
     Step("retro2003.fm24_club_relations", "--fm13 {c}", (RELATIONS, LEGENDS), ("src/{c}_fm13_careers.json",)),
-    Step("retro2003.cm0304_history", "{c}", (FM13, FM08, IDENTITY, FM23, NAMES08), ("src/{c}_cm0304_history.json",), unjudged=(FINAL, DOB, CLUB_IDS)),
+    Step("retro2003.cm0304_history", "{c}", (FM13, FM08, IDENTITY, FM23, NAMES08, ROSTER), ("src/{c}_cm0304_history.json",), unjudged=(FINAL, DOB, CLUB_IDS)),
     Step("retro2003.cm0304_clubs", "{c}", (CLUBS, ROSTER), ("src/{c}_cm0304_clubs.json",), only_with=CLUBS),
     # compared with the present pairs only (pilot of Denmark, 2026-12-29); the build does not read it. Also the dumps of the games in src/save_cache/
     Step("retro2003.pairs", "{c}", (XML, FM13, FM08, "src/{c}_cm0304_history.json", "src/fm19_fm23_match.json"),

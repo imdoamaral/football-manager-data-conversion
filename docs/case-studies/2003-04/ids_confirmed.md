@@ -324,6 +324,24 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *Name, nation and clubs in FM24's own database (`check_ids`, 2026-12-31), not seen in the editor yet.*
 
+## Competitions — Poland
+| Competition | ID | Level |
+|---|---|---|
+| PKO Bank Polski Ekstraklasa | 129558 | 1 |
+| Polish First Division | 129559 | 2 |
+| Polish Second Division | 162504 | 3 |
+| Polish Third Division Group 1 / 2 / 3 / 4 | 96116933 / 96116934 / 96116935 / 96116936 | 4 |
+| Polish Third Division (generic) | 129560 | 4 |
+| Polish Fourth Division (generic) | 96056824 | 5 |
+| Polish Second Division Northeastern / Northwestern / Southern / Southeastern Group | 96055459 / 96055477 / 96055498 / 96055516 | 3 in 2003/04 |
+| Polish Second Division West / East Group | 96004088 / 96004089 | histories |
+| Polish First Division West / East / South / North Group | 96041163 / 96041164 / 96041204 / 96041205 | histories |
+| Polish FA Cup | 129562 | cup |
+| Polish Super Cup | 130937 | cup |
+| Polish League Cup | 129561 | cup |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2026-12-31), not seen in the editor yet.*
+
 ## Competitions — Belgium
 | Competition | ID | Level |
 |---|---|---|

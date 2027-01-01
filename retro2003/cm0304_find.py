@@ -251,9 +251,11 @@ def main():
                 ours[u] = chain[v["club"]]
     for u, c in ours.items():
         votes[our_club[u]][c] += 1
-    successor = {}
+    successor = P.fm24_club_ids(country)
     for c, n in votes.items():
         old, best = n.most_common(1)[0]
+        if old in successor:
+            continue
         good = best >= 5 and best >= 0.6 * sum(n.values()) and old not in clubs
         print(f"club {c} {rosters['names'].get(str(c), '')}: CM 03/04 {old}, {best} of {sum(n.values())} players", "" if good else "- not used")
         if good:

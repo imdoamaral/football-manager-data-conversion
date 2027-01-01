@@ -19,6 +19,12 @@
   {"ids": [218, 6600031], "name": "Germinal Ekeren / Germinal Beerschot", "evidence": "15 seasons of 3 players, CM 03/04 against FM 2008 and FM13 (Belgium, 2026-12-31) with 10 games or more"},
   {"ids": [527945, 18039019], "name": "ACS / RACS Couillet", "evidence": "7 seasons of 5 players, FM 2008 and FM13 with 10 games or more"},
   {"ids": [254, 200043], "name": "RFC Liège", "evidence": "6 seasons of 2 players, CM 03/04 against FM 2008 and FM13 with 10 games or more"},
-  {"ids": [8157175, 269], "name": "Lommel United / KFC Lommelse SK", "evidence": "4 seasons of one player, CM 03/04 and FM 2008 against FM13 with 10 games or more"}
+  {"ids": [8157175, 269], "name": "Lommel United / KFC Lommelse SK", "evidence": "4 seasons of one player, CM 03/04 and FM 2008 against FM13 with 10 games or more"},
+  {"ids": [1465, 96021840], "name": "Stomil Olsztyn (OKS 1945)", "evidence": "28 seasons of 21 players with 10 games or more, CM 03/04 and FM 2008 against FM13 (Poland, 2026-12-31)"},
+  {"ids": [710001, 96031411], "name": "Aluminium Konin / Górnik Konin", "evidence": "5 seasons of 5 players with 10 games or more, CM 03/04 and FM 2008 against FM13"},
+  {"ids": [129584, 96056361], "name": "Górnik Polkowice / KS Polkowice", "evidence": "3 seasons of 3 players with 10 games or more, CM 03/04 against FM 2008 and FM13"},
+  {"ids": [710021, 54003066], "name": "Piotrcovia, under the id of Concordia Piotrków in CM 03/04 and FM 2008", "evidence": "5 seasons of 5 players: FM 2008 has at the old id what the port has at the new one; 18 more of the port are CM 03/04's of the old id"},
+  {"ids": [129564, 54003065], "name": "Stasiak Opoczno, under the id of KSZO in CM 03/04 and FM 2008", "evidence": "two clubs (KSZO is 1467 in CM 03/04), but FM 2008 gives Stasiak's seasons to the id that is KSZO's from then on: 4 seasons of 4 players beside the port's, 36 of the port right at 54003065"},
+  {"ids": [158, 16023768], "name": "Salzburg (Red Bull Salzburg / SV Austria Salzburg)", "evidence": "97 seasons with 10 games or more, CM 03/04 against FM13, 151 of 52 players in all; 124 in FM 2008 (found in Zbigniew Szewczyk, Górnik Polkowice: Poland, 2026-12-31)"}
  ]
 }

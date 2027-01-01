@@ -1,6 +1,6 @@
 # Competition ids to confirm in the editor
 
-The 27 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
+The 26 countries of [Championship Manager 03/04](leagues.md) without competition ids yet. Read from the data on 2026-12-27 (`python -m retro2003.competition_ids
 <country>` lists every division): the id and name are FM24's own; "Clubs 2003/04" = clubs the source moves to this division, "Clubs FM24" = clubs in it in FM24's
 installed database. **Not confirmed**: mark a row "yes" when the editor shows the same id. The confirmed ones go to `COMP_NATION` in `fmretro/nations.py` and to
 [ids_confirmed.md](ids_confirmed.md); from then on the country has a file of its own.
@@ -55,7 +55,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 | northern_ireland | 130023 | Sports Direct Premiership | 12 | 12 |  |
 |  | 130024 | Playr-Fit Championship | 3 | 12 |  |
 |  | 147023 | Playr-Fit Premier Intermediate League | 1 | 14 |  |
-| poland | 129559 | Polish First Division | 18 | 18 |  |
 |  | 129558 | PKO Bank Polski Ekstraklasa | 16 | 18 |  |
 |  | 162504 | Polish Second Division | 11 | 18 |  |
 |  | 96116934 | Polish Third Division Group 2 | 10 | 18 |  |

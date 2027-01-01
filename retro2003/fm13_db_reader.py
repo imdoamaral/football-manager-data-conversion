@@ -39,8 +39,11 @@ NOT_SAME = {(96125682231712957, 6703243),         # Roberto Gomez Lopez (815002 
 FILE_SHIFT = 20                                   # file birth dates = real + 20 years (2003/04 as 2023/24)
 
 
+LETTERS = str.maketrans("ıłŁ", "ilL")            # no accent to take off: NFKD leaves them and ASCII drops them (Kryszałowicz = "kryszaowicz"; Poland, 2026-12-31)
+
+
 def norm(s):
-    return re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", (s or "").replace("ı", "i")).encode("ascii", "ignore").decode().lower()).strip()
+    return re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", (s or "").translate(LETTERS)).encode("ascii", "ignore").decode().lower()).strip()
 
 
 def whole_names(first, sur, common):
@@ -163,15 +166,20 @@ def rows_by_hand(country: str) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
+def file_uid(uid: str) -> int:
+    """The uid of the records: the table may have a base person's plain id (Michał Żewłakow 3202046, left out without a word; Belgium, 2026-12-31)."""
+    return int(uid) if int(uid) >= 2 ** 32 else int(uid) * MULT
+
+
 def confirmed_matches(country: str) -> dict[int, int]:
     """{file uid: FM13 id} of the pairs confirmed one by one (reference/2003/fm13_matches/<country>.csv)."""
-    return {int(r["uid"]): int(r["fm13_id"]) for r in rows_by_hand(country) if r["fm13_id"]}
+    return {file_uid(r["uid"]): int(r["fm13_id"]) for r in rows_by_hand(country) if r["fm13_id"]}
 
 
 def refused_matches(country: str) -> set[int]:
     """File uids without a person in FM13: Sergey Lobanov and Fernando Martinez had the birth date, the positions and the personality of
     another one born in the same year (Russia, 2026-12-31)."""
-    return {int(r["uid"]) for r in rows_by_hand(country) if not r["fm13_id"]}
+    return {file_uid(r["uid"]) for r in rows_by_hand(country) if not r["fm13_id"]}
 
 
 def write_review(country, review, fps, p13):

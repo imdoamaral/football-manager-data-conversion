@@ -298,6 +298,23 @@ SAME_PERSON = {
     3201358: 1305233347711385347,               # Jan Huygens, Roeselare
     572057510797278742: 3201512,                # Peter Ballette = Balette, coach of Heusden-Zolder
     2366516588275211770: 3219145326764653978,   # Daan Van Gyseghem = Van Gijsegem, Mouscron: kept = the birth date of the other games
+    # Poland, before its first import (2026-12-31): base ids without a name and the port's re-creation, as Norway's
+    710420: 898877442340732440,                 # Tomasz Dawidowski, Amica
+    713407: 1395762848765099622,                # Dickson Choto, Legia
+    713281: 3385023676854738163,                # Andrzej Niedzielan, Groclin
+    711486: 2949407142845922845,                # Maciej Michniewicz, Polonia Warszawa
+    711386: 129161909249556069,                 # Maciej Nuckowski, Polonia Warszawa
+    6001651: 8035911582662475,                  # Dawid Banaczek, Widzew
+    96025413: 3136323200444841890,              # Adam Piekutowski, Wisła Kraków
+    2000040529: 4146739210588831652,            # Artur Januszewski, Wisła Płock
+    711488: 1839790689678048798,                # Andrzej Szczypkowski, Zagłębie Lubin
+    710136: 1004690305344388631,                # Olgierd Moskalewicz, Pogoń Szczecin
+    714602: 578296002420981352,                 # Adrian Sikora, Górnik Zabrze
+    710883: 4143286765552451099,                # Tomasz Prasnal, Górnik Łęczna
+    711538: 3934407894469230111,                # Mariusz Mowlik, Lech
+    713855: 3384056952732827168,                # Wojciech Szala, Legia
+    710501: 2363126626425028673,                # Dariusz Kubicki, coach of Legia
+    710962: 1127773897565191708,                # Edward Cecot, Ruch
 }
 
 

@@ -315,6 +315,11 @@ unassigned = sorted(u for u in person_changed if u not in uid_nation and u not i
 with open(os.path.join(output_dir, "unassigned_persons.txt"), "w", encoding="utf-8") as f:
     f.write("\n".join(unassigned))
 
+# Persons of the source whom a country's list adds under another id (silent_check finds them): in no file, as the source's records of any added player
+ADDED_UNDER_ANOTHER_ID = {"3014401426940402928"}      # Emmanuel Olisadebe without a contract, by nationality in Poland's file; 710487 in Greece's list (2026-12-31)
+for uid in ADDED_UNDER_ANOTHER_ID & set(uid_nation):
+    uid_nation[uid] = "added by a country's list"
+
 target_person_uids = frozenset(u for u, owner in uid_nation.items() if owner == TARGET)
 unowned = [u for u in person_changed if u not in uid_nation and u not in person_deleted]
 print(f"  owners: {by_club:,} by club, {by_old_club:,} deleted persons by their old club, {by_save_nationality:,} by FM24's nationality, rest "

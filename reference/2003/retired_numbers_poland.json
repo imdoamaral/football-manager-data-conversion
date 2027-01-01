@@ -1,0 +1,40 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers poland), those not valid in 2003/04 (user 2026-12-25 rule), read 2026-12-31: the honoree was active in 2003 or came later, by his birth date and career in FM13 / FM 2008 / CM 03/04. The club is his (the reader gives a few neighbours): Pogon Szczecin, Piast Gliwice, Rakow. Left: every number 12 (the supporters) and the rows without an honoree, no source for the year (Pogon 5, Piast 8 among them).",
+ "_whole_lists": [
+  "722115"
+ ],
+ "1459": [
+  {
+   "rsnp": 231936935641743722,
+   "rsnn": 9,
+   "rsnr": 4,
+   "honoree": "Adam Frączczak",
+   "why": "born in 1987"
+  },
+  {
+   "rsnp": 3050010896422392,
+   "rsnn": 78,
+   "rsnr": 2,
+   "honoree": "Olgierd Moskalewicz",
+   "why": "still played in 2007/08"
+  }
+ ],
+ "714209": [
+  {
+   "rsnp": 288033288759495872,
+   "rsnn": 21,
+   "rsnr": 2,
+   "honoree": "Gerard Badía",
+   "why": "born in 1989"
+  }
+ ],
+ "722115": [
+  {
+   "rsnp": 231945864878754185,
+   "rsnn": 13,
+   "rsnr": 2,
+   "honoree": "Piotr Malinowski",
+   "why": "born in 1984, first season 2002/03"
+  }
+ ]
+}

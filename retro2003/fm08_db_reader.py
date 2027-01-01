@@ -178,7 +178,15 @@ CONFIRMED = {3810701665134493203: 308379,
              3128440629699968493: 6601338,        # Marco Nijs = Nys, Denderleeuw
              3476891485338238117: 8152531,        # Sishuba Asanda, Antwerp
              3797326668736658703: 664,            # Emmanuel Godfroid
-             4102157097867058609: 8159322}        # Sébastien Dutho = Duthoo, Eupen
+             4102157097867058609: 8159322,        # Sébastien Dutho = Duthoo, Eupen
+             # Poland (2026-12-31): the table of pairs read by hand, as Belgium's
+             739415816425226072: 710913,          # Marcin Klaczka, Podbeskidzie
+             1283161738410508352: 721608,         # Przemyslaw Ludzinski, Amica
+             1656675356011568240: 14944,          # Radoslaw Gilewicz, Austria Wien
+             2172684465100603275: 711523,         # Krzysztof Smolinski, Radomsko
+             2364755716110335973: 717418,         # Lukasz Piwowarczyk, Korona
+             356073071674039433: 712359,          # Dondu Avaa, Wisła Płock: FM13 has the same career under another name and birth date
+             802251127834189167: 714988}          # Bartlomiej Jamroz, Tłoki Gorzyce: the same day and month
 FULL = 30                                         # of the 36 outfield attributes: a full record
 
 
