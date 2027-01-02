@@ -514,3 +514,13 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 | Second Division Pro B | 2000048846 |
 
 (2026-12-05: the Segunda B5 and Second Division Pro ids were written with an extra zero (20000032789…); the corrected ids are in the MASTER (B5: Cdvi rows) and all four are in the FM21 save's competition table.)
+
+## Competitions — Israel
+The ids are those of FM24's own database (divisions and club histories), 2027-01-02; the user has not seen them in the editor.
+
+| Competition | ID |
+|---|---|
+| Israeli Premier League | 7860000 |
+| Israeli National League | 7860001 |
+| Israeli A League North Division | 42016163 |
+| Israeli A League South Division | 42016164 |

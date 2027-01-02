@@ -43,7 +43,7 @@ ACHIEVEMENTS_CLEARED = {6701096,      # Reina: two of the port's deletes fail, s
 
 # Presidents / chairmen, managing directors, directors: no signing date, release clause or contract expiry
 BOARD_JOBS = {"1", "2", "38"}
-BOARD_PERSONS = {43272272, 703173}      # Vino, Cellino: directors of FM24, the file writes no job
+BOARD_PERSONS = {43272272, 703173, 7861434}      # Vino, Cellino, Asher Alon (Israel, 2027-01-02): refused, the file writes no job
 
 
 def empty_db_deleted() -> set[int]:

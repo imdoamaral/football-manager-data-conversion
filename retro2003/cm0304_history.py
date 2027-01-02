@@ -28,6 +28,13 @@ from retro2003.layer.identity import fm08_names
 MULT = 2 ** 32 + 1
 # pairs read by hand, the full name written in another way than in CM 03/04 (Portugal, 2026-12-29): birth date, common name and club agree
 CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Santos = Hugo Santos, Olivais e Moscavide
+             # Israel (2027-01-02): the table of pairs read by hand; the port's spelling of a Hebrew name, or a day / month / year apart
+             3413399048310660352: 116559,          # Jan Telesnikov, Ashdod: Talesnikov there, 1972-02-11; 1972-12-11 here
+             1496289384414485594: 116572,          # Itzik Kornfein, 1971-09-24: level 2, names and birth date in cm0304, fm08, fm13
+             2052034272498719954: 5686052,         # Ishmael Addo, 1978-07-30: level 4, names; birth date near: 1982-07-30
+             2808020607620783356: 5370511,         # Emmanuel Pappoe, 1981-03-03: level 2, names and birth date in cm0304, fm08, fm13
+             2921458218606165190: 128391,          # Baruch Dego, 1982-03-28: level 4, names; birth date near: 1981-03-26
+             3538404157362060957: 2008543,         # Moshe Glam, 1968-12-28: level 2, names and birth date in cm0304
              # Japan (2027-01-01): the table of pairs read by hand; the same club or date, the Japanese name written in another way (Homma / Honma, Otsuka / Ohtsuka)
              13064055479238205: 775134,            # Isao Homma, Albirex Niigata: Isao Honma there
              242273145668140673: 776482,           # Kazuyuki Otsuka, Avispa Fukuoka: Kazuyuki Ohtsuka there

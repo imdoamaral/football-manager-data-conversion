@@ -37,10 +37,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 | indonesia | 41004312 | Indonesian League One | 0 | 18 |  |
 | ireland | 129372 | Irish Premier Division | 10 | 10 |  |
 |  | 129373 | Irish First Division | 7 | 10 |  |
-| israel | 7860001 | Israeli National League | 16 | 16 |  |
-|  | 7860000 | Israeli Premier League | 13 | 14 |  |
-|  | 42016163 | Israeli A League North Division | 5 | 16 |  |
-|  | 42016164 | Israeli A League South Division | 4 | 16 |  |
 | malaysia | 5624536 | Malaysian Super League | 0 | 14 |  |
 | northern_ireland | 130023 | Sports Direct Premiership | 12 | 12 |  |
 |  | 130024 | Playr-Fit Championship | 3 | 12 |  |

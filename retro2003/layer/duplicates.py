@@ -327,6 +327,12 @@ SAME_PERSON = {
     5750160: 1915386443,                        # Nikola Žigić: kept = the one with the creation, the career and the real dates
     # Finland, before its first import (2027-01-01): base person FM24 lacks (Inter, his club of 2006) and the port's re-creation
     519867: 1200282132456718191,                # Jermu Gustafsson: kept = the one at VG-62, his club of 2003 (CM 03/04, FM 2008)
+    # Israel (2027-01-02): each one id in CM 03/04, FM 2008 and FM13; kept = the club of 2003/04 there
+    2008547698563923719: 3538404157362060957,   # Moshe Glam, Acre copy → the Maccabi Nazareth one (FM 2008 and FM13; the birth date of CM 03/04)
+    280870500718517324: 335379975078461067,     # Dundee Okongo, Maccabi Nazareth copy → Dandi, Hapoel Ra'anana (CM 03/04; he left in the season)
+    2843665730918203055: 128350,                # Ehud Cahila: the copy, with another birth date, at Beitar Tel-Aviv's later id → CM 03/04's
+    7861345: 1042688396408176438,               # Gal Fibach, Kfar Saba in the base → the one at Maccabi Kfar Kana; the 19 seasons move
+    4264787876986387644: 7861518,               # Lior Refaelov, Maccabi Haifa: the copy is born in 1988, the real year is 1986
 }
 
 

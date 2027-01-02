@@ -37,6 +37,30 @@ from fmretro.readers.fm08 import DEFAULT_DB, OUTFIELD, both, careers
 MULT = 2 ** 32 + 1
 # pairs the rules miss (2026-12-24): Ricardo Oliveira's day / month differ
 CONFIRMED = {3810701665134493203: 308379,
+             # Israel (2027-01-02): the table of pairs read by hand; the port's spelling of a Hebrew name, or a day / month / year apart
+             3413399048310660352: 116559,          # Jan Telesnikov, Ashdod: Talesnikov there, 1972-02-11; 1972-12-11 here
+             3527361805033979743: 7862247,         # Itsik Levi, 1968-09-14: level 2, names and birth date in cm0304
+             94239439971467153: 7862385,           # Yoel Ben-Naim, 1959-12-07: level 4, names; birth date near: 1959-06-07
+             270307234814410308: 7861363,          # Assaf Azo, 1984-05-17: level 2, names and birth date in cm0304
+             436686558395154315: 7862335,          # Oren Gabrieli, 1976-11-03: level 4, names; birth date near: 1976-05-03
+             679106980871454394: 7862217,          # Johnny Tenenbaum, 1979-01-09: level 4, names; birth date near: 1979-09-01
+             932704591877151942: 7860331,          # Lior Gennish, 1980-10-01: level 2, names and birth date in cm0304
+             1138729981178191030: 7867963,         # Omri Kende, 1986-07-06: level 5, birth date and one name in fm08, fm13
+             1159680926137359595: 7860359,         # Kobi Musa, 1982-04-18: level 2, names and birth date in cm0304
+             1439908635755322437: 7860793,         # Abed Moed, 1977-10-16: level 2, names and birth date in cm0304
+             1496289384414485594: 116572,          # Itzik Kornfein, 1971-09-24: level 2, names and birth date in cm0304, fm08, fm13
+             1773706596284940055: 7867865,         # Micha Shoshan, 1976-09-26: level 4, names; birth date near: 1976-09-22
+             2729658332304809245: 7861346,         # Ronen Feigenbaum, 1975-04-02: level 4, names; birth date near: 1975-02-04
+             2904372065693244590: 7862306,         # Guy Koaz, 1984-04-26: level 2, names and birth date in cm0304
+             2921458218606165190: 128391,          # Baruch Dego, 1982-03-28: level 4, names; birth date near: 1981-03-26
+             3311484898922250059: 7861286,         # Eliezer Lavi, 1980-02-02: level 3, names and birth date in cm0304
+             3329531625650569056: 7862243,         # Israel Lok, 1972-11-17: level 2, names and birth date in cm0304
+             3538404157362060957: 2008543,         # Moshe Glam, 1968-12-28: level 2, names and birth date in cm0304
+             3574574215855390515: 7860712,         # Haitam Awada, 1972-05-25: level 2, names and birth date in cm0304
+             3584605481342385950: 7860334,         # Lior Landitzki, 1980-07-04: level 2, names and birth date in cm0304
+             3613786129101536924: 7861254,         # Amit Jan, 1981-10-29: level 4, names; birth date near: 1981-11-29
+             3687227630321712938: 7860753,         # Ronan Schwartsman, 1978-06-25: level 2, names and birth date in cm0304, fm08, fm13
+             4001611436728303177: 7862474,         # Efi Itzhak, 1986-10-26: level 4, names; birth date near: 1986-03-26
              # Finland (2027-01-01): the table of pairs read by hand
              3168344131551674043: 516374,          # Markus Berg, Korsholm: 516375 is Magnus Berg, born the same day, at the same club
              2489024027815100369: 511476,          # Pasi Heinänen: his twin Petri is 511466

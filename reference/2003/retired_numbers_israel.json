@@ -1,0 +1,60 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers israel), those not valid in 2003/04 (user 2026-12-25 rule), read 2027-01-02. Left: Beitar's 8 (Malmilian) and 11 (Ohana), who had stopped before; the rows without an honoree (Hapoel Be'er-Sheva 6, Hapoel Tel-Aviv 7, Maccabi Haifa 20, Maccabi Tel-Aviv 12, Hapoel Jerusalem 7); the numbers 0. FM24 names Shoker's row as 'Hapoel Ramat-Gan or Hapoel Ra'anana': Ra'anana is his club in FM 2008 and FM13.",
+ "_whole_lists": [
+  "1087",
+  "1096",
+  "7860424"
+ ],
+ "1085": [
+  {
+   "rsnp": 33759370667356152,
+   "rsnn": 10,
+   "rsnr": 4,
+   "honoree": "Elyaniv Barda",
+   "why": "played until 2018 (Wikipedia, en)"
+  }
+ ],
+ "1087": [
+  {
+   "rsnp": 3039393737264208,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Tal Banin",
+   "why": "played until 2005/06 (FM13)"
+  }
+ ],
+ "1096": [
+  {
+   "rsnp": 551091548845367,
+   "rsnn": 4,
+   "rsnr": 2,
+   "honoree": "Morad Megamadov",
+   "why": "in the club's squad of 2003/04 (CM 03/04)"
+  }
+ ],
+ "1097": [
+  {
+   "rsnp": 180397959437936381,
+   "rsnn": 7,
+   "rsnr": 4,
+   "honoree": "Eran Zahavi",
+   "why": "born in 1987"
+  },
+  {
+   "rsnp": 8626665154323944,
+   "rsnn": 8,
+   "rsnr": 2,
+   "honoree": "Avi Nimni",
+   "why": "played until 2008 (UEFA.com)"
+  }
+ ],
+ "7860424": [
+  {
+   "rsnp": 180408542237356189,
+   "rsnn": 8,
+   "rsnr": 4,
+   "honoree": "Snir Shoker",
+   "why": "born in 1989"
+  }
+ ]
+}
