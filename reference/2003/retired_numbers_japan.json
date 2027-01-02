@@ -1,0 +1,30 @@
+{
+ "_source": "FM24's own rows (table_extra_3.dat, python -m retro2003.fm24_retired_numbers japan), those not valid in 2003/04 (user 2026-12-25 rule), read 2027-01-01; who and when: ja.wikipedia.org, the article on retired numbers (永久欠番). Left: every number 12 (the supporters), Gainare Tottori's 5 (since 2001) and Consadole Sapporo's 0 (no source).",
+ "1198": [
+  {
+   "rsnp": null,
+   "rsnn": 3,
+   "rsnr": 1,
+   "honoree": "Naoki Matsuda",
+   "why": "played at Marinos in 2003; retired in August 2011"
+  }
+ ],
+ "107309": [
+  {
+   "rsnp": null,
+   "rsnn": 17,
+   "rsnr": 1,
+   "honoree": "Michitaka Sakata (坂田道孝)",
+   "why": "retired on 30 January 2005"
+  }
+ ],
+ "780521": [
+  {
+   "rsnp": 16754667425597000,
+   "rsnn": 31,
+   "rsnr": 2,
+   "honoree": "Ryosuke Okuno",
+   "why": "player and manager of Thespa in 2003; retired in 2005"
+  }
+ ]
+}

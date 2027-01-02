@@ -41,9 +41,6 @@ installed database. **Not confirmed**: mark a row "yes" when the editor shows th
 |  | 7860000 | Israeli Premier League | 13 | 14 |  |
 |  | 42016163 | Israeli A League North Division | 5 | 16 |  |
 |  | 42016164 | Israeli A League South Division | 4 | 16 |  |
-| japan | 102428 | J1 League | 0 | 18 |  |
-|  | 115424 | J2 League | 0 | 22 |  |
-|  | 107256 | Japan Football League | 0 | 15 |  |
 | malaysia | 5624536 | Malaysian Super League | 0 | 14 |  |
 | northern_ireland | 130023 | Sports Direct Premiership | 12 | 12 |  |
 |  | 130024 | Playr-Fit Championship | 3 | 12 |  |

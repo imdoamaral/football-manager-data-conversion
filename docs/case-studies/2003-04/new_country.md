@@ -38,8 +38,9 @@ Countries already built stay as they are (Italy's Torino and Palermo follow the 
 same club under another id or name (Chievo → F.C. Clivense): it may have closed and opened again; both alive at once is the user's decision.
 
 **A club id of CM 03/04 that is another club's in FM24** (Poland, 2026-12-31: 129564 is Stasiak Opoczno there and KSZO in the later games, whose KSZO is 1467): `cm_successor` in the rosters json, {CM id: FM24 id}. The CM 03/04 readers
-**An old id that FM24 still has, with the past of the club** (Finland, 2027-01-01: FC Jazz, 810 in every older game, 33004788 in the season): `contract_successor`, not `cm_successor`, or the players added from CM 03/04 have their seasons at another club than their team-mates; and the pair goes to `same_clubs.json`, by which the favourites of the club are found too.
 translate the careers with it, each row once. Look for them when a club of `cm0304_divisions` has the name of another one in FM24.
+
+**An old id that FM24 still has, with the past of the club** (Finland, 2027-01-01: FC Jazz, 810 in every older game, 33004788 in the season): `contract_successor`, not `cm_successor`, or the players added from CM 03/04 have their seasons at another club than their team-mates; and the pair goes to `same_clubs.json`, by which the favourites of the club are found too.
 
 The competition history deletes read `output/2003/src/<country>_save_comp_history.json`, written by `python -m retro2003.fm24_comp_history <country>` after the split, from the installed FM24 database, for
 every country (user, 2026-12-30). It takes every competition of the country in `COMP_NATION`, not only those the port edits; a competition missing there keeps its later champions.
@@ -109,7 +110,7 @@ The user's own files: Italy with `--no-manual-edits --balance-players`, Spain an
 The port empties captains for some clubs only. Research the 2003/04 captain (and vice) of the main clubs (the season articles of
 Wikipedia in the country's language: squad table or infobox) → `reference/2003/captains_<country>.json` (form of
 `captains_italy.json`: `_source`, then `"<club id>": {"captain": "...", "vice": "..."}`), then build again (step 8). A club
-without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine, Serbia, Finland (Finland 1, HJK; Ukraine none and Poland none: no source found; Serbia 2, Partizan and Red Star; Mexico 1, Pumas; Belgium 18 clubs, the whole first division; the Netherlands 5, Norway 3, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
+without a source stays empty (the game picks one). Done: Italy, England, Spain, Brazil, Argentina, Germany, France, Portugal, Sweden, Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine, Serbia, Finland, Japan (Japan 1, JEF United; Finland 1, HJK; Ukraine none and Poland none: no source found; Serbia 2, Partizan and Red Star; Mexico 1, Pumas; Belgium 18 clubs, the whole first division; the Netherlands 5, Norway 3, Russia 4, Turkey 4, Scotland 10, Denmark 1, Greece 3, Sweden 7, Portugal 3, Spain 8, Brazil 2, Argentina 2, Germany 10, France 10: the only ones with a source; lineups of finals also mark the captain).
 
 ## Extra step, every country: missing young players
 
@@ -126,7 +127,7 @@ first build (step 5), before the final one:
    `cm0304_players` too, nor in another country's.
 4. `python -m retro2003.young_reader <country>`, then from step 1 of the build again.
 
-Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1, Russia 2, Norway none, Belgium 4, Poland 1, Mexico 26, Ukraine 9, Serbia 2, Finland none. The older lists also have players chosen by FM17's PA, whom the command does not propose.
+Done: Italy 13, Spain 37, Brazil 97, England 15, Germany 13, France 25, Portugal 3, Sweden 1, Turkey 1, Russia 2, Norway none, Belgium 4, Poland 1, Mexico 26, Ukraine 9, Serbia 2, Finland none, Japan 1. The older lists also have players chosen by FM17's PA, whom the command does not propose.
 
 ## Permanent rule: errors become tests (user, 2026-12-26)
 

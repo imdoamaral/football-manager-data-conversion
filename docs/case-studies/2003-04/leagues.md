@@ -47,7 +47,7 @@ Whether a league can be played in FM24 depends on FM24's own rules or on a rules
 | Brazil | – | 2 | 2 | 2 | 7 | 48 | FM20 | built |
 | China PR | – | 1 | 1 | 1 | 0 | 18 | FM20 |  |
 | Colombia | – | – | 1 | 1 | 0 | 20 | FM21 |  |
-| Japan | – | 2 | 2 | 2 | 0 | 28 | FM20 |  |
+| Japan | – | 2 | 2 | 2 | 0 | 28 | FM20 | built |
 | Mexico | – | 1 | 1 | 2 | 0 | 36 | FM22 | built |
 | South Africa | – | – | 1 | 1 | 0 | 16 | FM21 |  |
 | South Korea | – | 1 | 1 | 1 | 0 | 11 | FM20 |  |
@@ -83,7 +83,7 @@ every club of the country, whatever its division.
 
 ## Known problems, from the authors' pages
 - USA: the leagues do not work and the newer clubs have no players (FM22, FM23). CM 03/04 did not have MLS either (GameSpot: licensing).
-- Australia, Egypt and Japan need a companion rules file (FM22, FM23).
+- Australia, Egypt and Japan need a companion rules file (FM22, FM23). Japan: the port has no division record for any Japanese club, its rules file placed them; FM24 offers J1, J2 and J3 by itself (user's print, 2027-01-01) and the file writes the divisions.
 - Argentina (FM23), Serbia and Poland (FM22, FM23): no fixtures in the first season, right from the second one on.
 
 ## Sources (read 2026-12-27) and what is missing

@@ -34,6 +34,7 @@ OWN_HIGH_HALF = {
     1221472246964745133: 5575044251459580845,        # Gianni Zuiverloon; the other: 1221472246878076064, in Sweden's file
     339169398953946905: 1568804680234250009,         # Maceo Rigters; the other: 339169398951943394, in Denmark's file
     176352127974948575: 6201218532954652383,         # Francisco Bolaños, Celaya; 41060179, deleted (Mexico, 2027-01-01)
+    249157102070310487: 7345761973619566167,         # Maya Yoshida, Nagoya; the other: Daisuke Matsuda (Japan, 2027-01-01)
 }
 _UID_RE = re.compile(r'(?<=")(?:%s)(?=")' % "|".join(map(str, OWN_HIGH_HALF)))
 

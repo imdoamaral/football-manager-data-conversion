@@ -28,6 +28,46 @@ from retro2003.layer.identity import fm08_names
 MULT = 2 ** 32 + 1
 # pairs read by hand, the full name written in another way than in CM 03/04 (Portugal, 2026-12-29): birth date, common name and club agree
 CONFIRMED = {828471263228116788: 4101059,          # Hugo Filipe Ferreira dos Santos = Hugo Santos, Olivais e Moscavide
+             # Japan (2027-01-01): the table of pairs read by hand; the same club or date, the Japanese name written in another way (Homma / Honma, Otsuka / Ohtsuka)
+             13064055479238205: 775134,            # Isao Homma, Albirex Niigata: Isao Honma there
+             242273145668140673: 776482,           # Kazuyuki Otsuka, Avispa Fukuoka: Kazuyuki Ohtsuka there
+             276497270443769171: 3901027,          # Naohito Hirai, Kyoto Sanga F.C.: Naoto Hirai there
+             408093273181560413: 7100120,          # Sang-Chul Yoo, Yokohama F･Marinos
+             489768574515838458: 3900040,          # Kiyomitsu Kibari, Tokyo Verdy: Kiyomitsu Kobari there
+             593357537813364401: 3901036,          # Kensaku Omori, Hokkaido Consadole Sapporo: Kensaku Ohmori there
+             839392858169048457: 777268,           # Takamura Edamura, Shimizu S-Pulse: Takuma Edamura there
+             1173982840730844536: 3900646,         # Harutaka Ono, Kashiwa Reysol: Harutaka Ohno there
+             1223104046687747300: 778120,          # Koki Habata, Gamba Osaka: Kohki Habata there
+             1753087635031227631: 778122,          # Toshihiro Matsuhita, Gamba Osaka: Toshihiro Matsushita there
+             1793783790190624504: 3900306,         # Hideo Oshima, Montedio Yamagata: Hideo Ohshima there
+             1802122082648751563: 3901005,         # Ichiei Murai, Urawa Reds: Ichiei Muroi there
+             1880303582791236725: 778080,          # Tatsuya Ichikawa, Kashima Antlers: Tatsuya Ishikawa there
+             2061214859498519725: 776462,          # Yoshito Okubo, Cerezo Osaka: Yoshito Ohkubo there
+             2148978186865245980: 776474,          # Jungo Kono, Sanfrecce Hiroshima: Jungo Kohno there
+             2223125879493131535: 3900337,         # Masayuki Omori, Nagoya Grampus: Masayuki Ohmori there
+             2235154115794206306: 3901176,         # Shinji Otsuka, Omiya Ardija: Shinji Ohtsuka there
+             2273825176693668990: 3900332,         # Go Oiwa, Kashima Antlers: Go Ohiwa there
+             2388760451449781887: 3900612,         # Tomoaki Ogami, Avispa Fukuoka: Tomoaki Ohgami there
+             2872810133361687848: 3900491,         # Katsutomo Oshiba, JEF United Chiba: Katsutomo Ohshiba there
+             3006263232628948166: 3900637,         # Yoichi Doi, F.C. Tokyo: Yoh-ichi Doi there
+             3008170030604647570: 3900829,         # Takanori Nunobe, Cerezo Osaka, 1973-09-23; 1975-09-23 here
+             3052691399601979094: 3900564,         # Koji Homma, Mito Hollyhock: Koji Honma there
+             3065006483883851387: 3902263,         # Yuji Myahara, Avispa Fukuoka: Yuji Miyahara there
+             3391859044207197966: 3900873,         # Naoki Naruo, Sagan Tosu, 1974-10-05; 1976-10-05 here
+             3437020925972348720: 3901219,         # Kazumasa Takigi, Sanfrecce Hiroshima: Kazumasa Takagi there
+             3570587957837069716: 775040,          # Keisuke Ota, Shimizu S-Pulse: Keisuke Ohta there
+             3596890616730648359: 3900387,         # Susumu Oki, Sanfrecce Hiroshima: Susumu Ohki there
+             3677862582895148853: 777230,          # Marcus Tulio Tanaka, Sanfrecce Hiroshima: Marcus Tulio Murzani Tanaka there
+             3751135356325100872: 778114,          # Yoshiaki Ota, Jubilo Iwata: Yoshiaki Ohta there
+             3758429881535987449: 3900775,         # Masayuki Ota, Montedio Yamagata: Masayuki Ohta there
+             3957393966645280156: 775043,          # Jumpei Takaki, Shimizu S-Pulse: Junpei Takaki there
+             4024073621678489423: 7100012,         # Hideomi Yamamoto, Ventforet Kofu: Hidetomi Yamamoto there
+             4049604840105876736: 781245,          # Edi Carlos Dias Marcal, Oita Trinita
+             4213101007890710085: 7100032,         # Katsuyuki Miyazawa, Albirex Niigata, 1976-09-15; 1978-09-15 here
+             4277984670809489119: 3901046,         # Tajiro Kurita, Mito Hollyhock: Taijiro Kurita there
+             144794765486620100: 3300986,          # Márcio Émerson Passos (Emerson), Urawa Reds: born in 1981 there, in 1978 here; the same CA
+             292320075991121310: 776448,           # Tatsuya Tsuruta, Shimizu S-Pulse: another birth date in the same year, the same CA
+             2257745806979923672: 7100050,         # Keita Isozaki, at 107289 in both: born in 1980 there, in 1976 here; the same CA and PA
              # Finland (2027-01-01): the table of pairs read by hand
              3168344131551674043: 516374,          # Markus Berg, Korsholm: 516375 is Magnus Berg, born the same day, at the same club
              2489024027815100369: 511476,          # Pasi Heinänen: his twin Petri is 511466

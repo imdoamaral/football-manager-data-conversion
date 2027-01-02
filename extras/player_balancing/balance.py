@@ -50,7 +50,11 @@ DECIDED = {383181612376557411: (72, 172, "decided by the user: 13, turns 14 in S
            7458500 * MULT: (144, 200, "decided by the user: 140 + what off the ball and work rate cost"),
            # Christian Vieri (2026-12-29): with 188 the game added 1.6 to every CA-weighted attribute (pace 16 shown as 18); the
            # shift stands for a recommended CA of about 154. Only the CA moves, the PA is his own
-           1643805958957481944: (160, 195, "decided by the user: near the recommended CA, about 154")}
+           1643805958957481944: (160, 195, "decided by the user: near the recommended CA, about 154"),
+           # Japan (2027-01-01), CM 03/04's: Daisuke Matsuda's PA of 187 is the port's typing error (the rule made his CA 162), and the port has
+           # Tomokazu Myojin's PA of 150 as his CA
+           249157102070299773: (69, 96, "decided by the user: CM 03/04's"),
+           1791626690110848135: (130, 150, "decided by the user: CM 03/04's")}
 # {file uid: {attribute: value}} decided by the user for one player: they replace the rule of thirds
 DECIDED_ATTRIBUTES = {108625 * MULT: {"PDac": 12, "PDal": 11, "PDpc": 11},     # John Terry: FM 2008's (2026-12-26)
                       # Andriy Shevchenko (2026-12-29): a finisher, not a sprinter; 19 / 19 / 17 by the thirds, FM 2008 13 / 14 / 16

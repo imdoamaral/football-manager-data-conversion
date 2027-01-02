@@ -394,6 +394,24 @@ FM24's clubs are in other divisions than the FM21 editor's above. Confirmed in t
 
 *Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01: 20 of 20), not seen in the editor yet.*
 
+## Competitions — Japan
+| Competition | ID | Level |
+|---|---|---|
+| J1 League | 102428 | 1 |
+| J2 League | 115424 | 2 |
+| J3 League | 791180 | 3 (from 2014) |
+| Japan Football League | 107256 | amateur, 3 in 2003 |
+| Regional leagues: Hokkaido / Tohoku / Kanto / Hokushinetsu / Tokai | 788824 / 788825 / 788826 / 788827 / 788828 | regional |
+| Regional leagues: Kansai / Chugoku / Shikoku / Kyushu | 788829 / 788830 / 788831 / 788832 | regional |
+| Their second divisions: Tohoku North / South, Kanto, Hokushinetsu, Tokai, Kansai | 788839 / 45002926, 788833, 790071, 788837, 788834 | regional |
+| Japanese National Regional League | 786418 | promotion to the JFL |
+| All-Japan Cup (Emperor's Cup), League Cup, Super Cup | 102429, 102430, 107255 | cup |
+| All-Star Soccer, Japan-South America Championship | 45003127, 19095789 | cup |
+| Shakaijin Tournament East / West, National Club Team Championship | 45026056 / 45026057, 45037720 | cup |
+| University Championship, High School Tournament, Inter High School, Club Youth | 45037719, 45037739, 45037740, 45037742 | cup |
+
+*Name, nation and clubs in FM24's own database (`check_ids`, 2027-01-01: 33 of 33), not seen in the editor yet. Left out: the Japanese Youth Invitational (19174258), whose winners are national youth teams and whose rows are not fully known.*
+
 ## Competitions — Ukraine
 | Competition | ID | Level |
 |---|---|---|

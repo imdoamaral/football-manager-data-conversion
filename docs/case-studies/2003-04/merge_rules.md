@@ -109,7 +109,7 @@ else CM 03/04, has with known games (not 0). Only when it is sure: at least two 
 a club FM24 has. Left out, person by person: another club in some season in common; a club FM24 lacks; a season the file has under another year, with the same
 club, games and goals (Seaman, Marchegiani: it would be there twice). Written last, like the careers that start late.
 
-**One criterion of trust (Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine, Serbia and Finland; user, 2026-12-29 to 2027-01-01; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
+**One criterion of trust (Denmark, Greece, Scotland, Turkey, Russia, Norway, the Netherlands, Belgium, Poland, Mexico, Ukraine, Serbia, Finland and Japan; user, 2026-12-29 to 2027-01-01; `layer.career_trust`):** in place of the four rules above (empty, start late, FM 2008, missing inside); FM24's own career is still kept out.
 The port, FM13, FM 2008 and CM 03/04 are set side by side, player by player:
 - a source is heard when the port has no career, or with a season with games in common and the same club in most of the years both have;
 - a year the port lacks: the club with most voices; equal voices: FM13, FM 2008, CM 03/04. A year it has: another club only with two voices, or from a source that has the port's club there too;
@@ -170,7 +170,7 @@ They correct wrong or missing data and never change a possible value of the retr
 | 100 or more ('131', '1113') | typing error of the port → the anchor's value |
 | 21 to 99 | 20, as the game reads it |
 | PA missing, base person | the PA of the port's day-one save (Messi); a created person's stays empty |
-| No anchor | unchanged |
+| No anchor | unchanged; Japan (user, 2027-01-01, `FROM_CM0304`): under 20 attributes in the file and 20 or more in CM 03/04 → the missing ones from CM 03/04 |
 
 Changing possible values is a matter of taste, so it is not a merge rule: see the optional
 [player balancing](../../../extras/player_balancing/README.md) (rule of thirds, CA / PA of young players).
