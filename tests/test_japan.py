@@ -146,8 +146,8 @@ class DroppedPlayers(unittest.TestCase):
 
 class FewAttributes(unittest.TestCase):
     def test_only_the_countries_asked_for(self):
-        """Completed by CM 03/04 in Japan only (user, 2027-01-01)."""
-        self.assertEqual(attributes.cm0304_values("finland"), {})
+        """Completed by CM 03/04 in Japan (user, 2027-01-01) and Israel (2027-01-02) only."""
+        self.assertEqual(set(attributes.FROM_CM0304), {"japan", "israel"})
 
 
 if __name__ == "__main__":

@@ -29,6 +29,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - trained at a club FM24 lacks: the same (Filip Apelstav, Sweden, 2026-12-29)
     - a contract or a rival at a club FM24 lacks: a stand-in of the port (Alexandropoulos and Panathinaikos' rivals, Greece, 2026-12-30)
     - an edition deleted with a shared title or "not played" in the number of the title flags (Challenge Cup 2020 and 2021, Scotland, 2026-12-30)
+    - an added player whose name the file has at his club or with his CA (Jan Talesnikov, Ehud Cahila; Israel, 2027-01-02)
     - an added player with the clubs of the person who has his id in FM24 (Daniel Edfalk / Oscar Wretling, Sweden, 2026-12-31)
     - the delete of a blank second nation by a value FM24's blank row does not have (Kofi Mensah; the Netherlands, 2026-12-31)
     - a contract at a reserve team without a division of its own (Ronald Waterreus, first goalkeeper of PSV, at Jong PSV; the Netherlands, 2026-12-31)
@@ -903,6 +904,23 @@ def added_twice(added: typing.Collection[int], pairs: dict[str, dict[int, int]])
     return sorted({(i, u, source) for source, of in pairs.items() for u, i in of.items() if i in added and u != i * MULT})
 
 
+def added_namesakes(persons: dict[int, dict[str, str]], added: typing.Collection[int], successor: dict[int, int]) -> list[tuple[int, int]]:
+    """(id, uid of the other person) of a player added by the country's lists while the file has another with his name at his club, or with his name
+    and CA: Jan Talesnikov / Telesnikov, Ashdod, born in February and in December of 1972, and Ehud Cahila, at the later id of Beitar Tel-Aviv.
+    Both were in the game twice; neither the birth date nor the pairs showed them (Israel, 2027-01-02)."""
+    def seen(p):
+        club = int(value(p.get("Pcti"), r'id="Ttea" value="(\d+)"') or 0) & NONE32
+        return " ".join(filter(None, (value(p.get("Pfna")), value(p.get("Psna"))))), successor.get(club, club), value(p.get("PCAB"))
+    others = {u: seen(p) for u, p in persons.items() if "PCAB" in p and "DELE" not in p}
+    res = []
+    for i in added:
+        if i * MULT in others:
+            name, club, ca = others[i * MULT]
+            res += [(i, u) for u, (other, club2, ca2) in others.items() if u != i * MULT
+                    and (club and club == club2 and alike(name, other) or norm(name) == norm(other) and ca == ca2)]
+    return sorted(res)
+
+
 def added_under_another_id(persons: dict[int, dict[str, str]], lists: dict[tuple[str, str], list[tuple[str, int]]]) -> list[tuple[int, str, int]]:
     """(person, country, id) of those a country's list adds under another id: Emmanuel Olisadebe was in Poland's file without a contract, by
     his nationality, and in Greece's at Panathinaikos (710487; Poland, 2026-12-31). He goes to split_fm_xml.ADDED_UNDER_ANOTHER_ID."""
@@ -1266,6 +1284,9 @@ def main():
     found["added by a country's list under another id"] += [f"{who(u)} ({u}): {c} {i}" for u, c, i in added_under_another_id(persons, added_by_lists())]
     found["added by the country's list, and another person of the file has his id"] += [
         f"{who(u)} ({u}): {i} in {source}" for i, u, source in added_twice(added_players(country), pairs_of(country))]
+    found["added by the country's list, and the file has his name at his club or with his CA, to look at"] += [
+        f"{who(i * MULT)} ({i}): {who(u)} ({u})" for i, u in added_namesakes(persons, added_players(country), {
+            int(a): int(b) for a, b in (roster.get("contract_successor") or {}).items()})]
     for name, day, uids in same_common_name(persons):
         found["same common name and birth date"].append(f"{name}, {day}: {', '.join(map(str, uids))}")
     for (full, _), uids in born.items():

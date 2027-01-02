@@ -125,7 +125,8 @@ STEPS = (
                    CAREER_YEARS),
          # the nation tables are a cache of the FM19 file, for one nation id; the other two the build writes itself;
          # SAME_CLUBS: only a country of one_career.PILOT reads it
-         unjudged=(SAME_CLUBS, CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json"),
+         unjudged=(SAME_CLUBS, CLUB_IDS, "src/{c}_fm19_nation_tables.json", "src/{c}_history_missing.json", DOB, "src/{c}_positions_2003.json",
+                   "src/{c}_pairs.json"),        # the table of pairs is made from a build: only for a value no anchor has
          code=("retro2003/layer/*.py", "retro2003/attributes.py", "retro2003/cm0304_clubs.py")),
     Step("retro2003.silent_check", "{c}", (NATIONALITIES, IDENTITY, "src/{c}_fm23_names.json", FINAL, ROSTER, NATION, CLUB_NATIONS, FM13, FM08,
                                            "src/{c}_positions_2003.json", "src/{c}_fm24_club_links.json", XML,
