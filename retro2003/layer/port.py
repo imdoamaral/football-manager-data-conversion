@@ -23,6 +23,24 @@ ODVL_DATE_RE = re.compile(r'<date id="odvl" day="(\d+)" month="(\d+)" year="(\d+
 # instead (Spain 2026-12-22). Casillas 6700151 has a COPY too, but the port creates him again with full data
 COPIED_PERSONS = {1123}             # Luis Enrique (Barcelona) → copy 3104255797705221695
 
+# copies the port edits into somebody else (COPY of Keisuke Honda 788585 → Hiroaki Morishima, Cerezo Osaka): without a creation record the build drops
+# them, and the same man added from CM 03/04 with them, as a duplicate (Japan, before its first import, 2027-01-01). Their records are not read
+REPLACED_COPIES = {2170559469814709369}
+
+# properties only Japan's copies of one person have (FM 2013's: his "actual" names, skin and pictures, all Hiroaki Morishima's). The FM24 editor refuses
+# the four, 64 changes of 16 players, Narazaki and Ogasawara among them (Japan's first import, 2027-01-01)
+REFUSED_PROPERTIES = ("PAfn", "PAna", "Pske", "port")
+
+# loans of the season of 2003 that the port ends one year early, before the game starts: the players were back at their clubs in the game (Japan's
+# day-one save, 2027-01-01). FM24's installed career has each of them at the loan's club in 2003; the others silent_check names have no such source
+LOANS_A_YEAR_LATER = {3023681893404671164,          # Hayuma Tanaka, Tokyo Verdy
+                      2584486633729064228,          # Shigeyoshi Mochizuki, Vegalta Sendai
+                      91409876775501168,            # Hideaki Kitajima, Shimizu S-Pulse
+                      2401748969423797710,          # Yohei Nishibe, Kashima Antlers
+                      693879387655405061,           # Kentaro Suzuki, Albirex Niigata
+                      3677862582895148853}          # Marcus Tulio Tanaka, Mito Hollyhock
+LOAN_END_RE = re.compile(r'(<date id="new_value" day="\d+" month="\d+" year=")(\d+)"')
+
 
 # created players the port leaves without any contract: {uid: (club, joined, end)}, CM 03/04's; the FM19 original has the same club and end for the
 # first two (Greece, 2026-12-30; none in the ten countries before it, silent_check looks for them)
@@ -52,10 +70,14 @@ def port_file(path):
     data (Luis Enrique 2002043015, user 2026-12-23). The persons they were for have their own records in the file.
     Career operations that named no row for the port's author are left out too, and a career given as one value comes as
     operations (port_history). An old value that is no date is corrected."""
+    replaced = tuple(f'value="{u}"' for u in REPLACED_COPIES)
     revived = revived_persons(os.path.basename(path)[:-4])
+    refused = tuple(f'id="property" value="{prop_id(k)}"' for k in REFUSED_PROPERTIES)
     unnamed = unnamed_history_operations(path)
     for r in with_operations(H.records(path)):
         if f'value="{COPY_ID}"' in r[:400]:
+            continue
+        if '"database_table_type" value="1"' in r[:120] and any(u in r[:300] for u in replaced + refused):
             continue
         if f'value="{PLHS_ID}"' in r[:400] and (int(UID_RE.search(r).group(1)), RID_RE.search(r).group(1)) in unnamed:
             continue
@@ -65,7 +87,14 @@ def port_file(path):
             u = int(UID_RE.search(r).group(1))
             if u % MULT == 0 and u // MULT in revived:
                 continue
-        yield possible_old_date(r)
+        yield possible_old_date(loan_of_the_season(r))
+
+
+def loan_of_the_season(rec: str) -> str:
+    """The end of a loan of LOANS_A_YEAR_LATER, one year later."""
+    if f'id="property" value="{prop_id("PLed")}"' not in rec[:400] or int(UID_RE.search(rec).group(1)) not in LOANS_A_YEAR_LATER:
+        return rec
+    return LOAN_END_RE.sub(lambda m: f'{m[1]}{int(m[2]) + 1}"', rec, count=1)
 
 
 def possible_old_date(rec: str) -> str:

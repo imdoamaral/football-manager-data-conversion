@@ -137,6 +137,9 @@ def child(root: str, folder: str, country: str, args: list[str]) -> None:
     from fmretro.readers import fm08
     for name, version in (("DEFAULT_DB", "802"), ("RELEASE_DB", "800")):
         setattr(fm08, name, os.path.join(HERE, "input", "databases", FM08, version))
+    # CM 03/04's too: attributes.py reads it in the build of Japan (2027-01-01)
+    from fmretro.readers import cm0304
+    cm0304.SOURCE = os.path.join(HERE, os.path.relpath(cm0304.SOURCE, root))
     files = files_of_the_country(country)
     sys.addaudithook(opened)
     sys.argv = ["fm24_layer", country, *args]

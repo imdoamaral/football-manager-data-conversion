@@ -455,6 +455,30 @@ TYPED_FEET = {(166635606279363892, "PDri"): 20, (387339518760885568, "PDri"): 20
 TYPED_FEET[2016119 * MULT, "PDtm"] = 20           # not a foot: Sandy Stewart's teamwork of 143, no other source than CM 03/04 (Scotland, 2026-12-30)
 
 
+# a CA or PA no record of the port names, of a created player: the game draws it. CM 03/04's, whose player has the port's other value or nearly
+# all its attributes (Japan, before its first import, 2027-01-01)
+MISSING_ABILITY = {(2490388444349103236, "PCAB"): 132,         # Yutaka Akita, Kashima: PA 143 in both
+                   (1791626690110848135, "PPAB"): 150,         # Tomokazu Myojin, Kashiwa: the port has this 150 as his CA
+                   (1956618060650151390, "PPAB"): 114}         # Kenji Fukuda, Sendai
+
+
+def missing_ability(out: list[str], stats: collections.Counter) -> list[str]:
+    """The records with the CA / PA of MISSING_ABILITY, for a player of the file who still has none."""
+    key = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
+    wanted = {(str(u), prop_id(p)): v for (u, p), v in MISSING_ABILITY.items()}
+    players = {u for u, _ in wanted}
+    has, template = set(), {}
+    for r in out:
+        m = key.search(r[:400])
+        if m and m[1] in players:
+            has.add(m.groups())
+        if m and m[2] in (prop_id("PCAB"), prop_id("PPAB")):
+            template.setdefault(m[2], r)
+    new = [from_template(template[p], int(u), v) for (u, p), v in wanted.items() if (u, p) not in has and any(h[0] == u for h in has)]
+    stats["CA / PA the port lacks: CM 03/04's"] += len(new)
+    return out + new
+
+
 def typed_feet(out: list[str], stats: collections.Counter) -> list[str]:
     """The records with the values of TYPED_FEET corrected; only a value of 100 or more is replaced."""
     wanted = {(str(u), prop_id(p)): v for (u, p), v in TYPED_FEET.items()}

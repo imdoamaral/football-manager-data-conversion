@@ -16,6 +16,9 @@ a case found in the game or in the editor in an earlier import; a new case of th
       same birth date and two names in common or one letter of difference (Jardel, twice at Bolton with his names split differently)
     - fewer than MIN_ATTRIBUTES attributes and a high PA (Levi: an empty profile blown up)
     - a PA below the CA: the game draws another (John Filan, Tom Williamson)
+    - a player of the source with a CA and a club who is not in the file, and nobody of his birth date at the same club or of his name: dropped for the
+      lack of a creation record (Hiroaki Morishima, Choi Yong-Soo; Japan, before its first import, 2027-01-01)
+    - a created player with only one of CA and PA: the game draws the other (Myojin, Akita; Japan, before its first import, 2027-01-01)
     - CA HIGH_CA or more and no club history at all (Pirès: no career, and so kept as an icon)
     - a player at a club without a career row, a lone clear included, whom FM13 can fill (Fàbregas; layer.careers.empty_careers)
     - a player at a club with no name, or whose contract ends before the game starts
@@ -54,6 +57,8 @@ a case found in the game or in the editor in an earlier import; a new case of th
       Italy's day-one save, 2026-12-30)
     - a delete of a club's season the editor refuses: another orde than FM24's row, or a position over 127 (Atlético de Rafaela 2013)
     - a created player without any contract record whom CM 03/04 has at a club: at no club in the game (Sotiris Kyrgiakos, 2026-12-30)
+    - a loan that ends before the game starts (Tulio at Mito; Japan's day-one save, 2027-01-01)
+    - a property of the port the editor refuses in any person (Japan's first import, 2027-01-01)
     - a base player without any contract record whom CM 03/04 has at a club (Ivica Iliev, Partizan; Serbia's day-one save, 2027-01-01)
     - a manager of the port whose job the file does not write, a job without a club (Kvartsyanyi, Mykhaylychenko; Ukraine's first import,
       2027-01-01)
@@ -73,6 +78,7 @@ a case found in the game or in the editor in an earlier import; a new case of th
     - a created person whose high half is the id of a base person the merge deletes and the file does not write again (Rodolfo, Fluminense)
   in the game (only with a save of a game started with the file)
     - a position natural or good (15+) in the game that the file gives less than 10, and a natural one (18+) lost
+    - a player in a team of another club's players, his loan counted (Japan, 2027-01-01)
     - a player without career rows in the save whose FM24 career goes on after 2003: the game shows that one
     - a favourite / disliked person under his FM24 id who is missing from the club's list
     - a player's CA, PA, reputations, height, weight, feet, hidden attributes, personality, skin and hair other than the file's (a PA of 12)
@@ -141,7 +147,7 @@ from retro2003.layer.created_legends import created_as_favourites, lost as lost_
 from retro2003.layer.clubs import kit_row, kit_value
 from retro2003.layer.refused_edits import edits_before_clear, refused_edit
 from retro2003.layer.staff_jobs import JOBS, club_in_cm, half_jobs, port_managers
-from retro2003.layer import lost_clubs
+from retro2003.layer import lost_clubs, port
 from retro2003.layer.colours import KIT_COLOURS, KITS
 from retro2003.layer.records import PACL_ID, PROP_RE, UID_RE, deleted_persons, fourcc, prop_id
 from retro2003 import fm24_club_history as C24
@@ -166,6 +172,7 @@ EXTRACT_CLUBS = "output/extract/fm13/clubs.json"          # names of clubs FM24 
 COMMON_WORDS = {"calcio", "club", "nuova", "aquila", "sporting", "football", "united", "city", "town", "clube", "esporte", "deportivo", "real", "atletico"}
 CLUB_RECORD = re.compile(r'database_table_type" value="3"/>\s*<large id="db_unique_id" value="(\d+)"/>\s*<unsigned id="property" value="(\d+)"')
 PERSON_UID = re.compile(rb'database_table_type" value="1"/>\s*<large id="db_unique_id" value="(\d+)"')
+GAME_TEAM = 22          # the place of a player's team (on loan: the team he is at) in his record of an FM24 save
 FM24_SHIFT = 4          # a player record of an FM24 save: the FM19 / FM21 offsets + 4
 NONE32 = 0xFFFFFFFF
 # fields of a player record of an FM24 save whose place was proved with England's save (3,678 players, 2026-12-26):
@@ -258,7 +265,7 @@ def renamed_clubs(records, roster):
         name = words(names.get(old, ""))
         for c in {int(c) for division in roster["target"].values() for c in division}:
             now = words(roster["names"].get(str(c)) or "")
-            if name and now and (name <= now or now <= name):
+            if old != c and name and now and (name <= now or now <= name):      # the save leaves out an extinct club of the divisions (Sun Miyazaki)
                 res[old, names[old], c, roster["names"][str(c)]] = n
     return res
 
@@ -483,6 +490,40 @@ def game_drops(b, saved, persons, wanted):
         if rows:
             res[same[0]] = (sum(rows) / len(rows), len(rows))
     return res
+
+
+def ended_loan(person: typing.Mapping[str, str]) -> tuple[int, str] | None:
+    """(club, end) of a loan that ends before the game starts (Tulio at Mito, Japan, 2027-01-01: the port ends it a year early)."""
+    club = value((person.get("PLcl") or "").partition("new_value")[2], r'id="Ttea" value="(\d+)"')
+    end = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', person.get("PLed") or "")
+    if not club or not end or (int(end[3]), int(end[2]), int(end[1])) >= GAME_START:
+        return None
+    return int(club) & NONE32, f"{end[1]}/{end[2]}/{end[3]}"
+
+
+def value_club(persons: typing.Mapping[int, dict], u: int, prop: str) -> int | None:
+    """The club (or, for a loan, the club he is at) a person's record gives: its new value, not the old one."""
+    club = value((persons[u].get(prop) or "").partition("new_value")[2].partition('id="odvl"')[0], r'id="Ttea" value="(\d+)"')
+    return int(club) & NONE32 if club else None
+
+
+def clubs_of_the_game(file: typing.Mapping[int, tuple[int | None, int | None]], teams: typing.Mapping[int, int]) -> dict[int, tuple[int, int]]:
+    """{uid: (place, place of his club-mates)} of the players the game has with another club's: file = {uid: (club, club on loan)}, teams =
+    {uid: place of his team in the game's table}. A club has more than one team (first, reserves, youth) and a team one club."""
+    votes = collections.defaultdict(collections.Counter)
+    for u, team in teams.items():
+        votes[team][file[u][1] or file[u][0]] += 1
+    return {u: (team, votes[team].most_common(1)[0][0]) for u, team in teams.items() if votes[team].most_common(1)[0][0] != (file[u][1] or file[u][0])}
+
+
+def game_clubs(b: bytes, saved: dict[int, tuple[int, int]], persons: dict[int, dict]) -> dict[int, tuple[int, int]]:
+    """The players who share a team with another club's in the game; the place of the team is 22 bytes into a player's record (Japan's save,
+    2027-01-01, when the user saw "players of other clubs": none, but for the loans)."""
+    file = {u: (value_club(persons, u, "Pcti"), value_club(persons, u, "PLcl")) for u in persons if "PCAB" in persons[u]}
+    teams = {u: struct.unpack_from("<I", b, saved[u][0] + GAME_TEAM)[0] for u, (club, loan) in file.items()
+             if (club or loan) and u in saved and b[saved[u][0]] in (2, 3)}
+    print(f"  clubs: {len(teams)} players compared")
+    return clubs_of_the_game(file, {u: t for u, t in teams.items() if t != NONE32})
 
 
 def game_second_nations(b, saved, records) -> list[tuple[int, int]]:
@@ -1071,6 +1112,25 @@ def marked_after_division(records: typing.Iterable[str], clubs: typing.Container
     return [c for c, n in mark.items() if c in clubs and division.get(c, n) < n]
 
 
+def dropped_players(source: dict[int, dict[str, str]], persons: dict[int, dict[str, str]]) -> list[tuple[int, str, str, str]]:
+    """(uid, name, club, CA) of the created players of the source that the file lacks and no other person of it can be: the same birth date at the
+    same club, or the same name. The source's years are one behind the file's, and a birth year may be one off (Choi 1974 / 1973)."""
+    def day(p: dict[str, str], ahead: int) -> tuple[int, int, int] | None:
+        m = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pdob") or "")
+        return (int(m[1]), int(m[2]), int(m[3]) + ahead) if m else None
+
+    def club(p: dict[str, str]) -> int:
+        return int(value(p.get("Pcti"), r'id="(?:Ttea|DBID)" value="(\d+)"') or 0) & NONE32
+
+    def name(p: dict[str, str]) -> str:
+        return norm(" ".join(value(p.get(k)) or "" for k in ("Pfna", "Psna"))).strip()
+    there = {(day(p, 0), club(p)) for p in persons.values()}
+    names = {name(p) for p in persons.values()} - {""}
+    return [(u, name(p), str(club(p)), value(p.get("PCAB")) or "-") for u, p in source.items()
+            if u % MULT and u not in persons and "PCAB" in p and club(p) and name(p) not in names and
+            not any((day(p, ahead), club(p)) in there for ahead in (0, 1, 2))]
+
+
 def main():
     args = sys.argv[1:]
     save = args.pop(args.index("--save") + 1) if "--save" in args else None
@@ -1121,7 +1181,11 @@ def main():
     for u in undeclared(records, fm24_second_nations(country)):
         found["player with caps not declared for his country"].append(who(u))
     with open(DB.src(f"{country}.xml"), encoding="utf-8") as f:
-        taken = deleted_clubs(f.read().split("\n\t\t</record>"))
+        source = f.read().split("\n\t\t</record>")
+    taken = deleted_clubs(source)
+    found["player of the source dropped, nobody in the file can be him"] += [
+        f"{full or 'no name'} ({u}): club {club}, CA {ca}" for u, full, club, ca in dropped_players(read(source)[1], persons)]
+    del source
     for u, rows in missing_clubs(records, most_recent(country), base_persons(), taken).items():
         found["FM24's favourite / disliked club that the file lacks"].append(f"{who(u)}: {', '.join(str(x['club']) for x in rows)}")
     for u, moves in missing_moves(records, lost_in_the_port(country)).items():
@@ -1144,6 +1208,8 @@ def main():
             end = re.search(r'id="new_value" day="(\d+)" month="(\d+)" year="(\d+)"', p.get("Pcex") or "")
             if end and (int(end[3]), int(end[2]), int(end[1])) < GAME_START:
                 found["contract ends before the game starts"].append(f"{who(u)}: {end[1]}/{end[2]}/{end[3]}")
+            if loan := ended_loan(p):
+                found["loan ended before the game starts: he is back at his club"].append(f"{who(u)} ({u}): club {int(club) & NONE32}, loan at {loan[0]} to {loan[1]}")
         for a, x in typing_errors(p):
             found["attribute of 100 or more: another number in the game"].append(f"{who(u)}: {a} {x}")
         for prop, (low, high), unit in (("Phes", HEIGHTS, "cm"), ("Pwes", WEIGHTS, "kg")):
@@ -1163,6 +1229,8 @@ def main():
         ca = int(value(p.get("PCAB")) or 0)
         if 0 < pa < ca:
             found["PA below the CA"].append(f"{who(u)}: CA {ca}, PA {pa}")
+        if u % MULT and bool(p.get("PCAB")) != bool(p.get("PPAB")):
+            found["created player with a CA and no PA, or a PA and no CA"].append(f"{who(u)}: CA {ca or '-'}, PA {pa or '-'}")
         attributes = sum(int(value(p.get(k)) or 0) > 0 for k in B.PROFILE)
         if pa >= HIGH_PA and p.get("PCAB") and attributes < B.MIN_ATTRIBUTES:
             found[f"PA {HIGH_PA}+ with fewer than {B.MIN_ATTRIBUTES} attributes"].append(f"{who(u)}: PA {pa}, {attributes} attributes")
@@ -1186,6 +1254,9 @@ def main():
     if all(map(os.path.exists, (DB.src(f"{country}_fm13.json"), DB.src(f"{country}_fm08.json")))):
         found["FM13 pair of another person, to look at"] += fm13_namesakes(
             *(json.loads(pathlib.Path(DB.src(f"{country}_{g}.json")).read_text(encoding="utf-8")) for g in ("fm13", "fm08")))
+    found["property FM24's editor refuses"] += [f"{who(int(UID_RE.search(r)[1]))}: {fourcc(PROP_RE.search(r)[1])}" for r in records
+                                                if '"database_table_type" value="1"' in r[:120] and PROP_RE.search(r)
+                                                and fourcc(PROP_RE.search(r)[1]) in port.REFUSED_PROPERTIES]
     found["edit the editor refuses, FM23's row"] += [f"{int(UID_RE.search(r).group(1)) & NONE32}: {why}" for r in records if (why := refused_edit(r))]
     found["kit edits the editor refuses, red and blue exchanged"] += [f"{c} {k}: {n}" for (c, k), n in refused_kit_edits(records).items()]
     found["full name of another person"] += [f"{name} ({u // MULT}): {full}" for u, name, full in full_name_of_another(persons)]
@@ -1333,6 +1404,8 @@ def main():
         for u in missing:                        # the others: mostly clubs of leagues the game did not load
             if int(value(persons[u].get("PCAB")) or 0) >= 100:
                 found["player of CA 100+ not found in the save"].append(f"{who(u)} ({u})")
+        for u, (team, club) in game_clubs(b, saved, persons).items():
+            found["player in a team of another club in the game"].append(f"{who(u)} ({u}): file {value_club(persons, u, 'PLcl') or value_club(persons, u, 'Pcti')}, game {club}")
         for u, nation in game_second_nations(b, saved, records):
             found["second nation missing in the game"].append(f"{who(u)}: {nation}")
         for u in game_shows_fm24_career(b, saved, persons):

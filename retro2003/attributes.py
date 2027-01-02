@@ -16,6 +16,8 @@ Repairs (user 2026-12-23), players only:
     - no anchor → nothing is changed
     - a PA no record names: for a base person (Messi) the one of the port's day-one save; a created person's is a number the
       game drew (Onwuachi 187, FM13 115) → stays empty
+    - no anchor, fewer than 20 attributes in the file and 20 or more in CM 03/04: the missing ones are CM 03/04's (user, 2027-01-01:
+      Japan, whose clubs FM13 and FM 2008 lack; Yuki Abe 2 of 33, Nakazawa 1 of 29). Only the countries of FROM_CM0304
     - goalkeeping attributes only for goalkeepers; hidden attributes and feet are the overlay's matter (fm24_layer)
 
 Writes output/2003/fm24/<country>_attribute_repairs.csv (every repaired value).
@@ -30,6 +32,7 @@ import re
 import struct
 
 from fmretro import db_profile as DB
+from fmretro.readers import cm0304 as CM
 from fmretro.readers import fm13 as R
 from fmretro.readers.fm13 import FM13_BYTES, FM13_GK_BYTES
 from retro2003 import fm13_db_reader as X
@@ -42,6 +45,7 @@ KEY = re.compile(r'"database_table_type" value="1"/>\s*<large id="db_unique_id" 
                  r'<unsigned id="property" value="(\d+)"')
 
 
+FROM_CM0304, CM0304_MIN = {"japan"}, 20
 FM08_MIN = 10              # attributes a player of FM 2008 needs to be an anchor (fewer: a stub of the database), a goalkeeper's
                            # own ones counted; but for the players the 2007/08 XML, with the same few values, already anchored:
 FM08_SPARSE = {"3103206", "2441338328690884273", "3159038492112747753", "1868401747377683700", "3267681180303400244",
@@ -104,6 +108,23 @@ def anchors(country, only13=False):
     def source(k):
         return "FM13" if attrs13.get(k) else "FM 2008" if of08(k) else None
     return value, able13, source
+
+
+def cm0304_values(country: str) -> dict[str, dict[str, int]]:
+    """{file key: {attribute: value 1-20}} of CM 03/04, of the persons cm0304_history paired who have CM0304_MIN attributes or more there."""
+    path = DB.src(f"{country}_cm0304_history.json")
+    if country not in FROM_CM0304 or not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        pairs = {file_key(int(u) if int(u) >= 2 ** 32 else int(u) * MULT): v["cm_id"] for u, v in json.load(f).items()}
+    people, names = CM.load("people_db.dat"), CM.name_tables(CM.load("server_db.dat"))
+    at, res = CM.persons_at(people, names), {}
+    for key, i in pairs.items():
+        player = CM.decode(people, *at[i], names, CM.TABLES)["player"] if i in at else {}
+        d = {"PD" + a: player[n] for n, a in CM.ATTRIBUTES.items() if player and 1 <= (player[n] or 0) <= 20 and "PD" + a in ATTRIBUTES}
+        if len(d) >= CM0304_MIN:
+            res[key] = d
+    return res
 
 
 def file_key(u):
@@ -184,7 +205,8 @@ def repair(country, out, stats, prop_id, from_template, addr_id):
     if not all(os.path.exists(DB.src(f"{country}_{x}.json")) for x in ("fm13", "fm08")):
         print("  attribute repairs: skipped, run fm13_db_reader and fm08_db_reader first")
         return out
-    value, _, _ = anchors(country)
+    value, _, anchored = anchors(country)
+    cm = cm0304_values(country)
     who, created, tpl, pid = players(out, prop_id, addr_id)
     saves = {}
     for p in glob.glob(DB.src("*_fm23_persons.json")):
@@ -193,8 +215,12 @@ def repair(country, out, stats, prop_id, from_template, addr_id):
     for u, d in who.items():
         k, name, born = file_key(u), display_name(d), d["Pdob"][0]
         keeper = (d.get("Pgoa") or 0) >= 18
+        few = not anchored(k) and sum(bool(original(d.get(a))) for a in ATTRIBUTES) < CM0304_MIN
+        stats["attribute repairs: players with few attributes completed by CM 03/04"] += few and k in cm
         for a in ATTRIBUTES:
             ref, source = value(k, a)
+            if not ref and few and not d.get(a):
+                ref, source = cm.get(k, {}).get(a), "CM 03/04"
             if not ref or (a in FM13_GK_BYTES and not keeper):
                 continue
             old = d.get(a) or 0
